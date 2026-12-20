@@ -1,6 +1,6 @@
 -- bridgework update 4: account limits
---   Regular accounts: 20 songs, 5 demos per song, 2 WAV demos, 1 GB of storage
---   Unlocked with the code: 40 songs, 10 demos per song, 4 WAV demos, 1.5 GB of storage
+--   Regular accounts: 20 songs, 5 demos and 2 WAV demos per song, 1 GB of storage
+--   Unlocked with the code: 40 songs, 10 demos and 4 WAV demos per song, 1.5 GB of storage
 -- Run once: SQL Editor, New query, paste everything, Run. Safe to run again.
 
 create or replace function public.live_demo_count(doc jsonb)
@@ -53,11 +53,10 @@ begin
     if n >= song_cap then raise exception 'Your account can have at most % songs', song_cap; end if;
   end if;
 
-  -- WAV demos across the whole account, checked only when this song gains one
-  if public.wav_count(new.data) > coalesce(public.wav_count(old_doc), 0) then
-    select coalesce(sum(public.wav_count(u.data)), 0) into n from public.user_docs u
-    where u.user_id = new.user_id and u.path <> new.path and position('/' in u.path) = 0 and u.data ->> 'kind' = 'song';
-    if n + public.wav_count(new.data) > wav_cap then raise exception 'Your account can keep at most % WAV demos', wav_cap; end if;
+  -- WAV demos per song (songs already over the limit can still be edited)
+  n := public.wav_count(new.data);
+  if n > wav_cap and n > coalesce(public.wav_count(old_doc), 0) then
+    raise exception 'Each song can keep at most % WAV demos', wav_cap;
   end if;
   return new;
 end $$;

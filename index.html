@@ -1572,7 +1572,7 @@ async function addDemoFiles(song, files){
   const items = [];
   for (const f of ok) items.push(await analyzeFile(f));
   items.sort((a, b) => a.date - b.date);
-  { const fit = await fitWavLimit(items); const keep = fit.keep.slice(); items.length = 0; items.push(...keep); if (!items.length) return; }
+  { const fit = await fitWavLimit(items, () => song); const keep = fit.keep.slice(); items.length = 0; items.push(...keep); if (!items.length) return; }
   const over = demoOverflow(song, items.map(asIncoming)), drop = new Set(over.filter(d => d._incoming).map(d => d.id)), existing = over.filter(d => !d._incoming);
   if (existing.length && !await confirmDemoRemoval(existing.map(d => ({song, demo:d})), {newCount:items.length, skipped:items.filter(it => drop.has(it.id)).map(item => ({song, item}))})) return;
   existing.forEach(d => removeDemoForGood(song, d));
@@ -2313,7 +2313,7 @@ async function offerDeviceImport(){
 async function importDeviceSongs(){
   const pre = 'data/users/local/';
   const rows = await idbEach('docs', IDBKeyRange.bound(pre, pre + '\uffff'));
-  const hadSongs = S.songs.size > 0; let n = 0, trimmed = 0, devHome = null, wavBudget = Math.max(0, wavCap() - wavCount()); const skippedSongs = new Set();
+  const hadSongs = S.songs.size > 0; let n = 0, trimmed = 0, devHome = null; const skippedSongs = new Set();
   for (const [k, v] of rows) {
     const rel = k.slice(pre.length);
     if (rel === 'home') { devHome = v; continue; }
@@ -2325,7 +2325,7 @@ async function importDeviceSongs(){
       doc = clone(v);
       const over = overflowDemos((doc.demos || []).filter(d => !d.deletedAt), [], perLabelMode(), demoCap());
       if (over.length) { const ids = new Set(over.map(d => d.id)); doc.demos.forEach(d => { if (ids.has(d.id)) d.deletedAt = Date.now(); }); trimmed += over.length; }
-      (doc.demos || []).forEach(d => { if (!d.deletedAt && isWavName(d.file, d.type)) { if (wavBudget > 0) wavBudget--; else { d.deletedAt = Date.now(); trimmed++; } } });
+      { let budget = wavCap(); (doc.demos || []).slice().sort((a, b) => (b.date || b.at) - (a.date || a.at)).forEach(d => { if (!d.deletedAt && isWavName(d.file, d.type)) { if (budget > 0) budget--; else { d.deletedAt = Date.now(); trimmed++; } } }); }
     }
     await cloudWrite(rel, doc);
     if (!rel.includes('/') && doc && doc.kind === 'song') { S.songs.set(rel, normalizeSong({...clone(doc), id:rel})); n++; }
@@ -2351,7 +2351,7 @@ function accountHtml(){
       <p class="hint">Shown to people you share songs with.</p></section>
     <section><h3>Your limits</h3>${limitsHtml()}${p.per_label_unlocked
       ? '<p class="hint">Unlocked with a code.</p>'
-      : `<div class="add-row" style="margin-top:12px"><input type="password" id="unlockCode" placeholder="Unlock code" autocomplete="off" aria-label="Unlock code"><button class="btn" data-act="acct-unlock">Unlock</button></div><p class="hint">An unlock code raises these to 40 songs, 10 demos per song, 4 WAV demos and 1.5 GB.</p>`}</section>
+      : `<div class="add-row" style="margin-top:12px"><input type="password" id="unlockCode" placeholder="Unlock code" autocomplete="off" aria-label="Unlock code"><button class="btn" data-act="acct-unlock">Unlock</button></div><p class="hint">An unlock code raises these to 40 songs, 10 demos and 4 WAV demos per song, and 1.5 GB.</p>`}</section>
     ${S.recovery ? '' : `<section><h3>Password</h3><div class="add-row"><input type="password" id="newPass" placeholder="New password (8+ characters)" autocomplete="new-password" aria-label="New password"><button class="btn" data-act="acct-password">Change</button></div></section>`}
     ${S.where === 'cloud' ? `<section><h3>Cloud storage</h3><div id="storageUse"><p class="hint" style="margin:0">Checking…</p></div>${isOwnerEmail() ? '<button class="btn" data-act="storage-setup" style="margin-top:10px">Set up storage permissions</button><p class="hint">Only needed once, after adding the Backblaze secrets in Supabase. Only you see this button.</p>' : ''}</section>` : ''}
     <section><h3>Syncing</h3><p class="hint" style="margin-top:0">${S.unsynced ? `${S.unsynced} change${S.unsynced > 1 ? 's are' : ' is'} waiting to sync${S.offline ? ' until you’re back online' : ''}.` : 'Everything is synced.'} Songs, lyrics, versions, checklists, folders and cover photos sync to your account. ${filesOn() ? 'Demos and project zips upload to cloud storage.' : 'Demo audio stays on the device you added it on.'}</p>
@@ -2919,7 +2919,7 @@ const songCap = () => S.where === 'cloud' ? (unlockedTier() ? 40 : 20) : Infinit
 const wavCap = () => S.where === 'cloud' ? (unlockedTier() ? 4 : 2) : Infinity;
 const isWavName = (name, type) => /\.wave?$/i.test(String(name || '')) || /wav/i.test(String(type || ''));
 const liveSongCount = () => [...S.songs.values()].filter(s => !s.deletedAt).length;
-function wavCount(){ let n = 0; S.songs.forEach(s => s.demos.forEach(d => { if (!d.deletedAt && isWavName(d.file, d.type)) n++; })); return n; }
+function wavCount(song){ return song ? song.demos.filter(d => !d.deletedAt && isWavName(d.file, d.type)).length : 0; }
 const songRoom = (n = 1) => liveSongCount() + n <= songCap();
 function songCapToast(){ toast(`Your account can have ${songCap()} songs. Delete one to make room${unlockedTier() ? '' : ', or enter an unlock code in Account and settings'}.`); }
 async function wavToMp3(blob){
@@ -2936,12 +2936,14 @@ async function wavToMp3(blob){
   const fl = enc.flush(); if (fl.length) out.push(fl);
   return new Blob(out, {type:'audio/mpeg'});
 }
-async function fitWavLimit(items){
-  const wavs = items.filter(it => it.kind === 'audio' && isWavName(it.name, it.type));
-  const room = Math.max(0, wavCap() - wavCount());
-  if (wavs.length <= room) return {keep:items, skipped:[]};
-  const over = wavs.slice(room), have = wavCount();
-  const ok = await confirmBox(`Your account keeps ${wavCap()} WAV demos`, `You have ${have} already, so ${over.length === 1 ? 'one new WAV file doesn’t' : over.length + ' new WAV files don’t'} fit. Convert ${over.length === 1 ? 'it' : 'them'} to high-quality MP3 instead? Choosing Cancel leaves ${over.length === 1 ? 'it' : 'them'} out.`, 'Convert to MP3');
+async function fitWavLimit(items, songOf){
+  const over = [];
+  const bySong = new Map();
+  items.filter(it => it.kind === 'audio' && isWavName(it.name, it.type)).forEach(it => { const so = songOf(it); if (!so) return; if (!bySong.has(so)) bySong.set(so, []); bySong.get(so).push(it); });
+  bySong.forEach((wavs, so) => { const room = Math.max(0, wavCap() - wavCount(so)); over.push(...wavs.slice(room)); });
+  if (!over.length) return {keep:items, skipped:[]};
+  const names = [...new Set(over.map(it => songOf(it).title))];
+  const ok = await confirmBox(`Each song keeps ${wavCap()} WAV demos`, `${names.length === 1 ? `“${names[0]}” already has` : 'Some songs already have'} ${wavCap()} WAV demos, so ${over.length === 1 ? 'one new WAV file doesn’t' : over.length + ' new WAV files don’t'} fit. Convert ${over.length === 1 ? 'it' : 'them'} to high-quality MP3 instead? Choosing Cancel leaves ${over.length === 1 ? 'it' : 'them'} out.`, 'Convert to MP3');
   if (!ok) return {keep:items.filter(it => !over.includes(it)), skipped:over};
   const skipped = [];
   if (over.length > 1) toast(`Converting ${over.length} files to MP3…`);
@@ -2957,7 +2959,7 @@ function limitsHtml(){
   return `<dl class="limits">
     <div><dt>Songs</dt><dd>${liveSongCount()} of ${songCap()}</dd></div>
     <div><dt>Demos per song</dt><dd>Up to ${demoCap()}, newest kept</dd></div>
-    <div><dt>WAV demos</dt><dd>${wavCount()} of ${wavCap()}</dd></div>
+    <div><dt>WAV demos</dt><dd>Up to ${wavCap()} per song</dd></div>
     <div><dt>Cloud storage</dt><dd>${u ? '1.5 GB' : '1 GB'}</dd></div></dl>`;
 }
 
@@ -3289,7 +3291,7 @@ async function bulkUpload(files){
     else if (it.decision && it.decision.to === 'new') { const k = it.decision.title.toLowerCase(); it.target = created.get(k) || createSongNamed(it.decision.title); if (it.target) created.set(k, it.target); }
     else it.target = null;
   }
-  { const fit = await fitWavLimit(items.filter(it => it.target && it.kind === 'audio')); fit.skipped.forEach(it => { it.target = null; }); }
+  { const fit = await fitWavLimit(items.filter(it => it.target && it.kind === 'audio'), it => it.target); fit.skipped.forEach(it => { it.target = null; }); }
   const bySong = new Map();
   items.filter(it => it.target && it.kind === 'audio').forEach(it => { if (!bySong.has(it.target)) bySong.set(it.target, []); bySong.get(it.target).push(it); });
   const removals = [], skipped = [];
@@ -3360,7 +3362,7 @@ function pitemHtml(it, opts, grouped){
 }
 async function sendFromPurgatory(ids, song){
   let list = S.home.purgatory.filter(x => ids.includes(x.id)).sort((a, b) => a.date - b.date);
-  { const fit = await fitWavLimit(list.map(x => ({...x, blob:S.blobs.get(x.id)}))); const skip = new Set(fit.skipped.map(x => x.id)); const conv = new Map(fit.keep.map(x => [x.id, x])); list = list.filter(x => !skip.has(x.id)).map(x => conv.get(x.id) || x); conv.forEach(x => { if (x.blob) putBlob(x.id, x.blob); }); if (!list.length) return; }
+  { const fit = await fitWavLimit(list.map(x => ({...x, blob:S.blobs.get(x.id)})), () => song); const skip = new Set(fit.skipped.map(x => x.id)); const conv = new Map(fit.keep.map(x => [x.id, x])); list = list.filter(x => !skip.has(x.id)).map(x => conv.get(x.id) || x); conv.forEach(x => { if (x.blob) putBlob(x.id, x.blob); }); if (!list.length) return; }
   const audio = list.filter(x => x.kind === 'audio');
   if (audio.length) {
     const over = demoOverflow(song, audio.map(asIncoming)), drop = new Set(over.filter(d => d._incoming).map(d => d.id)), existing = over.filter(d => !d._incoming);
@@ -3657,7 +3659,7 @@ document.addEventListener('click', async e => {
       b.disabled = true; const {data, error} = await sbq(SB.rpc('redeem_unlock_code', {code})); b.disabled = false;
       if (error) { toast(/too many/i.test(error.message) ? 'Too many tries. Wait an hour and try again.' : 'Couldn’t check the code: ' + error.message); return; }
       if (!data) { toast('That code didn’t work.'); $('#unlockCode').value = ''; return; }
-      S.profile = {...(S.profile || {}), per_label_unlocked:true}; refreshAcct(); toast('Unlocked: 40 songs, 10 demos per song, 4 WAV demos and 1.5 GB of storage.'); return;
+      S.profile = {...(S.profile || {}), per_label_unlocked:true}; refreshAcct(); toast('Unlocked: 40 songs, 10 demos and 4 WAV demos per song, and 1.5 GB of storage.'); return;
     }
     case 'acct-password': {
       const pass = $('#newPass').value; if (pass.length < 8) { toast('Use a password with at least 8 characters.'); return; }
@@ -3761,7 +3763,6 @@ document.addEventListener('click', async e => {
     case 'dup-song': {
       const so = S.songs.get(b.dataset.id); if (!so) return; closeLayer();
       if (!songRoom()) { songCapToast(); return; }
-      { const w = so.demos.filter(d => !d.deletedAt && isWavName(d.file, d.type)).length; if (w && wavCount() + w > wavCap()) { toast(`Copying “${so.title}” would go over your ${wavCap()} WAV demos.`); return; } }
       const c = normalizeSong(clone(so)); c.id = newId('s_'); c.title = so.title + ' (copy)'; c.createdAt = c.updatedAt = Date.now(); c.lastVersion = null; c.links = [];
       c.sections.forEach(x => x.id = newId('s_')); c.demos.forEach(d => { const nid = newId('d_'); if (S.blobs.get(d.id)) putBlob(nid, S.blobs.get(d.id)); d.id = nid; });
       S.songs.set(c.id, c); recordVersion(c, {note:'Duplicated'}); saveSong(c, true); render(); toast('Duplicated “' + so.title + '”'); return;
@@ -3865,7 +3866,7 @@ document.addEventListener('click', async e => {
       const d = s.demos.find(x => x.id === b.dataset.id); if (!d) return;
       const over = demoOverflow(s, [{...d, _incoming:true}], d), existing = over.filter(x => !x._incoming);
       if (over.some(x => x._incoming)) { toast(`This demo is older than the ${demoCap()} this song keeps, so it can’t come back.`); return; }
-      if (isWavName(d.file, d.type) && wavCount() + 1 > wavCap()) { toast(`Your account keeps ${wavCap()} WAV demos, so this one can’t come back.`); return; }
+      if (isWavName(d.file, d.type) && wavCount(s) + 1 > wavCap()) { toast(`This song already has ${wavCap()} WAV demos, so this one can’t come back.`); return; }
       if (existing.length && !await confirmDemoRemoval(existing.map(x => ({song:s, demo:x})), {newCount:1})) return;
       existing.forEach(x => removeDemoForGood(s, x)); d.deletedAt = null; S.view.demoId = d.id; saveSong(s); rerenderKeepScroll(); return;
     }
