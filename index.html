@@ -2284,7 +2284,7 @@ async function editImageFile(file, title){
   return r ? await saveSquareImage(r.blob) : null;
 }
 function setCover(song, saved, msg){
-  song.coverId = saved.id; applyPhotoTheme(song, saved); saveSong(song, true);
+  song.coverId = saved.id; song.coverOwner = S.where === 'cloud' ? S.uid : null; applyPhotoTheme(song, saved); saveSong(song, true);
   rerenderKeepScroll(); if (S.layer === 'theme') refreshDrawer(themeHtml(song));
   toast(msg || 'Cover updated. The song’s colors now come from the photo.');
 }
@@ -2312,7 +2312,7 @@ async function filterSelectedPhotos(){
       const img = await loadImage(assetUrl(s.coverId));
       const bl = await filteredBlob(img, r.params);
       const saved = await saveSquareImage(bl);
-      s.coverId = saved.id; applyPhotoTheme(s, saved); saveSong(s, true); done++;
+      s.coverId = saved.id; s.coverOwner = S.where === 'cloud' ? S.uid : null; applyPhotoTheme(s, saved); saveSong(s, true); done++;
     } catch (e) { console.error(e); }
   }
   render();
@@ -2535,19 +2535,22 @@ function makeCloudDb(){
   return {doc:docRef, collection:colRef};
 }
 async function fetchMissingImages(){
-  const ids = new Set();
-  S.songs.forEach(s => { if (s.coverId) ids.add(s.coverId); });
-  if (S.home.you.avatarId) ids.add(S.home.you.avatarId);
+  const want = new Map();
+  S.songs.forEach(s => { if (s.coverId) want.set(s.coverId, s.coverOwner || (s._shared ? s._shared.owner : S.uid)); });
+  if (S.home.you.avatarId) want.set(S.home.you.avatarId, S.uid);
   let got = 0;
-  for (const id of ids) {
+  for (const [id, owner] of want) {
     if (!String(id).startsWith('local:') || S.localUrls.has(id)) continue;
-    try {
-      const {data, error} = await SB.storage.from('covers').download(imgPath(id));
-      if (error || !data) continue;
-      S.localUrls.set(id, URL.createObjectURL(data));
-      if (S.idb) idbPut('blobs', id, data).catch(() => {});
-      got++;
-    } catch (e) {}
+    const name = String(id).replace(/^local:/, '') + '.jpg';
+    for (const folder of [...new Set([owner, S.uid])]) {
+      try {
+        const {data, error} = await SB.storage.from('covers').download(folder + '/' + name);
+        if (error || !data) continue;
+        S.localUrls.set(id, URL.createObjectURL(data));
+        if (S.idb) idbPut('blobs', id, data).catch(() => {});
+        got++; break;
+      } catch (e) {}
+    }
   }
   if (got) render();
 }
@@ -3468,6 +3471,7 @@ async function loadSharedSongs(){
     else S.songs.set(song.id, song);
     S.shared.set(song.id, song._shared); keep.add(song.id);
   }
+  fetchMissingImages().catch(() => {});
   [...S.songs.values()].forEach(s => { if (s._shared && !keep.has(s.id)) { S.songs.delete(s.id); S.shared.delete(s.id); if (S.view.name === 'song' && S.view.id === s.id) S.view = {name:'home'}; } });
   render();
 }
@@ -3963,7 +3967,7 @@ async function placeItem(song, it){
     return 'Demos, ' + demoTag(song, d);
   }
   if (it.sections && it.sections.length) return applyLyricsDoc(song, it);
-  if (it.kind === 'image' && blob && !song.coverId) { const sq = await squareBlob(blob).catch(() => null); const r = sq ? await saveSquareImage(sq) : null; if (r) { song.coverId = r.id; applyPhotoTheme(song, r); saveSong(song, true); return 'Cover photo, with theme colors taken from it'; } }
+  if (it.kind === 'image' && blob && !song.coverId) { const sq = await squareBlob(blob).catch(() => null); const r = sq ? await saveSquareImage(sq) : null; if (r) { song.coverId = r.id; song.coverOwner = S.where === 'cloud' ? S.uid : null; applyPhotoTheme(song, r); saveSong(song, true); return 'Cover photo, with theme colors taken from it'; } }
   song.files = song.files || [];
   song.files.push({id:it.id, name:it.name, type:it.type, size:it.size, at:Date.now(), date:it.date, dateSource:it.dateSource});
   if (blob) putBlob(it.id, blob);
