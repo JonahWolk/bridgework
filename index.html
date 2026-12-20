@@ -3193,14 +3193,14 @@ document.addEventListener('click', async e => {
     case 'open': go({name:'song', id:b.dataset.id, tab:'lyrics'}); return;
     case 'tab': S.view.tab = b.dataset.tab; rerenderKeepScroll(); return;
     case 'as-menu': {
-      const all = [person('you'), ...S.home.people];
+      const all = S.where === 'cloud' ? [] : [person('you'), ...S.home.people];
       openPopover(b, `${all.map(p => `<button class="mi" data-act="as" data-pid="${esc(p.id)}">${avatarImg(p)}<span>${esc(p.name)}${p.id === 'you' ? ' (owner)' : ''}<small>${p.id === 'you' ? 'Everything' : esc(p.email)}</small></span></button>`).join('')}
-        <hr><button class="mi" data-act="profile">Edit your name and photo</button>
+        ${all.length ? '<hr>' : ''}<button class="mi" data-act="profile">Edit your name and photo</button>
         <button class="mi" data-act="tour">Take the quick tour</button>
         ${S.where === 'cloud' ? `<button class="mi" data-act="acct">${ICON.lock}Account and settings</button><button class="mi" data-act="backup">${ICON.export}Back up everything</button>${isStandalone() ? '' : `<button class="mi" data-act="install">${ICON.phone}Install on your phone</button>`}` : ''}
         ${onDevice() && cloudAvailable() ? `<button class="mi" data-act="go-signin">${ICON.lock}Sign in or create an account</button>` : ''}
         ${onDevice() ? `<button class="mi" data-act="backup">${ICON.export}Back up everything</button><button class="mi" data-act="restore">${ICON.upload}Restore a backup</button>${isStandalone() ? '' : `<button class="mi" data-act="install">${ICON.phone}Install on your phone</button>`}` : ''}
-        <p class="note">Preview how collaborators see a song. In the full version each person signs in to their own account.</p>`);
+        ${S.where === 'cloud' ? '' : '<p class="note">The two sample people are pretend collaborators for previewing sharing. In the version with accounts, real friends replace them.</p>'}`);
       return;
     }
     case 'as': S.acting = b.dataset.pid; closeLayer(); flushAll(); render(); toast(S.acting === 'you' ? 'Back to your own view' : 'Previewing as ' + person(S.acting).name); return;
