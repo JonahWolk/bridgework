@@ -1303,7 +1303,7 @@ async function runWriter(w){
   while (w.dirty) {
     w.dirty = false;
     try { if (w.getData === null) await w.ref.delete(); else await w.ref.set(clone(w.getData())); S.writeError = false; }
-    catch (e) { S.writeError = true; console.error(e); if (e && e.code === 'quota_exceeded') toast('Storage is full, so this change couldn’t be saved. Delete old songs from Trash to make room.'); break; }
+    catch (e) { S.writeError = true; console.error(e); if (e && e.code === 'quota_exceeded') toast('Storage is full. Empty Recently deleted to make room.'); break; }
   }
   w.running = false; S.pendingWrites--; updateChip();
 }
@@ -1483,7 +1483,7 @@ function renderHome(){
   let main;
   if (!all.length) {
     main = isOwner
-      ? `<div class="empty"><h2>Start your first song</h2><p>Each song gets its own page for lyrics, demos, credits and a workflow checklist.</p><div class="row"><button class="btn primary" data-act="new-song">${ICON.plus}New song</button></div><p class="hint" style="margin-top:14px">Have files already? ${isTouch() ? 'Use Upload files to sort a batch of lyrics and audio into songs.' : 'Drop a batch of lyrics and audio anywhere on this page to sort them.'}</p></div>`
+      ? `<div class="empty"><h2>Start your first song</h2><p>Each song gets its own page for lyrics, demos, credits and a workflow checklist.</p><div class="row"><button class="btn primary" data-act="new-song">${ICON.plus}New song</button></div><p class="hint" style="margin-top:14px">Have files already? ${isTouch() ? 'Tap Upload files.' : 'Drop them anywhere on this page.'}</p></div>`
       : `<div class="empty"><h2>Nothing shared with ${esc(person(S.acting).name)} yet</h2><p>Open a song as yourself, use Share, and add them to see what they would see.</p><div class="row"><button class="btn" data-act="as" data-pid="you">Switch back to you</button></div></div>`;
   } else main = songsMainHtml(all, songs, isOwner);
   $('#app').innerHTML = `<section class="home">
@@ -1521,7 +1521,7 @@ function renderLists(){
       </div>
       <ul class="items">${L.items.map((it, i) => itemRow(it, i, L.items.length, 'li')).join('')}</ul>
       <div class="add-row"><input type="text" id="addItem" placeholder="Add a step" aria-label="New step"><button class="btn" data-act="item-add">Add</button></div>
-      <p class="progress-note">${L.items.length ? `${done} of ${L.items.length} done. ` : ''}New songs start with the steps from “Song workflow”.</p>
+      <p class="progress-note">${L.items.length ? `${done} of ${L.items.length} done. ` : ''}New songs start with “Song workflow.”</p>
     ` : `<p class="hint">No checklists yet.</p>`}
   </aside>`;
 }
@@ -1635,7 +1635,7 @@ function renderLyrics(s, P){
       ${P.edit ? `<div class="add-section"><span class="lbl">Add section</span>${SECTION_TYPES.map(t => `<button data-act="sec-add" data-type="${t.type}" style="${typeStyle(t.type)}">${t.type}</button>`).join('')}</div>` : ''}
       ${!s.sections.length && !P.edit ? '<p class="hint">No lyrics yet.</p>' : ''}
     </div>
-    ${s.showChords && P.edit ? '<p class="hint" style="margin-top:12px">Click a section to add or change chords. Drag a chord onto another word to move it.</p>' : ''}`;
+    ${s.showChords && P.edit ? '<p class="hint" style="margin-top:12px">Click a section to edit chords. Drag a chord to move it.</p>' : ''}`;
 }
 function renderDemos(s, P){
   const vm = versionMap(s);
@@ -1649,9 +1649,9 @@ function renderDemos(s, P){
   const labels = [...new Set([...LABEL_NAMES, ...s.demos.map(d => d.label).filter(Boolean)])];
   const deleted = del.length ? `<details class="deleted"><summary>Deleted demos (${del.length})</summary><ul>${del.map(d => `<li><span>${esc(d.name)}</span><button class="btn ghost" data-act="demo-restore" data-id="${esc(d.id)}">Restore</button></li>`).join('')}</ul></details>` : '';
   return `<div class="dropzone" id="dropzone">
-      <p>${isTouch() ? 'Add audio files.' : 'Drop audio here, or choose files.'} Labels like vocals, instrumental or mixed are read from the file name, and each label numbers its own versions as they’re added. Each song keeps its ${demoCap()} newest demos${perLabelMode() ? ' per label' : ''}.</p>
+      <p>${isTouch() ? 'Add audio files.' : 'Drop audio here or choose files.'} Keeps the ${demoCap()} newest.</p>
       <button class="btn primary" data-act="demo-add">${ICON.plus}Add demos</button>
-      <p class="hint" style="margin-top:10px">MP3, WAV, M4A, AIFF and other common formats. ${onDevice() ? 'Audio is saved on this device.' : filesOn() ? 'Demos upload to cloud storage, so they play on all your devices.' : S.where === 'cloud' ? 'Audio stays on the device you add it on.' : 'In this preview, audio stays for this visit only; names, labels and dates are saved.'}</p>
+      <p class="hint" style="margin-top:10px">MP3, WAV, M4A, AIFF and more.${onDevice() ? ' Saved on this device.' : filesOn() ? '' : S.where === 'cloud' ? ' Stays on this device.' : ' In this preview, audio lasts for this visit only.'}</p>
     </div>
     ${live.length ? `<div class="demo-grid">
       <div class="player">
@@ -1665,7 +1665,7 @@ function renderDemos(s, P){
         <p class="info">Dated ${esc(fmtStamp(demoDate(sel)))}, ${esc(DATE_SRC[sel.dateSource || 'upload'])}. Uploaded ${esc(fmtStamp(sel.at))} by ${esc(person(sel.by || 'you').name)}${sel.size ? ', ' + fmtBytes(sel.size) : ''}${sel.duration ? ', ' + fmtDur(sel.duration) : ''}.</p>
         ${detectDemoLine(s, sel, P, !!(url || cloudId))}
         ${P.edit ? `<label class="check" style="margin:-4px 0 12px">Change date<input type="datetime-local" data-field="demo-date" value="${toLocalInput(demoDate(sel))}"></label>` : ''}
-        ${url ? `<audio controls preload="metadata" src="${esc(url)}"></audio>` : cloudId ? `<audio controls preload="metadata" data-cloud="${esc(cloudId)}"></audio>` : `<div class="missing">${S.where === 'cloud' ? 'This demo’s audio is only on the device it was added on. Open bridgework there and it uploads by itself, or' : 'The audio for this demo isn’t in this visit.'} ${P.demos ? `<button class="linkish" data-act="demo-relink">${S.where === 'cloud' ? 'choose the file again here' : 'Choose the file again'}</button> to play it.` : ''}</div>`}
+        ${url ? `<audio controls preload="metadata" src="${esc(url)}"></audio>` : cloudId ? `<audio controls preload="metadata" data-cloud="${esc(cloudId)}"></audio>` : `<div class="missing">${S.where === 'cloud' ? 'This demo’s audio is on another device. Open bridgework there to upload it, or' : 'The audio for this demo isn’t in this visit.'} ${P.demos ? `<button class="linkish" data-act="demo-relink">${S.where === 'cloud' ? 'choose the file again here' : 'Choose the file again'}</button> to play it.` : ''}</div>`}
         <div class="row">
           ${P.exp && (url || cloudId) ? `<button class="btn" data-act="export" data-demo="${esc(sel.id)}">${ICON.export}Export this demo</button>` : ''}
           ${P.edit ? `<button class="btn ghost danger" data-act="demo-del">${ICON.trash}Delete</button>` : ''}
@@ -1706,7 +1706,7 @@ function renderInfo(s, P){
     ${fld('bpm', 'Tempo (BPM)', '84')}
     ${detectInfoHtml(s, P)}
     <label class="f wide">Notes<textarea class="field" data-field="info" data-k="notes" ${ro}>${esc(i.notes || '')}</textarea></label>
-    <p class="hint wide" style="margin:0">Created ${esc(fmtStamp(s.createdAt))}. These details show when you hover a song and press the i button.</p>
+    <p class="hint wide" style="margin:0">Created ${esc(fmtStamp(s.createdAt))}.</p>
   </div>${renderFiles(s, P)}`;
 }
 function autosize(el){ el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
@@ -1801,7 +1801,7 @@ function audioDuration(blob){
 }
 async function addDemoFiles(song, files){
   const ok = files.filter(f => f && fileKind(f) === 'audio');
-  if (!ok.length) { toast('Choose an audio file, like an MP3 or WAV. To sort other files, use Upload files on the home page.'); return; }
+  if (!ok.length) { toast('Choose an audio file, like MP3 or WAV.'); return; }
   const items = [];
   for (const f of ok) items.push(await analyzeFile(f));
   items.sort((a, b) => a.date - b.date);
@@ -1990,7 +1990,7 @@ function songsMainHtml(base, songs, isOwner){
   }
   if (!songs.length) {
     if (S.search) return `<div class="empty"><h2>No songs match “${esc(S.search)}”</h2><p>Try a different title.</p></div>`;
-    return `<div class="empty"><h2>This folder is empty</h2><p>Open a song’s ⋯ menu and choose Move to folder, or set the folder on its Info tab.</p></div>`;
+    return `<div class="empty"><h2>This folder is empty</h2><p>Use a song’s ⋯ menu to move it here.</p></div>`;
   }
   return grid(songs, sk === 'track' && S.folder !== 'all' && S.folder !== 'none');
 }
@@ -2064,7 +2064,7 @@ async function restoreAll(){
   let z, data;
   try { z = fflate.unzipSync(new Uint8Array(await f.arrayBuffer())); data = JSON.parse(fflate.strFromU8(z['data.json'])); if (data.app !== 'bridgework') throw new Error('not ours'); }
   catch (e) { toast('That file isn’t a bridgework backup.'); return; }
-  if (!await confirmBox('Replace everything with this backup?', `Everything on this device is replaced with the backup from ${fmtStamp(data.savedAt)}. Make a backup first if you might want the current songs.`, 'Replace everything', true)) return;
+  if (!await confirmBox('Replace everything with this backup?', `Replaces everything on this device with the backup from ${fmtStamp(data.savedAt)}.`, 'Replace everything', true)) return;
   await idbTx('docs', 'readwrite', st => st.clear()); await idbTx('blobs', 'readwrite', st => st.clear());
   for (const [k, v] of data.docs) await idbPut('docs', k, v);
   for (const m of data.blobs) { const u = z[m.file]; if (u) await idbPut('blobs', m.key, m.name ? new File([u], m.name, {type:m.type}) : new Blob([u], {type:m.type})); }
@@ -2115,7 +2115,7 @@ function installHtml(){
   return `${S.installPrompt ? `<section><button class="btn primary" data-act="install-now">${ICON.phone}Install bridgework</button></section>` : ''}
     <section><h3>iPhone or iPad</h3><ol class="steps"><li>Open this page in Safari.</li><li>Tap the Share button.</li><li>Choose Add to Home Screen, then tap Add.</li></ol></section>
     <section><h3>Android</h3><ol class="steps"><li>Open this page in Chrome.</li><li>Tap the ⋮ menu.</li><li>Choose Install app or Add to Home screen.</li></ol></section>
-    <p class="hint">Once installed, it opens full screen with its own icon, works offline, and keeps your songs on that device. On iPhone, installing also stops Safari from clearing your songs if you don’t open it for a while. To move songs between your phone and computer, use Back up everything on one and Restore a backup on the other.</p>`;
+    <p class="hint">Installed, it opens full screen and works offline. On iPhone, it also keeps Safari from clearing your songs.</p>`;
 }
 
 /* ---------- theme from cover photo ---------- */
@@ -2351,7 +2351,7 @@ function renderAuth(mode, info){
       `${f('auEmail', 'Email', 'email', 'email')}${f('auPass', 'Password', 'password', 'current-password')}<button class="btn primary au-go" data-act="au-signin">Sign in</button>
        <p class="au-links"><button class="linkish" data-act="au-mode" data-m="forgot">Forgot your password?</button></p>
        <p class="au-links">New to bridgework? <button class="linkish" data-act="au-mode" data-m="signup">Create an account</button></p>`],
-    signup:['Create an account', 'It’s free. Use an email you can check, since you may need to confirm it.',
+    signup:['Create an account', 'Free. Use an email you can check.',
       `${f('auName', 'Your name', 'text', 'name', 'maxlength="80"')}${usernameFieldHtml('auUser', '')}${f('auEmail', 'Email', 'email', 'email')}${f('auPass', 'Password (8 or more characters)', 'password', 'new-password')}
        <button class="btn primary au-go" data-act="au-signup">Create account</button>
        <p class="au-links">Have an account? <button class="linkish" data-act="au-mode" data-m="signin">Sign in</button></p>`],
@@ -2466,7 +2466,7 @@ async function flushOutbox(){
             toast(m.replace(/^.*?(Each song|Your account)/, '$1') + ', so a change wasn’t saved.');
           } else {
             S.lastSyncError = m.slice(0, 120);
-            if (!S.syncErrShown) { S.syncErrShown = true; toast('Some changes are waiting to sync because the server refused them: ' + m.slice(0, 120) + '. They’re kept on this device and will try again.'); }
+            if (!S.syncErrShown) { S.syncErrShown = true; toast('Some changes couldn’t sync: ' + m.slice(0, 120) + '. Retrying.'); }
             S.syncBlocked = true; throw new Error('blocked');
           }
         }
@@ -2597,16 +2597,16 @@ function accountHtml(){
       ${usernameFieldHtml('unEdit', p.username || '', p.username ? 'Change username' : 'Choose a username')}<button class="btn" data-act="un-save" data-src="unEdit" style="margin:-4px 0 14px">Save username</button>
       <label class="f">Display name<input type="text" data-field="acct-name" value="${esc(p.display_name || (S.home.you.name !== 'You' ? S.home.you.name : ''))}" maxlength="80"></label>
       <p class="hint">Shown to people you share songs with.</p></section>
-    <section><h3>Appearance</h3><div class="appear" role="group" aria-label="Appearance">${appearanceSeg()}</div><p class="hint">System follows your device’s light or dark setting. This is saved on this device.</p></section>
+    <section><h3>Appearance</h3><div class="appear" role="group" aria-label="Appearance">${appearanceSeg()}</div><p class="hint">Saved on this device.</p></section>
     <section><h3>Your limits</h3>${limitsHtml()}${p.per_label_unlocked
       ? '<p class="hint">Unlocked with a code.</p>'
       : `<div class="add-row" style="margin-top:12px"><input type="password" id="unlockCode" placeholder="Unlock code" autocomplete="off" aria-label="Unlock code"><button class="btn" data-act="acct-unlock">Unlock</button></div><p class="hint">An unlock code raises these to 40 songs, 10 demos and 4 WAV demos per song, and 1.5 GB.</p>`}</section>
     ${S.recovery ? '' : `<section><h3>Password</h3><div class="add-row"><input type="password" id="newPass" placeholder="New password (8+ characters)" autocomplete="new-password" aria-label="New password"><button class="btn" data-act="acct-password">Change</button></div></section>`}
-    ${S.where === 'cloud' ? `<section><h3>Cloud storage</h3><div id="storageUse"><p class="hint" style="margin:0">Checking…</p></div>${isOwnerEmail() ? '<button class="btn" data-act="storage-setup" style="margin-top:10px">Set up storage permissions</button><p class="hint">Only needed once, after adding the Backblaze secrets in Supabase. Only you see this button.</p>' : ''}</section>` : ''}
-    <section><h3>Syncing</h3><p class="hint" style="margin-top:0">${S.unsynced ? `${S.unsynced} change${S.unsynced > 1 ? 's are' : ' is'} waiting to sync${S.offline ? ' until you’re back online' : ''}.` : 'Everything is synced.'} Songs, lyrics, versions, checklists, folders and cover photos sync to your account. ${filesOn() ? 'Demos and project zips upload to cloud storage.' : 'Demo audio stays on the device you added it on.'}</p>
+    ${S.where === 'cloud' ? `<section><h3>Cloud storage</h3><div id="storageUse"><p class="hint" style="margin:0">Checking…</p></div>${isOwnerEmail() ? '<button class="btn" data-act="storage-setup" style="margin-top:10px">Set up storage permissions</button><p class="hint">One-time setup. Only you see this.</p>' : ''}</section>` : ''}
+    <section><h3>Syncing</h3><p class="hint" style="margin-top:0">${S.unsynced ? `${S.unsynced} change${S.unsynced > 1 ? 's are' : ' is'} waiting to sync${S.offline ? ' until you’re back online' : ''}.` : 'Everything is synced.'}</p>
       <div class="export-row"><button class="btn primary" data-act="sync-all">Sync everything</button><button class="btn" data-act="backup">${ICON.export}Back up everything</button><button class="btn" data-act="acct-signout">Sign out</button></div></section>
     <section><h3>Devices</h3><div id="devList"><p class="hint" style="margin:0">Loading…</p></div></section>
-    <section><h3>Delete account</h3><button class="btn danger" data-act="acct-delete">Delete my account</button><p class="hint">Removes your account, songs and cover photos from the server for good. Make a backup first if you want to keep anything.</p></section>`;
+    <section><h3>Delete account</h3><button class="btn danger" data-act="acct-delete">Delete my account</button><p class="hint">Permanently removes your account and songs. Back up first.</p></section>`;
 }
 async function clearCloudCache(){
   if (!S.idb) return;
@@ -2762,7 +2762,7 @@ function timeShort(ts){ const t = new Date(ts).getTime(); return new Date(t).toD
 function socialHtml(){
   const so = S.social, me = S.profile || {};
   if (navigator.onLine === false) return '<p class="hint" style="margin-top:0">You’re offline. Friends and messages need an internet connection.</p>';
-  if (so.missing) return '<p class="hint" style="margin-top:0">Friends and messages aren’t switched on for this app yet. The app’s owner needs to run supabase-update-2.sql in Supabase.</p>';
+  if (so.missing) return '<p class="hint" style="margin-top:0">Friends aren’t set up on this app yet.</p>';
   if (!me.username) return `<section><h3>Choose a username first</h3><p class="hint" style="margin-top:0">Friends find you by your username.</p>${usernameFieldHtml('unNew', '')}<button class="btn primary" data-act="un-save" data-src="unNew">Save username</button></section>`;
   if (so.chat) return chatHtml(so.chat);
   const unreadTotal = Object.values(so.unread).reduce((a, b) => a + b, 0);
@@ -2812,7 +2812,7 @@ function chatHtml(id){
   return `<div class="chat-head"><button class="icon-btn" data-act="soc-back" aria-label="Back">${ICON.back}</button>${friendAvatar(id)}<span class="who"><b>${esc(who(id))}</b><small>${esc(handleOf(id))}</small></span></div>
     <div class="chat" id="chatList" aria-live="polite">${bubbles || '<p class="hint" style="text-align:center">No messages yet. Say hi.</p>'}</div>
     <div class="composer"><button class="icon-btn" data-act="share-lyrics-pick" aria-label="Share lyrics" title="Share lyrics">${ICON.file}</button><textarea class="field" id="chatInput" rows="1" placeholder="Message" maxlength="4000" aria-label="Message"></textarea><button class="btn primary" data-act="chat-send">Send</button></div>
-    <p class="hint">${isTouch() ? '' : 'Press Enter to send, Shift + Enter for a new line. '}The page icon shares lyrics, demos or a clip.</p>`;
+    <p class="hint">${isTouch() ? '' : 'Enter to send, Shift + Enter for a new line.'}</p>`;
 }
 async function openChat(id){
   const so = S.social; so.chat = id; so.msgs = [];
@@ -2939,7 +2939,7 @@ async function processUploads(){
           UP.lastError = navigator.onLine === false ? 'you’re offline' : 'cloud storage couldn’t be reached';
           if (navigator.onLine !== false) {
             UP.blocked = true;
-            if (!UP.blockedShown) { UP.blockedShown = true; toast('Demos can’t reach cloud storage right now, so they’re waiting on this device. If it keeps happening, open Account and settings and choose Set up storage permissions.'); }
+            if (!UP.blockedShown) { UP.blockedShown = true; toast('Can’t reach storage. Demos will retry.', 'Fix', () => { openDrawer('acct', 'Account and settings', accountHtml()); storageHtmlFill(); devicesFill(); }); }
             clearTimeout(UP.retryT); UP.retryT = setTimeout(() => { UP.blocked = false; enqueueDemoUploads(); }, 90000);
           }
           break;
@@ -2971,12 +2971,12 @@ function demoCloudTag(d){
 /* project files (DAW zips) */
 const PROJ = {};
 function renderProjects(s, P){
-  if (S.where === 'cloud' && !unlockedTier()) return `<div class="panel"><h2 style="margin:0 0 6px">Project files</h2><p class="hint" style="margin:0 0 12px">Backing up DAW project zips comes with extended access. Enter an unlock code in Account and settings to turn it on.</p><button class="btn" data-act="acct">Open Account and settings</button></div>`;
+  if (S.where === 'cloud' && !unlockedTier()) return `<div class="panel"><h2 style="margin:0 0 6px">Project files</h2><p class="hint" style="margin:0 0 12px">Project backups need extended access. Add an unlock code in settings.</p><button class="btn" data-act="acct">Open Account and settings</button></div>`;
   if (!filesOn()) return `<div class="panel"><p class="hint" style="margin:0">${S.where === 'cloud' ? 'Cloud storage isn’t set up for this app yet.' : 'Project files are stored in the cloud, so they need an account.'}</p></div>`;
   const list = (s.projects || []).slice().sort((a, b) => b.at - a.at);
-  return `<div class="dropzone" id="projZone"><p>Add zipped DAW projects (Logic, GarageBand, Ableton and others) so they’re backed up and on every device. Large files upload in pieces and pick up again if your connection drops.</p>
+  return `<div class="dropzone" id="projZone"><p>Back up zipped DAW projects (Logic, Ableton, GarageBand and more) to every device.</p>
       ${P.edit ? `<button class="btn primary" data-act="proj-add">${ICON.upload}Add a project zip</button>` : ''}
-      <p class="hint" style="margin-top:10px">To zip a project: on a Mac, right-click it and choose Compress. On Windows, right-click it, then Send to, then Compressed folder.</p></div>
+      <p class="hint" style="margin-top:10px">Zip it first. Mac: right-click, Compress. Windows: right-click, Send to, Compressed folder.</p></div>
     <div class="panel" style="margin-top:16px"><div class="panel-head"><h2>Projects</h2><span class="hint" id="storageMini"></span></div>
     ${list.length ? `<ul class="results">${list.map(x => `<li><span class="kind">${esc(extOf(x.name))}</span><span class="fn">${esc(x.name)}<small id="proj-${esc(x.id)}">${PROJ[x.id] != null ? `Uploading ${Math.round(PROJ[x.id] * 100)}%` : x.fileId ? `${fmtBytes(x.size)}, ${esc(fmtStamp(x.at))}` : 'Upload didn’t finish'}</small></span>
       ${x.fileId && P.exp ? `<button class="btn ghost" data-act="proj-get" data-id="${esc(x.id)}">${ICON.export}Download</button>` : ''}
@@ -3002,7 +3002,7 @@ async function storageHtmlFill(){
     const u = await filesApi('usage'); const used = Number(u.used) || 0, lim = Number(u.limit_bytes) || 1;
     const pct = Math.min(100, Math.round(used / lim * 100));
     const fs2 = n => n >= 1073741824 ? (+(n / 1073741824).toFixed(1)) + ' GB' : n >= 1048576 ? Math.round(n / 1048576) + ' MB' : Math.max(0, Math.round(n / 1024)) + ' KB';
-    el.innerHTML = `<div class="bar" style="height:8px;margin:2px 0 8px;--h:220"><span style="width:${pct}%"></span></div><p class="hint" style="margin:0">${fs2(used)} of ${fs2(lim)} used. Demos and project zips count toward this; lyrics and cover photos don’t.</p>`;
+    el.innerHTML = `<div class="bar" style="height:8px;margin:2px 0 8px;--h:220"><span style="width:${pct}%"></span></div><p class="hint" style="margin:0">${fs2(used)} of ${fs2(lim)} used. Demos and projects count toward this.</p>`;
   } catch (e) { el.innerHTML = `<p class="hint" style="margin:0">${e.setup ? 'Cloud storage isn’t set up for this app yet.' : 'Storage use couldn’t be loaded right now.'}</p>`; if (e.setup) S.filesOff = true; }
 }
 /* clips: cut a section of a demo into a small MP3 */
@@ -3180,7 +3180,7 @@ function detectInfoHtml(s, P){
   return `<p class="hint wide detect" style="margin:-4px 0 0">Detected from ${esc(demoTag(s, d))}: ${esc(detectedText(an))}. ${btns.join(' · ')} · <button class="linkish" data-act="hide-detected" data-d="${esc(d.id)}">Hide</button></p>`;
 }
 function detectDemoLine(s, sel, P, hasAudio){
-  if (sel.an && !sel.an.none) return `<p class="info" style="margin-top:-6px">Sounds like ${esc(detectedText(sel.an))}${sel.an.chords && sel.an.chords.length ? `, with chords like ${esc(sel.an.chords.join(', '))}` : ''}. <span class="hint">Detected automatically, so double-check it.</span></p>`;
+  if (sel.an && !sel.an.none) return `<p class="info" style="margin-top:-6px">Sounds like ${esc(detectedText(sel.an))}${sel.an.chords && sel.an.chords.length ? `, with chords like ${esc(sel.an.chords.join(', '))}` : ''}. <span class="hint">Auto-detected.</span></p>`;
   if (sel.an && sel.an.none) return `<p class="info" style="margin-top:-6px">The key and tempo couldn’t be detected from this recording.</p>`;
   if (AN.cur === sel.id || AN.queue.some(q => q.demoId === sel.id)) return '<p class="info" style="margin-top:-6px">Detecting key and tempo…</p>';
   return hasAudio && P.edit ? `<p class="info" style="margin-top:-6px"><button class="linkish" data-act="detect-demo">Detect key and tempo</button></p>` : '';
@@ -3195,7 +3195,7 @@ const isWavName = (name, type) => /\.wave?$/i.test(String(name || '')) || /wav/i
 const liveSongCount = () => [...S.songs.values()].filter(s => !s.deletedAt && !s._shared).length;
 function wavCount(song){ return song ? song.demos.filter(d => !d.deletedAt && isWavName(d.file, d.type)).length : 0; }
 const songRoom = (n = 1) => liveSongCount() + n <= songCap();
-function songCapToast(){ toast(`Your account can have ${songCap()} songs. Delete one to make room${unlockedTier() ? '' : ', or enter an unlock code in Account and settings'}.`); }
+function songCapToast(){ toast(`You’re at ${songCap()} songs. Delete one${unlockedTier() ? '' : ' or add an unlock code'} to make room.`); }
 async function wavToMp3(blob){
   const ab = await decodeAudio(blob); let ch = [];
   for (let c = 0; c < Math.min(2, ab.numberOfChannels); c++) ch.push(ab.getChannelData(c));
@@ -3266,7 +3266,7 @@ function reviewDestOptions(r){
 function reviewHtml(){
   const R = S.review, n = R.rows.filter(r => r.sel).length, adding = R.rows.filter(r => r.dest !== 'skip').length, checks = R.rows.filter(r => r.check && r.dest.startsWith('song:')).length;
   const labels = [...new Set([...LABEL_NAMES, ...R.rows.map(r => r.label)])];
-  return `<p class="hint" style="margin:0 0 12px">Check where each file goes and fix names. Select several to tag, label or move them together. Words like “acoustic” or “live” in a file name are tagged for you.${checks ? ` <b>${checks} ${checks === 1 ? 'file is a guess' : 'files are guesses'}</b>, marked “Check.”` : ''}</p>
+  return `<p class="hint" style="margin:0 0 12px">Check where each file goes. Select several to tag, label or move them at once.${checks ? ` <b>${checks} ${checks === 1 ? 'file is a guess' : 'files are guesses'}</b>, marked “Check.”` : ''}</p>
     <div class="rv-bar" role="toolbar" aria-label="Selected files">
       <label class="check"><input type="checkbox" data-field="rv-all" ${n && n === R.rows.length ? 'checked' : ''} aria-label="Select all">${n ? `${n} selected` : 'Select all'}</label>
       <button class="btn ghost" data-act="rv-tag" ${n ? '' : 'disabled'}>Add tag</button>
@@ -3391,7 +3391,7 @@ function chordChoices(s){
 function chordButtonsHtml(s){
   const {det, inKey} = chordChoices(s);
   const btn = c => `<button class="chbtn" data-act="ins-chord" data-chord="${esc(c)}">${esc(c)}</button>`;
-  if (!det.length && !inKey.length) return '<div class="chordbtns"><span class="cb-l">Type chords in brackets, like [G]. Set the key on Info & credits to get chord buttons here.</span></div>';
+  if (!det.length && !inKey.length) return '<div class="chordbtns"><span class="cb-l">Type chords like [G], or set the key for chord buttons.</span></div>';
   return `<div class="chordbtns" aria-label="Insert a chord">${det.length ? `<span class="cb-l">From the demo</span>${det.map(btn).join('')}` : ''}${inKey.length ? `<span class="cb-l">In the key</span>${inKey.map(btn).join('')}` : ''}</div>`;
 }
 function capoHtml(s){
@@ -3486,7 +3486,7 @@ async function loadSongShares(s){
   S.songShares = r.data || []; await ensurePeople(S.songShares.map(x => x.recipient));
 }
 function friendShareHtml(s){
-  if (S.sharesMissing) return '<section><h3>Share with friends</h3><p class="hint" style="margin:0">Sharing with friends isn’t set up yet. Run supabase-update-6.sql in Supabase.</p></section>';
+  if (S.sharesMissing) return '<section><h3>Share with friends</h3><p class="hint" style="margin:0">Sharing with friends isn’t set up yet.</p></section>';
   const so = S.social || {}, list = S.songShares || [], taken = new Set(list.map(x => x.recipient));
   const free = (so.friends || []).filter(f => !taken.has(f));
   const lv = Object.entries(LEVELS);
@@ -3499,9 +3499,9 @@ function friendShareHtml(s){
       <select id="fshareWho" aria-label="Friend">${free.map(f => `<option value="${esc(f)}">${esc(who(f))} (${esc(handleOf(f))})</option>`).join('')}</select>
       <select id="fshareLevel" aria-label="Access level">${lv.map(([k, v]) => `<option value="${k}" ${k === 'edit' ? 'selected' : ''}>${v.name}</option>`).join('')}</select>
       <div class="full"><span class="hint" style="margin:0">They get a message with a link to the song.</span><button class="btn primary" data-act="fshare-add">Share</button></div></div>`
-      : `<p class="hint">${(so.friends || []).length ? 'This song is shared with all your friends.' : 'Add friends first (the bell at the top right), then you can share songs with them.'}</p>`}
+      : `<p class="hint">${(so.friends || []).length ? 'This song is shared with all your friends.' : 'Add friends with the bell icon to share with them.'}</p>`}
     <ul class="levels">${Object.values(LEVELS).map(v => `<li><b>${esc(v.name)}:</b> ${esc(v.desc)}</li>`).join('')}</ul>
-    <p class="hint">Edits from people you share with save straight into your song and show under their name in History. If two people edit at the very same moment, the last save wins, so take turns on the same section.</p></section>`;
+    <p class="hint">Their edits save into your song and show in History. Avoid editing the same section at the same time.</p></section>`;
 }
 async function refreshShareDrawer(s){ await Promise.all([loadSongShares(s), loadInvites(s)]); if (S.layer === 'share') refreshDrawer(shareHtml(s)); }
 async function shareWithFriend(s, uid, level){
@@ -3544,14 +3544,14 @@ async function redeemPendingInvite(){
   const row = r.data && (Array.isArray(r.data) ? r.data[0] : r.data); if (!row) return;
   if (row.owner_id === S.uid) { toast('That’s your own invite link.'); return; }
   await loadSocial(); await loadSharedSongs();
-  if (S.songs.has(row.song_path)) { go({name:'song', id:row.song_path, tab:'lyrics'}); toast(`You can now open “${row.song_title || 'the song'}.” You and ${who(row.owner_id)} are friends now too.`); }
+  if (S.songs.has(row.song_path)) { go({name:'song', id:row.song_path, tab:'lyrics'}); toast(`“${row.song_title || 'The song'}” is in your songs. You and ${who(row.owner_id)} are friends.`); }
 }
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isPhone = () => isTouch() && /Android|iPhone|iPod|Mobile/i.test(navigator.userAgent);
 async function makeInvite(s){
   const kind = ($('#invKind') || {}).value || 'song', level = ($('#invLevel') || {}).value || 'edit';
   const r = await sbq(SB.rpc('create_invite', {p_song:s.id, p_level:level, p_kind:kind, p_title:s.title}));
-  if (r.error) { toast(/create_invite|function/i.test(String(r.error.message)) ? 'Invite links aren’t set up yet. Run supabase-update-7.sql (or the catch-up file) in Supabase.' : 'Couldn’t make a link: ' + r.error.message); return null; }
+  if (r.error) { toast(/create_invite|function/i.test(String(r.error.message)) ? 'Invite links aren’t set up yet.' : 'Couldn’t make a link: ' + r.error.message); return null; }
   const link = appUrl() + '#invite-' + r.data;
   const me = S.profile && S.profile.username ? `${person('you').name} (@${S.profile.username})` : person('you').name;
   const thing = kind === 'lyrics' ? 'lyrics' : kind === 'demo' ? 'a demo' : 'a song';
@@ -3563,11 +3563,11 @@ async function loadInvites(s){
   if (S.songInvites) await ensurePeople(S.songInvites.map(x => x.used_by).filter(Boolean));
 }
 function inviteHtml(s){
-  if (S.songInvites === null) return '<section><h3>Invite with a link</h3><p class="hint" style="margin:0">Invite links aren’t set up yet. Run supabase-update-7.sql (or the catch-up file) in Supabase.</p></section>';
+  if (S.songInvites === null) return '<section><h3>Invite with a link</h3><p class="hint" style="margin:0">Invite links aren’t set up yet.</p></section>';
   const lv = Object.entries(LEVELS), phone = isPhone(), canShare = !!navigator.share;
   const now = Date.now(), list = (S.songInvites || []).filter(x => x.used_by || (!x.canceled && Date.parse(x.expires_at) > now));
   return `<section><h3>Invite with a link</h3>
-    <p class="hint" style="margin-top:0">Works for anyone, even without an account. They sign in or sign up and the song is added for them. Each link is for one person and expires in 7 days.</p>
+    <p class="hint" style="margin-top:0">For anyone, even without an account. One person per link, expires in 7 days.</p>
     <div class="add-person">
       <label class="f" style="margin:0">Sharing<select id="invKind" data-field="inv-kind"><option value="song">A song</option><option value="lyrics">Lyrics</option><option value="demo">A demo</option></select></label>
       <label class="f" style="margin:0">Access<select id="invLevel">${lv.map(([k, v]) => `<option value="${k}" ${k === 'edit' ? 'selected' : ''}>${v.name}</option>`).join('')}</select></label>
@@ -3609,7 +3609,7 @@ async function devicesFill(){
     return `<div class="device"><div class="dv-top"><b>${esc(dv.name || 'Device')}</b>${dv.id === me ? '<span class="kind">This device</span>' : ''}<span class="hint">${dv.lastSeen ? 'Opened ' + esc(ago(dv.lastSeen)) : ''}</span>
       <span class="dv-act"><button class="linkish" data-act="dev-rename" data-id="${esc(dv.id)}">Rename</button>${dv.id === me ? '' : `<button class="linkish" data-act="dev-remove" data-id="${esc(dv.id)}">Remove</button>`}</span></div>
       ${only.length ? `<p class="hint" style="margin:4px 0 0">${only.length} demo${only.length > 1 ? 's are' : ' is'} only on this device: ${only.slice(0, 8).map(x => esc(`${x.song.title}: ${x.demo.name}`)).join(', ')}${only.length > 8 ? ', and more' : ''}.</p>` : '<p class="hint" style="margin:4px 0 0">Nothing waiting to upload from here.</p>'}</div>`;
-  }).join('') + '<p class="hint">Safari and the home-screen app on the same phone count as two devices, because they keep separate storage. Only you can see this list.</p>';
+  }).join('') + '<p class="hint">Safari and the home-screen app count as separate devices. Only you see this list.</p>';
 }
 function askText(title, value){
   return new Promise(res => {
@@ -3627,7 +3627,7 @@ async function waitUploads(ms){ const end = Date.now() + ms; await processUpload
 async function syncEverything(){
   const show = h => { if (S.layer === 'sync') refreshDrawer(h); };
   const step = t => show(`<p class="hint" id="syncProg">${esc(t)}</p>`);
-  if (navigator.onLine === false) { show('<p>You’re offline. Your changes are saved on this device and will sync when you’re back online.</p>'); return; }
+  if (navigator.onLine === false) { show('<p>You’re offline. Changes will sync when you’re back.</p>'); return; }
   step('Sending changes…');
   flushAll(); S.syncBlocked = false; S.syncErrShown = false; S.lastSyncError = '';
   await flushOutbox();
@@ -3665,8 +3665,8 @@ async function syncEverything(){
   lines.push(`<p>${songs} song${songs === 1 ? '' : 's'} ${songs === 1 ? 'is' : 'are'} in your account${pushed ? `, and ${pushed} newer cop${pushed === 1 ? 'y was' : 'ies were'} sent from this device` : ''}${pulled ? `, and ${pulled} newer cop${pulled === 1 ? 'y was' : 'ies were'} brought in` : ''}.</p>`);
   if (filesOn()) lines.push(`<p>${cloud} demo${cloud === 1 ? ' is' : 's are'} in the cloud.</p>`);
   if (here) lines.push(`<p class="sync-bad">${here} demo${here === 1 ? '' : 's'} on this device couldn’t upload${UP.lastError ? `: ${esc(UP.lastError)}` : '.'}${UP.blocked ? ' If this keeps happening, choose Set up storage permissions under Cloud storage.' : ''}</p>`);
-  if (elsewhere.length) lines.push(`<p>${elsewhere.length} demo${elsewhere.length === 1 ? ' is' : 's are'} only on ${onOther === elsewhere.length ? 'another device' : 'another device or an older copy of the app'}. See Devices in Account and settings to find ${elsewhere.length === 1 ? 'it' : 'them'}, then open bridgework there.</p>`);
-  if (left) lines.push(`<p class="sync-bad">${left} change${left === 1 ? '' : 's'} couldn’t be sent yet${S.lastSyncError ? `: ${esc(S.lastSyncError)}` : '.'} ${S.offline ? 'You seem to be offline.' : 'They’re kept on this device and will keep trying.'}</p>`);
+  if (elsewhere.length) lines.push(`<p>${elsewhere.length} demo${elsewhere.length === 1 ? ' is' : 's are'} only on ${onOther === elsewhere.length ? 'another device' : 'another device or an older copy of the app'}. Open bridgework there (see Devices in settings).</p>`);
+  if (left) lines.push(`<p class="sync-bad">${left} change${left === 1 ? '' : 's'} couldn’t be sent yet${S.lastSyncError ? `: ${esc(S.lastSyncError)}` : '.'} ${S.offline ? 'You seem to be offline.' : 'Saved here and retrying.'}</p>`);
   if (checkErr) lines.push(`<p class="sync-bad">Your songs couldn’t be checked against your account: ${esc(checkErr.slice(0, 120))}</p>`);
   show(lines.join('') + '<div class="export-row" style="margin-top:12px"><button class="btn" data-act="sync-all">Check again</button><button class="btn ghost" data-act="acct">Account and settings</button></div>');
 }
@@ -3674,15 +3674,15 @@ function inviteBold(t){ return [...String(t || '')].map(ch => { const c = ch.cod
 
 /* ---------- quick tour ---------- */
 const TOUR = [
-  {title:'Welcome to bridgework', text:'Here’s a quick look around. It takes about a minute, and you can skip it anytime.'},
+  {title:'Welcome to bridgework', text:'A one-minute look around. Skip anytime.'},
   {sel:'[data-act="new-song"]', title:'Start a song', text:'Every song gets its own page for lyrics, demos, credits and a checklist.'},
-  {sel:'[data-act="bulk"]', title:'Bring in what you already have', text:'Upload lyrics, demos and voice memos all at once. They’re sorted into songs by name, and you check everything on one screen first, where you can rename, label and tag several files together.'},
-  {title:'Inside a song', text:'Lyrics are split into color-coded sections, and History keeps every lyric and demo change. Each song keeps its newest demos and suggests the key and tempo from them. When you’re signed in, demos play on all your devices.'},
-  {title:'Chords and transposing', text:'Turn on Chords on a song’s Lyrics tab to see chords above the words, and drag a chord onto another word to move it. Transpose shifts every chord up or down, and the capo updates for you.'},
-  {title:'Make it yours', text:'Theme on a song changes its colors, and the sections and background follow along. You can switch between light and dark in your settings.'},
+  {sel:'[data-act="bulk"]', title:'Bring in what you already have', text:'Upload lyrics, demos and voice memos at once. They’re sorted into songs, and you review everything before it’s added.'},
+  {title:'Inside a song', text:'Lyrics are color-coded by section, and History keeps every change. Demos get key and tempo suggestions, and play on all your devices when you’re signed in.'},
+  {title:'Chords and transposing', text:'Turn on Chords on the Lyrics tab to show chords above the words. Drag a chord to move it. Transpose updates the capo for you.'},
+  {title:'Make it yours', text:'A song’s theme sets its colors. Switch between light and dark in settings.'},
   {sel:'.lists', title:'Track your progress', text:'Checklists keep track of what’s left, like finishing verse 2 or recording a demo.'},
-  {sel:'#bellBtn', title:'Friends and sharing', text:'Add friends by username to chat and send lyrics, demos or clips. Share a song with a friend to write it together, with full access, editing, or view only.', cloud:true},
-  {sel:'#asBtn', title:'Your settings', text:'Your profile, light and dark mode, backups and installing the app on your phone are in this menu.'},
+  {sel:'#bellBtn', title:'Friends and sharing', text:'Add friends by username to chat, send lyrics, demos or clips, and share songs to write together.', cloud:true},
+  {sel:'#asBtn', title:'Your settings', text:'Profile, dark mode, backups and phone install live here.'},
   {title:'You’re all set', text:'Make your first song, or drop in some files to get going.', final:true}
 ];
 function appearanceSeg(){ let v = 'system'; try { v = localStorage.getItem('bw-appearance') || 'system'; } catch (e) {} return `<span class="seg">${[['system', 'System'], ['light', 'Light'], ['dark', 'Dark']].map(([k, n]) => `<button data-act="appearance" data-v="${k}" aria-pressed="${v === k}">${n}</button>`).join('')}</span>`; }
@@ -3695,7 +3695,7 @@ function maybeChordsPrompt(){
   if (S.acting !== 'you' || S.home.chordsPromptDone || document.querySelector('.tour') || document.querySelector('.chords-prompt')) return;
   const n = chordsPromptSongs().length; if (!n) return;
   const host = document.createElement('div'); host.className = 'chords-prompt'; host.setAttribute('role', 'dialog'); host.setAttribute('aria-label', 'Chord suggestions');
-  host.innerHTML = `<b>New: chords</b><p>bridgework can listen to your demos and suggest the chords for ${n === 1 ? 'your song' : `your ${n} songs`}. It takes a little while and runs on this device.</p><div class="row"><button class="btn ghost" data-cp="0">Not now</button><button class="btn primary" data-cp="1">Find chords in my demos</button></div>`;
+  host.innerHTML = `<b>New: chords</b><p>Find the chords for ${n === 1 ? 'your song' : `your ${n} songs`} from your demos.</p><div class="row"><button class="btn ghost" data-cp="0">Not now</button><button class="btn primary" data-cp="1">Find chords in my demos</button></div>`;
   document.body.appendChild(host);
   host.addEventListener('click', e => {
     const b = e.target.closest('[data-cp]'); if (!b) return;
@@ -4049,7 +4049,7 @@ function bulkResultsHtml(results){
   return `<p style="margin:0 0 12px"><b>${placed} of ${results.length} went into songs.</b>${purg ? ` ${purg} went to song purgatory.` : ''}</p>
     <ul class="results">${results.map(r => `<li><span class="kind">${esc(extOf(r.item.name))}</span><span class="fn">${esc(r.item.name)}<small>${r.song ? `${esc(r.song.title)}: ${esc(r.detail)}` : 'Song purgatory'}. Dated ${esc(fmtStamp(r.item.date))}, ${esc(DATE_SRC[r.item.dateSource] || '')}.</small></span>${r.song ? `<button class="btn ghost" data-act="open" data-id="${esc(r.song.id)}">Open</button>` : ''}</li>`).join('')}</ul>
     ${purg ? '<div class="export-row" style="margin-top:14px"><button class="btn primary" data-act="purg">Open song purgatory</button></div>' : ''}
-    <p class="hint">Dates come from inside each file when it has one. If a date looks wrong, change it on the song’s Demos tab.</p>`;
+    <p class="hint">Wrong date? Change it on the song’s Demos tab.</p>`;
 }
 async function getDroppedFiles(dt){
   const entries = dt.items ? [...dt.items].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean) : [];
@@ -4074,7 +4074,7 @@ function renderPurgatory(){
   $('#app').innerHTML = `<section class="songpage">
     <button class="btn ghost back" data-act="go-home">${ICON.back}Songs</button>
     <div class="home-head"><h1>Song purgatory</h1><button class="btn" data-act="bulk">${ICON.upload}Upload files</button></div>
-    <p class="hint" style="margin:-10px 0 22px">Files that didn’t match a song wait here. Play or read each one to tell what it is, then send it to a song.</p>
+    <p class="hint" style="margin:-10px 0 22px">Files that didn’t match a song. Send each one where it belongs.</p>
     ${items.length ? [...groups.entries()].map(([k, g]) => {
       const named = !!g[0].core, guess = guessTitle(g[0]);
       return `<div class="pgroup">${named ? `<div class="pg-head"><h2>“${esc(guess)}”</h2><small>${g.length} file${g.length > 1 ? 's' : ''}</small><button class="btn" data-act="pg-group-new" data-key="${esc(k)}">${ICON.plus}New song “${esc(guess)}”${g.length > 1 ? ' with these' : ''}</button></div>` : ''}${g.map(it => pitemHtml(it, opts, named)).join('')}</div>`;
@@ -4131,7 +4131,7 @@ function exportHtml(s, demoId){
   return `${noDl ? `<p class="hint" style="margin:0 0 16px">Downloads aren’t available in this view. Open the page in claude.ai to save files.</p>` : ''}
     <section><h3>Lyrics</h3>
       <div class="export-row"><button class="btn" data-act="exp-lyrics" data-fmt="docx">Word (.docx)</button><button class="btn" data-act="exp-lyrics" data-fmt="txt">Text (.txt)</button><button class="btn" data-act="exp-lyrics" data-fmt="md">Markdown (.md)</button></div>
-      <p class="hint">Section colors and labels carry over to the Word file. For a PDF, open the Lyrics tab and use this page’s Export, then PDF, from the artifact menu.</p>
+      <p class="hint">Section colors and labels carry over to Word.</p>
     </section>
     <section><h3>A demo</h3>
       ${live.length ? `<label class="f" style="margin-bottom:10px">Demo<select data-field="exp-demo">${live.map(d => `<option value="${esc(d.id)}" ${d.id === sel.id ? 'selected' : ''}>${esc(demoTag(s, d))}: ${esc(d.name)}${S.blobs.get(d.id) ? '' : ' (audio not in this visit)'}</option>`).join('')}</select></label>
@@ -4145,7 +4145,7 @@ function exportHtml(s, demoId){
     </section>
     <section><h3>Everything</h3>
       <button class="btn" data-act="exp-bundle">${ICON.export}Save the whole song (.zip)</button>
-      <p class="hint">Lyrics as .txt and .docx, credits and workflow, every demo in its original format, and the cover photo.</p>
+      <p class="hint">Lyrics, credits, checklist, demos and cover, in one .zip.</p>
     </section>`;
 }
 function themeHtml(s){
@@ -4157,7 +4157,7 @@ function themeHtml(s){
   return `${photo}<section><h3>${s.coverId ? 'Preset colors' : 'Colors'}</h3><div class="swatches">${THEMES.map(x => `<button data-act="set-theme" data-v="${x.id}" aria-pressed="${x.id === t.id}" style="--h:${x.h};${sat(x)}"><div class="sw"><i></i><i></i><i></i></div><span>${esc(x.name)}</span></button>`).join('')}</div></section>
     <section><h3>Lyrics font</h3><div class="fonts">${FONTS.map(x => `<button data-act="set-font" data-v="${x.id}" aria-pressed="${x.id === f.id}"><span class="sample" style="font-family:${esc(x.css)}">${esc(s.title && s.title !== 'Untitled song' ? s.title : 'The words go here')}</span><small>${esc(x.name)}. ${esc(x.note)}</small></button>`).join('')}</div></section>
     <section><h3>Cover photo</h3><div class="export-row">${s.coverId ? '<button class="btn" data-act="edit-cover">Crop and filters</button>' : ''}<button class="btn" data-act="pick-cover">${s.coverId ? 'Choose a different photo' : 'Choose a photo'}</button>${s.coverId ? '<button class="btn ghost" data-act="remove-cover">Use the generated cover</button>' : ''}</div>
-      <p class="hint">JPG, PNG, WebP, GIF and most other image types your browser can open. Without a photo, the cover shows the song’s sections as colored bars.</p></section>`;
+      <p class="hint">JPG, PNG, WebP or GIF.</p></section>`;
 }
 function shareHtml(s){
   if (S.where === 'cloud') return friendShareHtml(s) + inviteHtml(s);
@@ -4173,7 +4173,7 @@ function shareHtml(s){
         <select id="shareLevel" aria-label="Access level">${Object.entries(LEVELS).map(([k, v]) => `<option value="${k}" ${k === ex.level ? 'selected' : ''}>${v.name}</option>`).join('')}</select>
         <div class="full"><label class="check"><input type="checkbox" id="shareSend" ${ex.send ? 'checked' : ''}>Email them an invite</label><button class="btn primary" data-act="share-add">Add person</button></div>
       </div>
-      ${S.where === 'cloud' ? '' : '<p class="hint">Try maya@example.com or jordan@example.com, then use the button at the top right to preview the song as them.</p>'}
+      ${S.where === 'cloud' ? '' : '<p class="hint">Try maya@example.com or jordan@example.com, then preview as them from the top right.</p>'}
       <ul class="levels">${Object.values(LEVELS).map(v => `<li><b>${esc(v.name)}:</b> ${esc(v.desc)}</li>`).join('')}</ul>
     </section>
     <section><h3>Share links</h3>
@@ -4183,19 +4183,19 @@ function shareHtml(s){
       <div class="export-row"><select id="linkLevel" aria-label="Link access">${Object.entries(LEVELS).map(([k, v]) => `<option value="${k}" ${k === ex.linkLevel ? 'selected' : ''}>${v.name}</option>`).join('')}</select>
         <select id="linkExp" aria-label="Link expiry"><option value="never">Never expires</option><option value="7" ${ex.exp === '7' ? 'selected' : ''}>Expires in 7 days</option><option value="30" ${ex.exp === '30' ? 'selected' : ''}>Expires in 30 days</option></select>
         <button class="btn" data-act="link-new">Create link</button></div>
-      <p class="hint">Anyone who edits through a link has to sign in, so their changes show up under their name in History. View-only links work without signing in.</p>
+      <p class="hint">Editing through a link needs a sign-in. Viewing doesn’t.</p>
     </section>
-    <p class="hint" style="border-top:1px solid var(--line);padding-top:12px">In this preview, links and invite emails are simulated. The full version sends real emails and opens real links.</p>`;
+    <p class="hint" style="border-top:1px solid var(--line);padding-top:12px">Links and invites are simulated in this preview.</p>`;
 }
 function importHtml(){
   const d = S.importDraft || (S.importDraft = {tab:'docx', text:'', parsed:null, title:null, useTitle:true});
   const pv = d.parsed;
   return `<div class="seg" role="group" aria-label="Import method" style="margin-bottom:14px"><button data-act="imp-tab" data-v="docx" aria-pressed="${d.tab === 'docx'}">Upload .docx or PDF</button><button data-act="imp-tab" data-v="paste" aria-pressed="${d.tab === 'paste'}">Paste text</button></div>
     ${d.tab === 'docx' ? `<button class="btn primary" data-act="imp-pick">${ICON.file}Choose a .docx or PDF file</button>
-      <p class="hint">Using Google Docs? Choose File, then Download, then Microsoft Word (.docx), and upload that file here.</p>`
+      <p class="hint">From Google Docs: File, Download, Microsoft Word (.docx).</p>`
     : `<textarea class="field paste" id="pasteBox" placeholder="[Verse 1]&#10;First line…&#10;&#10;[Chorus]&#10;…" data-autofocus>${esc(d.text)}</textarea>
       <div class="export-row" style="margin-top:8px"><button class="btn primary" data-act="imp-parse">Sort into sections</button></div>`}
-    <p class="hint">Labels like [Chorus], Verse 2: or (Bridge) become colored sections. Unlabeled stanzas are guessed: anything that repeats becomes a chorus, the rest become verses.</p>
+    <p class="hint">Labels like [Chorus] or Verse 2: become sections. Unlabeled ones are guessed.</p>
     ${pv ? `<h3 style="margin:18px 0 6px">${pv.length} section${pv.length === 1 ? '' : 's'} found</h3>
       ${d.title ? `<label class="check" style="margin-bottom:6px"><input type="checkbox" id="impTitle" ${d.useTitle ? 'checked' : ''}>Use “${esc(d.title)}” as the song title</label>` : ''}
       <div class="import-preview">${pv.map(x => `<div style="${typeStyle(x.type)}"><b>${esc(x.type)}${x.guessed ? ' (guessed)' : ''}</b><p>${esc(x.text.split('\n')[0])}</p></div>`).join('')}</div>
@@ -4237,7 +4237,7 @@ async function historyHtml(s){
   }
   return `${seg}<div class="who-legend">${authors.map(a => `<span style="--h:${colorFor(s, a)}"><i></i>${esc(person(a).name)}</span>`).join('')}</div>
     <div class="hist"><ol class="hist-list">${items}</ol><div class="hist-view">${view}</div></div>
-    <p class="hint">Lyrics are saved at most every 15 minutes per person, and only when something changed. Demo changes are listed as they happen. Restoring lyrics adds a new version, so nothing is lost.</p>`;
+    <p class="hint">A version is saved up to every 15 minutes while you write. Restoring never deletes anything.</p>`;
 }
 
 async function openHistory(s){
@@ -4251,7 +4251,7 @@ function profileHtml(){
   return `<section style="display:flex;gap:14px;align-items:center">${avatarImg(p, 'lg')}<div><button class="btn" data-act="pick-avatar">Change photo</button>${p.avatarId ? ' <button class="btn ghost" data-act="remove-avatar">Remove</button>' : ''}</div></section>
     <section><label class="f">Your name<input type="text" data-field="you-name" value="${esc(S.home.you.name)}" data-autofocus></label></section>
     <section><div class="who-legend"><span style="--h:${tame(p.hue)}"><i></i>Your edit color</span></div>
-    <p class="hint">Your edit color in History comes from your photo, toned down to a muted shade. Each song keeps the color it first gave you, so old history doesn’t change color if you change your photo.</p></section>`;
+    <p class="hint">Your color in History comes from your photo.</p></section>`;
 }
 
 /* ---------- actions ---------- */
@@ -4280,7 +4280,7 @@ document.addEventListener('click', async e => {
     }
     case 'dev-remove': {
       const dv = (S.devices || []).find(x => x.id === b.dataset.id); if (!dv) return;
-      if (!await confirmBox(`Remove “${dv.name}”?`, 'It’s only removed from this list. If you open bridgework on it again, it shows up again.', 'Remove')) return;
+      if (!await confirmBox(`Remove “${dv.name}”?`, 'It reappears if you open bridgework on it again.', 'Remove')) return;
       await cloudWrite('devices/' + dv.id, null); S.devices = S.devices.filter(x => x !== dv); devicesFill(); return;
     }
     case 'appearance': { try { localStorage.setItem('bw-appearance', b.dataset.v); } catch (e) {} applyAppearance(); document.querySelectorAll('.appear').forEach(g => g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === b.dataset.v)))); return; }
@@ -4332,7 +4332,7 @@ document.addEventListener('click', async e => {
     }
     case 'friend-remove': case 'friend-cancel': {
       const id = b.dataset.id;
-      if (act === 'friend-remove' && !await confirmBox(`Remove ${who(id)}?`, 'You won’t be able to message each other until one of you sends a new request. Your past messages stay.', 'Remove friend', true)) return;
+      if (act === 'friend-remove' && !await confirmBox(`Remove ${who(id)}?`, 'You can’t message until one of you sends a new request.', 'Remove friend', true)) return;
       const r = await sbq(SB.rpc('remove_friend', {other:id})); if (r.error) { toast(r.error.message); return; }
       toast(act === 'friend-remove' ? 'Friend removed' : 'Request canceled'); loadSocial(); return;
     }
@@ -4376,7 +4376,7 @@ document.addEventListener('click', async e => {
     }
     case 'proj-del': {
       const pj = (s.projects || []).find(x => x.id === b.dataset.id); if (!pj) return;
-      if (!await confirmBox(`Delete “${pj.name}”?`, 'The project file is removed from cloud storage for good. Download it first if you might need it.', 'Delete', true)) return;
+      if (!await confirmBox(`Delete “${pj.name}”?`, 'It’s removed for good. Download it first if you need it.', 'Delete', true)) return;
       s.projects = s.projects.filter(x => x !== pj); saveSong(s, true);
       if (pj.fileId && !fileStillUsed(pj.fileId)) cloudDelete(pj.fileId);
       rerenderKeepScroll(); toast('Project deleted'); return;
@@ -4453,7 +4453,7 @@ document.addEventListener('click', async e => {
       await clearCloudCache(); lsSet('bw-mode', null); S.where = 'leaving'; await SB.auth.signOut().catch(() => {}); location.reload(); return;
     }
     case 'acct-delete': {
-      if (!await confirmBox('Delete your account?', 'Your account, songs, versions and cover photos are removed from the server for good. This can’t be undone.', 'Delete my account', true)) return;
+      if (!await confirmBox('Delete your account?', 'Your account and songs are removed for good. This can’t be undone.', 'Delete my account', true)) return;
       try {
         const {data:files} = await SB.storage.from('covers').list(S.uid, {limit:1000});
         if (files && files.length) await SB.storage.from('covers').remove(files.map(f => S.uid + '/' + f.name));
@@ -4517,7 +4517,7 @@ document.addEventListener('click', async e => {
         ${S.where === 'cloud' ? `<button class="mi" data-act="acct">${ICON.lock}Account and settings</button><button class="mi" data-act="backup">${ICON.export}Back up everything</button>${isStandalone() ? '' : `<button class="mi" data-act="install">${ICON.phone}Install on your phone</button>`}` : ''}
         ${onDevice() && cloudAvailable() ? `<button class="mi" data-act="go-signin">${ICON.lock}Sign in or create an account</button>` : ''}
         ${onDevice() ? `<button class="mi" data-act="backup">${ICON.export}Back up everything</button><button class="mi" data-act="restore">${ICON.upload}Restore a backup</button>${isStandalone() ? '' : `<button class="mi" data-act="install">${ICON.phone}Install on your phone</button>`}` : ''}
-        ${S.where === 'cloud' ? '' : '<p class="note">The two sample people are pretend collaborators for previewing sharing. In the version with accounts, real friends replace them.</p>'}`);
+        ${S.where === 'cloud' ? '' : '<p class="note">The sample people are pretend collaborators for previewing sharing.</p>'}`);
       return;
     }
     case 'as': S.acting = b.dataset.pid; closeLayer(); flushAll(); render(); toast(S.acting === 'you' ? 'Back to your own view' : 'Previewing as ' + person(S.acting).name); return;
@@ -4624,7 +4624,7 @@ document.addEventListener('click', async e => {
     case 'imp-pick': {
       const f = await pickFile('.docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document'); if (!f) return;
       const k = fileKind(f);
-      if (k !== 'docx' && k !== 'pdf') { toast('Choose a .docx or PDF file. Older .doc files: open them in Word or Google Docs and save as .docx first.'); return; }
+      if (k !== 'docx' && k !== 'pdf') { toast('Choose a .docx or PDF. Save older .doc files as .docx first.'); return; }
       try {
         const r = k === 'pdf' ? await pdfRead(f) : await docxToText(await f.arrayBuffer());
         const parsed = parseLyrics(r.text);
