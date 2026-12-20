@@ -5,7 +5,7 @@ A songwriting notebook that runs entirely in your browser. Every song gets its o
 ## Put it online with GitHub Pages (needed for phones)
 
 1. Create a new repository on GitHub.
-2. Choose **Add file**, then **Upload files**, and drag in everything in this folder: `index.html`, `sw.js`, `manifest.webmanifest`, and the `lib` and `icons` folders.
+2. Choose **Add file**, then **Upload files**, and drag in everything in this folder, including the `lib` and `icons` folders.
 3. Go to **Settings**, then **Pages**. Under "Branch," choose **main** and **/ (root)**, then **Save**.
 4. After a minute or two, GitHub shows your web address, something like `https://yourname.github.io/bridgework/`.
 
@@ -26,13 +26,13 @@ Download this folder (on GitHub: green **Code** button, then **Download ZIP**), 
 
 ## Where your songs are saved
 
-Everything, including audio, documents and cover photos, is saved on the device and in the browser you use. Your phone and computer don't sync with each other, and clearing a browser's site data erases its songs.
+With an account, songs sync to your account (see Accounts below). Without one, everything, including audio, documents and cover photos, is saved on the device and in the browser you use. Your phone and computer don't sync with each other, and clearing a browser's site data erases its songs.
 
 Back up often. Tap your name in the top right corner and choose **Back up everything** to save one .zip with all your songs and files. **Restore a backup** loads it, on the same device or a different one. That's also how you move songs between your phone and computer. On a phone, saving opens the share sheet; choose **Save to Files** (iPhone) or a folder (Android).
 
 ## Updating
 
-When you change the files on GitHub, open `sw.js` and change `bridgework-v1` to `bridgework-v2` (then v3, and so on). That tells installed copies to download the new version. Your songs aren't affected.
+When you change the files on GitHub, open `sw.js` and raise the number in `bridgework-v2` (to v3, v4 and so on). That tells installed copies to download the new version. Your songs aren't affected.
 
 ## What's included
 
@@ -43,9 +43,16 @@ When you change the files on GitHub, open `sw.js` and change `bridgework-v1` to 
 - Song themes, including colors taken from the cover photo
 - Workflow checklists, credits, and exporting a whole song as a .zip
 
-## What still needs a server
+## Accounts
 
-Sharing and collaboration are previews in this version. Share links and invite emails don't go anywhere, and "Preview as" only shows how a collaborator would see a song. Real accounts, logins and syncing between devices need a backend server.
+Bridgework can use free accounts (email and password) so songs sync between devices. Setup takes about 10 minutes and is described in `SETUP-ACCOUNTS.md`.
+
+- Signed in, your songs, lyrics, versions, checklists, folders and cover photos sync to your account. Changes made offline are saved on the device and sync when you're back online.
+- Demo audio stays on the device you added it on for now.
+- Each song keeps its 3 newest demos. Accounts with the unlock code can switch to 3 per label instead.
+- You can still choose "Use Bridgework without an account" on the sign-in screen to keep everything on one device.
+
+Sharing songs with other accounts, messaging, and storing large files like DAW project zips are planned next. Until then, share links and "Preview as" are previews only.
 
 ## License
 
@@ -57,6 +64,7 @@ Selling Bridgework, or using it in a paid product or service, needs a separate c
 
 These libraries are included in `lib/`, with their licenses in `lib/licenses/`:
 
+- supabase-js 2.120.0 (MIT), for accounts and syncing
 - fflate 0.8.2 (MIT), for zip files
 - lamejs 1.2.1 (LGPL), for MP3 encoding
 - mammoth 1.8.0 (BSD-2-Clause), for reading Word files

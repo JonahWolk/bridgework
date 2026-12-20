@@ -117,14 +117,14 @@ label.f input,label.f select,label.f textarea{font-size:15px;color:var(--ink)}
 @media (max-width:520px){.home-head input[type=search]{width:100%;order:3}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:30px 40px;padding-right:20px}
 .sleeve{position:relative}
-.sleeve-open{display:block;width:100%;border:none;background:none;padding:0;text-align:left;cursor:pointer;border-radius:6px}
+.sleeve-open{display:block;width:100%;border:none;background:none;padding:0;text-align:left;cursor:pointer;border-radius:16px}
 .cover-wrap{position:relative;aspect-ratio:1/1}
 .disc{position:absolute;inset:3%;border-radius:50%;z-index:0;transition:transform .45s cubic-bezier(.2,.7,.2,1);
   background:
    radial-gradient(circle,hsl(var(--h) var(--rs) var(--rl)) 0 15%,#141318 15.5% 16.5%,transparent 17%),
    repeating-radial-gradient(circle,#1E1C23 0 1.6px,#2B2932 1.6px 3.2px)}
 .disc::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(125deg,transparent 35%,rgba(255,255,255,.14) 48%,transparent 60%)}
-.cover{position:relative;z-index:1;width:100%;height:100%;border-radius:6px;overflow:hidden;box-shadow:var(--shadow);background:var(--surface)}
+.cover{position:relative;z-index:1;width:100%;height:100%;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);background:var(--surface)}
 .cover img{width:100%;height:100%;object-fit:cover}
 .sleeve:hover .disc,.sleeve:focus-within .disc{transform:translateX(20%) rotate(50deg)}
 @media (prefers-reduced-motion: reduce){.disc{transition:none}}
@@ -182,7 +182,7 @@ label.f input,label.f select,label.f textarea{font-size:15px;color:var(--ink)}
 .back{display:inline-flex;align-items:center;gap:4px;margin-bottom:12px}
 .song-head{border-radius:20px;padding:18px 20px 0;background:hsl(var(--h) var(--ps) var(--pl2));border:1px solid var(--line)}
 .head-row{display:flex;align-items:flex-start;gap:16px}
-.cover-sm{width:92px;height:92px;flex:none;border-radius:8px;overflow:hidden;border:none;padding:0;cursor:pointer;box-shadow:var(--shadow);background:var(--surface);position:relative}
+.cover-sm{width:92px;height:92px;flex:none;border-radius:16px;overflow:hidden;border:none;padding:0;cursor:pointer;box-shadow:var(--shadow);background:var(--surface);position:relative}
 .cover-sm img{width:100%;height:100%;object-fit:cover}
 .cover-sm .gen-cover i{height:9%}
 .title-wrap{flex:1;min-width:0;text-align:right}
@@ -382,7 +382,7 @@ textarea.paste{width:100%;min-height:180px;font-family:inherit;resize:vertical}
 .pi-top b{font-weight:600;word-break:break-word}
 .pi-top small{color:var(--ink-2);font-size:12.5px;width:100%}
 .kind{font-size:11px;font-weight:600;letter-spacing:.02em;border-radius:6px;padding:2px 7px;background:var(--surface-3);color:var(--ink-2);white-space:nowrap}
-.pthumb{max-height:140px;border-radius:8px;margin-bottom:10px}
+.pthumb{width:140px;height:140px;object-fit:cover;border-radius:16px;margin-bottom:10px}
 .pi-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .results{list-style:none;padding:0;margin:0}
 .results li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
@@ -414,6 +414,37 @@ body.dragging::after{content:"Drop to sort these files";position:fixed;left:50%;
 .group-h{display:flex;align-items:center;gap:8px;font-size:18px;margin:0 0 14px;letter-spacing:-.01em}
 .group-h small{font-size:13px;color:var(--ink-2);font-weight:400}
 .trk{display:inline-block;min-width:1.3em;color:var(--ink-3);font-weight:600;margin-right:3px}
+
+/* photo editor, selecting, accounts */
+.modal.editor{width:min(440px,calc(100% - 24px));max-height:calc(100vh - 24px);overflow:auto}
+.ed-stage{display:flex;justify-content:center;margin:4px 0 12px}
+.ed-stage canvas{width:min(320px,100%);height:auto;aspect-ratio:1/1;border-radius:24px;box-shadow:var(--shadow);background:var(--surface-2)}
+.ed-stage canvas.can-move{touch-action:none;cursor:grab}
+.ed-stage canvas.can-move:active{cursor:grabbing}
+.ed-row{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--ink-2);margin:6px 0}
+.ed-row input{flex:1;min-width:0}
+.ed-presets{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.ed-presets button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 12px;font-size:13px;cursor:pointer;color:var(--ink-2)}
+.ed-presets button[aria-pressed="true"]{background:var(--primary-bg);color:var(--primary-ink);border-color:transparent;font-weight:600}
+.ed-adjust{margin:4px 0 16px}
+.ed-adjust summary{cursor:pointer;font-size:13.5px;color:var(--ink-2);padding:4px 0}
+.pick-mark{position:absolute;top:9px;left:9px;z-index:3;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.28);box-shadow:0 1px 4px rgba(0,0,0,.3);display:grid;place-items:center;pointer-events:none}
+.sleeve.picked .pick-mark{background:var(--focus)}
+.sleeve.picked .pick-mark::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.sleeve.picked .cover{outline:3px solid var(--focus);outline-offset:2px}
+.sleeve.selecting .card-btn,.sleeve.selecting .disc{display:none}
+.selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:8px 10px;width:max-content;max-width:calc(100% - 24px)}
+.selbar b{margin:0 6px 0 4px;font-size:14px}
+.auth{max-width:420px;margin:7vh auto 60px;padding:0 16px}
+.au-card{padding:26px 24px}
+.auth h1{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}
+.auth label.f{margin-bottom:12px}
+.au-go{width:100%;justify-content:center;padding:11px;margin-top:4px}
+.au-links{margin:14px 0 0;font-size:14px;color:var(--ink-2);text-align:center}
+.au-msg{margin:0 0 12px;color:var(--danger);font-size:14px}
+.au-msg:empty{display:none}
+.au-msg.ok{color:var(--ink)}
+.au-alt{text-align:center;margin-top:18px;color:var(--ink-2);font-size:14px;line-height:1.6}
 
 /* phones */
 @media (max-width:560px){
@@ -461,6 +492,8 @@ body.dragging::after{content:"Drop to sort these files";position:fixed;left:50%;
 <div id="layer"></div>
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
+<script src="config.js"></script>
+<script src="lib/supabase.js"></script>
 <script src="lib/fflate.js"></script>
 <script src="lib/lame.min.js"></script>
 <script src="lib/mammoth.browser.min.js"></script>
@@ -753,6 +786,28 @@ const SORTS = {
   status:{name:'Furthest along', fn:(a, b) => ['Idea', 'Writing', 'Demoing', 'Recording', 'Mixing', 'Finished'].indexOf(b.info?.status || 'Idea') - ['Idea', 'Writing', 'Demoing', 'Recording', 'Mixing', 'Finished'].indexOf(a.info?.status || 'Idea') || b.updatedAt - a.updatedAt},
   track:{name:'Track order', fn:(a, b) => (a.track ?? 1e9) - (b.track ?? 1e9) || a.createdAt - b.createdAt}
 };
+const FILTER_PRESETS = {
+  Original:{b:0, c:0, s:0, w:0}, Mono:{b:0, c:10, s:-100, w:0}, Fade:{b:10, c:-25, s:-25, w:5}, Warm:{b:3, c:5, s:10, w:30},
+  Cool:{b:0, c:5, s:0, w:-30}, Noir:{b:-8, c:40, s:-100, w:0}, Vivid:{b:2, c:15, s:45, w:0}
+};
+const isNeutral = p => !p || (!p.b && !p.c && !p.s && !p.w);
+function adjustPixels(d, p){
+  const b = (p.b || 0) * 1.28, cc = (p.c || 0) * 1.28, cf = (259 * (cc + 255)) / (255 * (259 - cc)), sf = 1 + (p.s || 0) / 100, w = (p.w || 0) * 0.6;
+  for (let i = 0; i < d.length; i += 4) {
+    let r = d[i] + b, g = d[i + 1] + b, bl = d[i + 2] + b;
+    r = cf * (r - 128) + 128; g = cf * (g - 128) + 128; bl = cf * (bl - 128) + 128;
+    const L = 0.299 * r + 0.587 * g + 0.114 * bl;
+    r = L + (r - L) * sf; g = L + (g - L) * sf; bl = L + (bl - L) * sf;
+    d[i] = r + w; d[i + 1] = g; d[i + 2] = bl - w;
+  }
+}
+function overflowDemos(live, incoming, perLabel, cap){
+  const groups = {};
+  [...live, ...incoming].forEach(d => { const k = perLabel ? String(d.label || 'Demo').trim().toLowerCase() : ''; (groups[k] = groups[k] || []).push(d); });
+  const out = [];
+  for (const k in groups) out.push(...groups[k].sort((a, b) => ((b.date || b.at) - (a.date || a.at)) || ((b.at || 0) - (a.at || 0))).slice(cap));
+  return out;
+}
 /*PURE-END*/
 
 /* ---------- small helpers ---------- */
@@ -845,7 +900,8 @@ const S = {
   home:defaultHome(), songs:new Map(),
   view:{name:'home'}, acting:'you', search:'', folder:'all', activeList:'l_write',
   blobs:new Map(), localUrls:new Map(), versions:new Map(), versionsLoaded:new Set(),
-  pendingWrites:0, writeError:false, layer:null, importDraft:null, histSel:null
+  pendingWrites:0, writeError:false, layer:null, importDraft:null, histSel:null,
+  imgBlobs:new Map(), selecting:false, selected:new Set(), profile:null
 };
 
 /* ---------- people & colors ---------- */
@@ -959,6 +1015,7 @@ function updateChip(){
   else if (S.writeError) { cls = 'warn'; txt = 'Couldn’t save'; }
   else if (S.pendingWrites > 0 || debouncers.size > 0) { cls = 'busy'; txt = 'Saving'; }
   else if (S.where === 'device') txt = 'Saved on this device';
+  else if (S.where === 'cloud') { if (S.unsynced > 0) { cls = S.offline ? 'warn' : 'busy'; txt = S.offline ? 'Offline, saved here' : 'Syncing'; } else txt = 'Synced'; }
   chip.className = 'chip ' + cls;
   chip.innerHTML = `<span class="dot"></span><span>${esc(txt)}</span>`;
 }
@@ -967,7 +1024,7 @@ function updateChip(){
 async function boot(){
   renderTop();
   const c = window.claude;
-  if (!c || typeof c.use !== 'function') return startDevice();
+  if (!c || typeof c.use !== 'function') return (cloudAvailable() && lsGet('bw-mode') !== 'device') ? startAccounts() : startDevice();
   const get = n => withTimeout(c.use(n), 15000).catch(() => null);
   const [db, user, assets, downloads] = await Promise.all([get('db'), get('user'), get('assets'), get('downloads')]);
   S.assets = assets; S.downloads = downloads;
@@ -997,6 +1054,7 @@ function normalizeSong(s){
   s.colorLocks = s.colorLocks || {};
   s.files = Array.isArray(s.files) ? s.files : [];
   s.demos.forEach(d => { if (!d.label) d.label = 'Demo'; });
+  assignVersions(s);
   return s;
 }
 
@@ -1048,7 +1106,7 @@ function createExample(){
 }
 
 /* ---------- navigation & render ---------- */
-function go(view){ closeLayer(); S.view = view; render(); window.scrollTo(0, 0); }
+function go(view){ closeLayer(); S.selecting = false; S.selected = new Set(); S.view = view; render(); window.scrollTo(0, 0); }
 function render(){
   renderTop(); updateChip();
   if (S.mode === 'loading') return;
@@ -1092,6 +1150,7 @@ function renderHome(){
       <div class="home-head">
         <h1>${isOwner ? 'Songs' : 'Shared with ' + esc(person(S.acting).name.split(' ')[0])}</h1>
         ${all.length ? `<input type="search" id="search" placeholder="Search titles" aria-label="Search songs" value="${esc(S.search)}">` : ''}
+        ${isOwner && all.length ? `<button class="btn" data-act="sel-toggle">${S.selecting ? 'Cancel' : 'Select'}</button>` : ''}
         ${isOwner ? `<button class="btn" data-act="bulk" title="You can also drop files or folders anywhere on this page">${ICON.upload}Upload files</button>` : ''}
         ${isOwner && all.length ? `<button class="btn primary" data-act="new-song">${ICON.plus}New song</button>` : ''}
       </div>
@@ -1101,7 +1160,7 @@ function renderHome(){
       ${isOwner && trashCount ? `<p style="margin-top:28px"><button class="linkish" data-act="trash">Recently deleted (${trashCount})</button></p>` : ''}
     </div>
     ${isOwner ? renderLists() : ''}
-  </section>`;
+  </section>${selbarHtml()}`;
 }
 function renderLists(){
   const lists = S.home.lists;
@@ -1241,7 +1300,7 @@ function renderDemos(s, P){
   const labels = [...new Set([...LABEL_NAMES, ...s.demos.map(d => d.label).filter(Boolean)])];
   const deleted = del.length ? `<details class="deleted"><summary>Deleted demos (${del.length})</summary><ul>${del.map(d => `<li><span>${esc(d.name)}</span><button class="btn ghost" data-act="demo-restore" data-id="${esc(d.id)}">Restore</button></li>`).join('')}</ul></details>` : '';
   return `<div class="dropzone" id="dropzone">
-      <p>${isTouch() ? 'Add audio files.' : 'Drop audio here, or choose files.'} Labels like vocals, instrumental or mixed are read from the file name, and each label numbers its own versions by date.</p>
+      <p>${isTouch() ? 'Add audio files.' : 'Drop audio here, or choose files.'} Labels like vocals, instrumental or mixed are read from the file name, and each label numbers its own versions as they’re added. Each song keeps its ${DEMO_CAP} newest demos${perLabelMode() ? ' per label' : ''}.</p>
       <button class="btn primary" data-act="demo-add">${ICON.plus}Add demos</button>
       <p class="hint" style="margin-top:10px">MP3, WAV, M4A, AIFF and other common formats. ${onDevice() ? 'Audio is saved on this device.' : 'In this preview, audio stays for this visit only; names, labels and dates are saved.'}</p>
     </div>
@@ -1251,7 +1310,7 @@ function renderDemos(s, P){
         <div class="label-row"><span class="vbadge">${esc(demoTag(s, sel, vm))}</span>
           ${P.edit ? `<label class="check">Label<input type="text" class="label-in" list="labelList" data-field="demo-label" value="${esc(sel.label || 'Demo')}" aria-label="Label"></label><datalist id="labelList">${labels.map(l => `<option value="${esc(l)}">`).join('')}</datalist>` : ''}
         </div>
-        ${vm[sel.id] && vm[sel.id].conflict ? `<p class="warnv">The file name says v${sel.explicitV}, but by date it’s v${vm[sel.id].n} of its label. If the name is right, fix the date below.</p>` : ''}
+        ${vm[sel.id] && vm[sel.id].conflict ? `<p class="warnv">The file name says v${sel.explicitV}, but it was added here as v${vm[sel.id].n}.</p>` : ''}
         <input type="text" class="name" data-field="demo-name" value="${esc(sel.name)}" aria-label="Demo name" ${P.edit ? '' : 'readonly'}>
         <p class="info">Dated ${esc(fmtStamp(demoDate(sel)))}, ${esc(DATE_SRC[sel.dateSource || 'upload'])}. Uploaded ${esc(fmtStamp(sel.at))} by ${esc(person(sel.by || 'you').name)}${sel.size ? ', ' + fmtBytes(sel.size) : ''}${sel.duration ? ', ' + fmtDur(sel.duration) : ''}.</p>
         ${P.edit ? `<label class="check" style="margin:-4px 0 12px">Change date<input type="datetime-local" data-field="demo-date" value="${toLocalInput(demoDate(sel))}"></label>` : ''}
@@ -1394,9 +1453,17 @@ async function addDemoFiles(song, files){
   const items = [];
   for (const f of ok) items.push(await analyzeFile(f));
   items.sort((a, b) => a.date - b.date);
-  for (const it of items) await placeItem(song, it);
-  S.view.demoId = items[items.length - 1].id; render();
-  toast(items.length === 1 ? 'Added ' + demoTag(song, song.demos.find(d => d.id === items[0].id)) : items.length + ' demos added');
+  const over = demoOverflow(song, items.map(asIncoming)), drop = new Set(over.filter(d => d._incoming).map(d => d.id)), existing = over.filter(d => !d._incoming);
+  if (existing.length && !await confirmDemoRemoval(existing.map(d => ({song, demo:d})), {newCount:items.length, skipped:items.filter(it => drop.has(it.id)).map(item => ({song, item}))})) return;
+  existing.forEach(d => removeDemoForGood(song, d));
+  const place = items.filter(it => !drop.has(it.id));
+  for (const it of place) await placeItem(song, it);
+  if (drop.size) { items.filter(it => drop.has(it.id)).forEach(it => { putBlob(it.id, it.blob); S.home.purgatory.push(purgRecord(it)); }); saveHome(); }
+  if (place.length) S.view.demoId = place[place.length - 1].id;
+  saveSong(song); render();
+  toast(place.length
+    ? (place.length === 1 ? 'Added ' + demoTag(song, song.demos.find(d => d.id === place[0].id)) : place.length + ' demos added') + (drop.size ? `. ${drop.size} older file${drop.size > 1 ? 's' : ''} went to song purgatory.` : '')
+    : `${drop.size > 1 ? 'These files are' : 'This file is'} older than the ${DEMO_CAP} demos this song keeps, so ${drop.size > 1 ? 'they went' : 'it went'} to song purgatory.`);
 }
 async function getDownloads(){ return S.downloads; }
 async function saveFile(filename, data){
@@ -1520,9 +1587,11 @@ function promptFolder(init){
 }
 function sleeveHtml(s, isOwner, showTrack){
   const t = themeOf(s), done = s.workflow.filter(w => w.done).length, all = s.workflow.length, lvl = levelOf(s);
-  return `<article class="sleeve" style="--h:${t.h};${sat(t)}" data-id="${esc(s.id)}">
+  const sel = S.selecting, picked = sel && S.selected.has(s.id);
+  return `<article class="sleeve${sel ? ' selecting' : ''}${picked ? ' picked' : ''}" style="--h:${t.h};${sat(t)}" data-id="${esc(s.id)}">
     <div class="cover-wrap"><div class="disc" aria-hidden="true"></div>
-      <button class="sleeve-open" data-act="open" data-id="${esc(s.id)}" aria-label="Open ${esc(s.title)}"><div class="cover">${coverHtml(s)}</div></button>
+      <button class="sleeve-open" data-act="${sel ? 'sel-pick' : 'open'}" data-id="${esc(s.id)}" ${sel ? `aria-pressed="${picked}" aria-label="Select ${esc(s.title)}"` : `aria-label="Open ${esc(s.title)}"`}><div class="cover">${coverHtml(s)}</div></button>
+      ${sel ? '<span class="pick-mark" aria-hidden="true"></span>' : ''}
       ${isOwner ? `<button class="card-btn more" data-act="card-menu" data-id="${esc(s.id)}" aria-label="More for ${esc(s.title)}">${ICON.more}</button>` : ''}
       <button class="card-btn info" data-act="info" data-id="${esc(s.id)}" aria-label="Info and credits for ${esc(s.title)}">i</button>
     </div>
@@ -1573,7 +1642,7 @@ function songsMainHtml(base, songs, isOwner){
 }
 
 /* ---------- this-device storage (for the downloaded copy) ---------- */
-function idbOpen(){ return new Promise((res, rej) => { const r = indexedDB.open('bridgework', 1); r.onupgradeneeded = () => { r.result.createObjectStore('docs'); r.result.createObjectStore('blobs'); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('blocked')); }); }
+function idbOpen(){ return new Promise((res, rej) => { const r = indexedDB.open('bridgework', 2); r.onupgradeneeded = () => { const db = r.result; ['docs', 'blobs', 'cache', 'outbox'].forEach(n => { if (!db.objectStoreNames.contains(n)) db.createObjectStore(n); }); }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); r.onblocked = () => rej(new Error('blocked')); }); }
 function idbTx(store, mode, fn){ return new Promise((res, rej) => { const tx = S.idb.transaction(store, mode); const r = fn(tx.objectStore(store)); tx.oncomplete = () => res(r && r.result); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error); }); }
 const idbPut = (store, key, val) => idbTx(store, 'readwrite', st => st.put(val, key));
 const idbDel = (store, key) => idbTx(store, 'readwrite', st => st.delete(key));
@@ -1596,7 +1665,7 @@ function makeDeviceDb(){
   return {doc:docRef, collection:colRef};
 }
 function putBlob(id, blob){ S.blobs.set(id, blob); if (S.idb) idbPut('blobs', id, blob).catch(e => { console.error(e); toast('This device is out of storage space, so that file is kept for this visit only.'); }); }
-function putImage(id, blob){ S.localUrls.set(id, URL.createObjectURL(blob)); if (S.idb) idbPut('blobs', id, blob).catch(e => console.error(e)); }
+function putImage(id, blob){ S.localUrls.set(id, URL.createObjectURL(blob)); if (S.idb) idbPut('blobs', id, blob).catch(e => console.error(e)); if (S.where === 'cloud') { S.imgBlobs.set(id, blob); outboxPut({path:'img:' + id, img:id, at:Date.now() + Math.random()}).then(scheduleFlush).catch(e => console.error(e)); } }
 function dropBlob(id){ S.blobs.delete(id); if (S.idb) idbDel('blobs', id).catch(() => {}); }
 const onDevice = () => S.where === 'device';
 async function startDevice(){
@@ -1624,7 +1693,12 @@ async function loadFromDb(){
 }
 async function backupAll(){
   flushAll(); await sleep(400);
-  const docs = await idbEach('docs'), blobs = await idbEach('blobs');
+  let docs;
+  if (S.where === 'cloud') {
+    const top = await cloudList(''); docs = top.map(([k, v]) => ['data/users/local/' + k, v]);
+    for (const [k] of top) { if (k === 'home') continue; (await cloudList(k + '/versions')).forEach(([vk, vv]) => docs.push(['data/users/local/' + k + '/versions/' + vk, vv])); }
+  } else docs = await idbEach('docs');
+  const blobs = S.idb ? await idbEach('blobs') : [];
   const files = {}, meta = [];
   for (let i = 0; i < blobs.length; i++) { const [k, b] = blobs[i]; files['blobs/' + i] = [new Uint8Array(await b.arrayBuffer()), {level:0}]; meta.push({key:k, type:b.type || '', file:'blobs/' + i, name:b.name || ''}); }
   files['data.json'] = fflate.strToU8(JSON.stringify({app:'bridgework', version:1, savedAt:Date.now(), docs, blobs:meta}));
@@ -1705,6 +1779,455 @@ async function readCoverPalette(song){
     const px = c.getContext('2d').getImageData(0, 0, 48, 48).data;
     return {hue:dominantHueFromPixels(px), palette:paletteFromPixels(px)};
   } catch (e) { console.error(e); return null; }
+}
+
+/* ---------- demo limit & stable version numbers ---------- */
+const DEMO_CAP = 3;
+const perLabelMode = () => !!(S.profile && S.profile.per_label_unlocked && S.profile.per_label_on);
+const labelKey = l => String(l || 'Demo').trim().toLowerCase();
+function assignVersions(song){
+  song.vmax = song.vmax || {};
+  const groups = {};
+  song.demos.forEach(d => { (groups[labelKey(d.label)] = groups[labelKey(d.label)] || []).push(d); });
+  for (const k in groups) {
+    let max = Math.max(song.vmax[k] || 0, ...groups[k].map(d => d.v || 0));
+    groups[k].filter(d => !d.v).sort((a, b) => demoDate(a) - demoDate(b) || a.at - b.at).forEach(d => { d.v = ++max; });
+    song.vmax[k] = max;
+  }
+}
+function nextVersion(song, label){
+  const k = labelKey(label); song.vmax = song.vmax || {};
+  const max = Math.max(song.vmax[k] || 0, ...song.demos.filter(d => labelKey(d.label) === k).map(d => d.v || 0));
+  song.vmax[k] = max + 1; return max + 1;
+}
+const asIncoming = it => ({id:it.id, date:it.date, at:it.at || Date.now(), label:it.label || 'Demo', _incoming:true});
+function demoOverflow(song, incoming, exclude){ return overflowDemos(song.demos.filter(d => !d.deletedAt && d !== exclude), incoming, perLabelMode(), DEMO_CAP); }
+function removeDemoForGood(song, d){ song.demos = song.demos.filter(x => x !== d); dropBlob(d.id); if (S.view.demoId === d.id) S.view.demoId = null; }
+function confirmDemoRemoval(entries, opts = {}){
+  return new Promise(res => {
+    const multi = new Set(entries.map(e => e.song.id)).size > 1;
+    const host = document.createElement('div');
+    host.innerHTML = `<div class="scrim" style="z-index:60"></div><div class="modal ask" role="alertdialog" aria-modal="true" aria-labelledby="rmH">
+      <h2 id="rmH">${esc(opts.title || (entries.length === 1 ? 'Replace an older demo?' : `Replace ${entries.length} older demos?`))}</h2>
+      <p class="why">${esc(opts.intro || `Each song keeps its ${DEMO_CAP} newest demos${perLabelMode() ? ' per label' : ''}. Adding the new ${opts.newCount > 1 ? 'ones' : 'one'} removes ${entries.length === 1 ? 'this demo' : 'these demos'} for good:`)}</p>
+      <ul class="results">${entries.map((e, i) => `<li><span class="fn">${esc(demoTag(e.song, e.demo))}: ${esc(e.demo.name)}<small>${multi ? esc(e.song.title) + ', ' : ''}${esc(fmtStamp(demoDate(e.demo)))}</small></span>${S.blobs.get(e.demo.id) ? `<button class="btn ghost" data-dl="${i}">${ICON.export}Download</button>` : '<small class="hint" style="margin:0">Not on this device</small>'}</li>`).join('')}</ul>
+      ${opts.skipped && opts.skipped.length ? `<p class="hint">${opts.skipped.length === 1 ? 'One new file is' : opts.skipped.length + ' new files are'} older than the demos being kept, so ${opts.skipped.length === 1 ? 'it goes' : 'they go'} to song purgatory instead: ${opts.skipped.map(x => esc(x.item.name)).join(', ')}.</p>` : ''}
+      <div class="row" style="margin-top:14px"><button class="btn" data-c="0">${esc(opts.cancelLabel || 'Cancel')}</button><button class="btn ${opts.danger ? 'danger' : 'primary'}" data-c="1">${esc(opts.okLabel || 'Replace')}</button></div></div>`;
+    document.body.appendChild(host);
+    const done = v => { host.remove(); res(v); };
+    host.addEventListener('click', e => {
+      const dl = e.target.closest('[data-dl]');
+      if (dl) { const en = entries[+dl.dataset.dl]; const bl = S.blobs.get(en.demo.id); if (bl) saveOriginal(en.demo.file || (slugify(en.demo.name) + '.mp3'), bl); return; }
+      const b = e.target.closest('[data-c]'); if (b) done(b.dataset.c === '1');
+    });
+    host.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); done(false); } });
+    setTimeout(() => { const f = host.querySelector('[data-c="1"]'); f && f.focus(); }, 20);
+  });
+}
+
+/* ---------- photo editor ---------- */
+async function loadImageFromBlob(blob){ const u = URL.createObjectURL(blob); try { return await loadImage(u); } finally { URL.revokeObjectURL(u); } }
+async function squareBlob(blob, max = 1200){
+  const img = await loadImageFromBlob(blob);
+  const iw = img.naturalWidth, ih = img.naturalHeight, side = Math.min(iw, ih), O = Math.min(max, side);
+  const c = document.createElement('canvas'); c.width = c.height = O;
+  const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, O, O);
+  ctx.drawImage(img, (iw - side) / 2, (ih - side) / 2, side, side, 0, 0, O, O);
+  return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+}
+async function filteredBlob(img, params){
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, side = Math.min(iw, ih), O = Math.min(1200, side);
+  const c = document.createElement('canvas'); c.width = c.height = O;
+  const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, O, O);
+  ctx.drawImage(img, (iw - side) / 2, (ih - side) / 2, side, side, 0, 0, O, O);
+  if (!isNeutral(params)) { const id = ctx.getImageData(0, 0, O, O); adjustPixels(id.data, params); ctx.putImageData(id, 0, 0); }
+  return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+}
+async function saveSquareImage(blob){
+  let hue = null, palette = [];
+  try {
+    const im = await loadImageFromBlob(blob);
+    const c = document.createElement('canvas'); c.width = c.height = 40;
+    const cx = c.getContext('2d'); cx.drawImage(im, 0, 0, 40, 40);
+    const px = cx.getImageData(0, 0, 40, 40).data; hue = dominantHueFromPixels(px); palette = paletteFromPixels(px);
+  } catch (e) {}
+  if (S.mode === 'cloud' && S.assets) { try { const r = await S.assets.upload(blob, {type:'image/jpeg'}); return {id:r.id, hue, palette}; } catch (e) { console.error(e); } }
+  const id = 'local:' + newId('img_'); putImage(id, blob); return {id, hue, palette};
+}
+function openPhotoEditor(opts){
+  return new Promise(resolve => {
+    const P = 480, img = opts.img, crop = opts.mode !== 'filter';
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    const base = Math.max(P / iw, P / ih);
+    let z = 1, x = (P - iw * base) / 2, y = (P - ih * base) / 2, params = {...FILTER_PRESETS.Original};
+    const host = document.createElement('div');
+    host.innerHTML = `<div class="scrim" style="z-index:60"></div><div class="modal editor" role="dialog" aria-modal="true" aria-labelledby="edH">
+      <h2 id="edH">${esc(opts.title || 'Edit photo')}</h2>
+      ${opts.note ? `<p class="hint" style="margin:-4px 0 10px">${esc(opts.note)}</p>` : ''}
+      <div class="ed-stage"><canvas width="${P}" height="${P}" class="${crop ? 'can-move' : ''}" aria-label="Photo preview"></canvas></div>
+      ${crop ? `<label class="ed-row">Zoom<input type="range" data-z min="1" max="4" step="0.01" value="1"></label><p class="hint" style="margin:0 0 6px">${isTouch() ? 'Drag to move the photo. Pinch or use the slider to zoom.' : 'Drag to move the photo. Scroll or use the slider to zoom.'}</p>` : ''}
+      <div class="ed-presets" role="group" aria-label="Filters">${Object.keys(FILTER_PRESETS).map(k => `<button type="button" data-p="${k}" aria-pressed="${k === 'Original'}">${k}</button>`).join('')}</div>
+      <details class="ed-adjust"><summary>Adjust</summary>${[['b', 'Brightness'], ['c', 'Contrast'], ['s', 'Saturation'], ['w', 'Warmth']].map(([k, n]) => `<label class="ed-row">${n}<input type="range" data-a="${k}" min="-100" max="100" step="1" value="0"></label>`).join('')}</details>
+      <div class="row"><button class="btn" data-c="0">Cancel</button><button class="btn primary" data-c="1">${esc(opts.okLabel || 'Save')}</button></div></div>`;
+    document.body.appendChild(host);
+    const cv = host.querySelector('canvas'), ctx = cv.getContext('2d', {willReadFrequently:true});
+    const clamp = () => { const s = base * z; x = Math.min(0, Math.max(P - iw * s, x)); y = Math.min(0, Math.max(P - ih * s, y)); };
+    let raf = 0;
+    const draw = () => {
+      raf = 0; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, P, P);
+      const s = base * z; ctx.drawImage(img, x, y, iw * s, ih * s);
+      if (!isNeutral(params)) { const id = ctx.getImageData(0, 0, P, P); adjustPixels(id.data, params); ctx.putImageData(id, 0, 0); }
+    };
+    const redraw = () => { if (!raf) raf = requestAnimationFrame(draw); };
+    const zr = host.querySelector('[data-z]');
+    const zoomAt = (nz, cx, cy) => { nz = Math.max(1, Math.min(4, nz)); const s0 = base * z, s1 = base * nz; x = cx - (cx - x) * s1 / s0; y = cy - (cy - y) * s1 / s0; z = nz; clamp(); if (zr) zr.value = z; redraw(); };
+    if (crop) {
+      const pts = new Map(); let pinch = null;
+      const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * P / r.width, (e.clientY - r.top) * P / r.height]; };
+      cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (err) {} pts.set(e.pointerId, at(e)); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = {d:Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z}; } });
+      cv.addEventListener('pointermove', e => {
+        if (!pts.has(e.pointerId)) return;
+        const p = at(e), prev = pts.get(e.pointerId); pts.set(e.pointerId, p);
+        if (pts.size === 1) { x += p[0] - prev[0]; y += p[1] - prev[1]; clamp(); redraw(); }
+        else if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()]; zoomAt(pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); }
+      });
+      const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; };
+      cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+      cv.addEventListener('wheel', e => { e.preventDefault(); const [cx, cy] = at(e); zoomAt(z * Math.exp(-e.deltaY * 0.0015), cx, cy); }, {passive:false});
+      zr.addEventListener('input', () => zoomAt(+zr.value, P / 2, P / 2));
+    }
+    host.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => {
+      params = {...FILTER_PRESETS[b.dataset.p]};
+      host.querySelectorAll('[data-p]').forEach(x2 => x2.setAttribute('aria-pressed', String(x2 === b)));
+      host.querySelectorAll('[data-a]').forEach(r => { r.value = params[r.dataset.a]; });
+      redraw();
+    }));
+    host.querySelectorAll('[data-a]').forEach(r => r.addEventListener('input', () => {
+      params = {...params, [r.dataset.a]:+r.value};
+      host.querySelectorAll('[data-p]').forEach(x2 => x2.setAttribute('aria-pressed', 'false'));
+      redraw();
+    }));
+    const finish = ok => {
+      if (!ok) { host.remove(); resolve(null); return; }
+      if (!crop) { host.remove(); resolve({params}); return; }
+      const s = base * z, O = Math.max(200, Math.min(1200, Math.round(P / s)));
+      const oc = document.createElement('canvas'); oc.width = oc.height = O;
+      const octx = oc.getContext('2d'), k = O / P;
+      octx.fillStyle = '#fff'; octx.fillRect(0, 0, O, O); octx.drawImage(img, x * k, y * k, iw * s * k, ih * s * k);
+      if (!isNeutral(params)) { const id = octx.getImageData(0, 0, O, O); adjustPixels(id.data, params); octx.putImageData(id, 0, 0); }
+      oc.toBlob(bl => { host.remove(); resolve(bl ? {blob:bl, params} : null); }, 'image/jpeg', 0.9);
+    };
+    host.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) finish(b.dataset.c === '1'); });
+    host.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); finish(false); } });
+    draw();
+    setTimeout(() => { const f = host.querySelector('[data-c="1"]'); f && f.focus(); }, 20);
+  });
+}
+async function editImageFile(file, title){
+  let img;
+  try { img = await loadImageFromBlob(file); }
+  catch (e) { toast('That image couldn’t be opened in this browser. Try a JPG, PNG, WebP or GIF.'); return null; }
+  const r = await openPhotoEditor({img, title});
+  return r ? await saveSquareImage(r.blob) : null;
+}
+function setCover(song, saved, msg){
+  song.coverId = saved.id; applyPhotoTheme(song, saved); saveSong(song, true);
+  rerenderKeepScroll(); if (S.layer === 'theme') refreshDrawer(themeHtml(song));
+  toast(msg || 'Cover updated. The song’s colors now come from the photo.');
+}
+
+/* ---------- selecting several songs ---------- */
+function selbarHtml(){
+  if (!S.selecting) return '';
+  const n = S.selected.size;
+  return `<div class="selbar" role="toolbar" aria-label="Selected songs"><b>${n} selected</b>
+    <button class="btn ghost" data-act="sel-all">Select all</button>
+    <button class="btn" data-act="sel-photos" ${n ? '' : 'disabled'}>${ICON.palette}Edit photos</button>
+    <button class="btn" data-act="sel-folder" ${n ? '' : 'disabled'}>${ICON.folder}Move to folder</button>
+    <button class="btn primary" data-act="sel-toggle">Done</button></div>`;
+}
+async function filterSelectedPhotos(){
+  const songs = [...S.selected].map(id => S.songs.get(id)).filter(s => s && s.coverId && assetUrl(s.coverId));
+  if (!songs.length) { toast('None of the selected songs have a cover photo yet.'); return; }
+  let first;
+  try { first = await loadImage(assetUrl(songs[0].coverId)); } catch (e) { toast('The photos couldn’t be opened. Try again.'); return; }
+  const r = await openPhotoEditor({img:first, mode:'filter', title:`Filter ${songs.length} cover photo${songs.length > 1 ? 's' : ''}`, note:songs.length > 1 ? `The same filter goes on every selected cover. The preview shows “${songs[0].title}”.` : '', okLabel:songs.length > 1 ? `Apply to ${songs.length}` : 'Apply'});
+  if (!r) return;
+  let done = 0;
+  for (const s of songs) {
+    try {
+      const img = await loadImage(assetUrl(s.coverId));
+      const bl = await filteredBlob(img, r.params);
+      const saved = await saveSquareImage(bl);
+      s.coverId = saved.id; applyPhotoTheme(s, saved); saveSong(s, true); done++;
+    } catch (e) { console.error(e); }
+  }
+  render();
+  toast(done === songs.length ? `Updated ${done} cover photo${done > 1 ? 's' : ''}` : `Updated ${done} of ${songs.length} photos. Some couldn’t be opened.`);
+}
+
+/* ---------- accounts and syncing (Supabase) ---------- */
+const CFG = window.BRIDGEWORK_CONFIG || null;
+let SB = null;
+const sbq = p => Promise.resolve(p).catch(err => ({error:err}));
+const cloudAvailable = () => !!(CFG && CFG.supabaseUrl && CFG.supabaseKey && window.supabase && typeof window.supabase.createClient === 'function');
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
+const appUrl = () => location.origin + location.pathname;
+const imgPath = id => S.uid + '/' + String(id).replace(/^local:/, '') + '.jpg';
+function showChrome(on){ $('#asBtn').hidden = !on; $('#saveChip').hidden = !on; }
+async function startAccounts(){
+  const recovering = /type=recovery/.test(location.hash + location.search);
+  SB = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}});
+  try { S.idb = await withTimeout(idbOpen(), 8000); } catch (e) { S.idb = null; }
+  SB.auth.onAuthStateChange((event) => {
+    if (event === 'PASSWORD_RECOVERY') { S.recovery = true; if (S.where !== 'cloud') renderAuth('newpass'); else openDrawer('acct', 'Account and settings', accountHtml()); }
+    else if (event === 'SIGNED_OUT' && S.where === 'cloud') location.reload();
+  });
+  let session = null;
+  try { session = (await withTimeout(SB.auth.getSession(), 10000)).data.session; } catch (e) {}
+  if (recovering) { S.recovery = true; return renderAuth('newpass'); }
+  if (session) return startCloud(session);
+  renderAuth('signin');
+}
+function renderAuth(mode, info){
+  showChrome(false);
+  const f = (id, label, type, ac, extra = '') => `<label class="f">${label}<input type="${type}" id="${id}" autocomplete="${ac}" ${extra}></label>`;
+  const T = {
+    signin:['Sign in', 'Your songs, lyrics and demos, on every device.',
+      `${f('auEmail', 'Email', 'email', 'email')}${f('auPass', 'Password', 'password', 'current-password')}<button class="btn primary au-go" data-act="au-signin">Sign in</button>
+       <p class="au-links"><button class="linkish" data-act="au-mode" data-m="forgot">Forgot your password?</button></p>
+       <p class="au-links">New to Bridgework? <button class="linkish" data-act="au-mode" data-m="signup">Create an account</button></p>`],
+    signup:['Create an account', 'It’s free. Use an email you can check, since you may need to confirm it.',
+      `${f('auName', 'Your name', 'text', 'name', 'maxlength="80"')}${f('auEmail', 'Email', 'email', 'email')}${f('auPass', 'Password (8 or more characters)', 'password', 'new-password')}
+       <button class="btn primary au-go" data-act="au-signup">Create account</button>
+       <p class="au-links">Have an account? <button class="linkish" data-act="au-mode" data-m="signin">Sign in</button></p>`],
+    forgot:['Reset your password', 'We’ll email you a link to set a new one.',
+      `${f('auEmail', 'Email', 'email', 'email')}<button class="btn primary au-go" data-act="au-forgot">Send reset link</button>
+       <p class="au-links"><button class="linkish" data-act="au-mode" data-m="signin">Back to sign in</button></p>`],
+    newpass:['Set a new password', 'Choose a new password for your account.',
+      `${f('auPass', 'New password (8 or more characters)', 'password', 'new-password')}<button class="btn primary au-go" data-act="au-newpass">Save password</button>`],
+    sent:['Check your email', '', `<p class="au-links"><button class="linkish" data-act="au-mode" data-m="signin">Back to sign in</button></p>`]
+  }[mode];
+  $('#app').innerHTML = `<section class="auth"><div class="panel au-card">
+      <h1>${T[0]}</h1>${T[1] ? `<p class="hint" style="margin:0 0 16px">${esc(T[1])}</p>` : ''}
+      <p class="au-msg ok" id="auMsg" role="alert">${info ? esc(info) : ''}</p>${T[2]}</div>
+      ${mode !== 'newpass' ? `<p class="au-alt"><button class="linkish" data-act="au-device">Use Bridgework without an account</button><br><small>Songs stay on this device only.</small></p>` : ''}
+    </section>`;
+  setTimeout(() => { const i = $('.auth input'); i && i.focus(); }, 30);
+}
+function authErr(e){
+  const m = String(e && e.message || e || '');
+  const msg = /invalid login/i.test(m) ? 'That email and password don’t match an account.'
+    : /not confirmed/i.test(m) ? 'Confirm your email first. Check your inbox for the link.'
+    : /already registered|already been registered/i.test(m) ? 'There’s already an account with that email. Try signing in.'
+    : /rate limit/i.test(m) ? 'Too many emails were sent recently. Try again in an hour.'
+    : /not authorized/i.test(m) ? 'This app can’t send email to that address yet. Ask the app’s owner to finish the email setup.'
+    : /fetch|network/i.test(m) ? 'Can’t reach the server. Check your connection and try again.'
+    : m || 'Something went wrong. Try again.';
+  const el = $('#auMsg'); if (el) { el.textContent = msg; el.classList.remove('ok'); } else toast(msg);
+  document.querySelectorAll('.au-go').forEach(b => { b.disabled = false; });
+}
+function authBusy(b){ b.disabled = true; const el = $('#auMsg'); if (el) el.textContent = ''; }
+async function startCloud(session){
+  if (S.cloudStarted) return; S.cloudStarted = true;
+  S.user = session.user; S.uid = session.user.id; S.where = 'cloud'; S.unsynced = 0;
+  showChrome(true); $('#app').innerHTML = '<div class="loading">Opening your songs…</div>';
+  if (!S.idb) { try { S.idb = await withTimeout(idbOpen(), 8000); } catch (e) { S.idb = null; } }
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  S.db = makeCloudDb();
+  S.downloads = {save:async ({filename, data}) => shareOrDownload(filename, data instanceof Blob ? data : new Blob([data]))};
+  if (S.idb) { try { for (const [k, v] of await idbEach('blobs')) { if (String(k).startsWith('local:')) S.localUrls.set(k, URL.createObjectURL(v)); else S.blobs.set(k, v); } } catch (e) { console.warn(e); } }
+  await loadProfile();
+  try { await loadFromDb(); }
+  catch (e) { console.error(e); return startLocal('Your songs couldn’t be loaded. Check your connection and reload the page.'); }
+  if ((!S.home.you.name || S.home.you.name === 'You') && S.profile && S.profile.display_name) { S.home.you.name = S.profile.display_name; saveHome(); }
+  S.unsynced = (await outboxAll()).length;
+  render(); flushOutbox(); fetchMissingImages(); offerDeviceImport();
+  window.addEventListener('online', () => flushOutbox());
+  setInterval(() => { if (S.unsynced > 0) flushOutbox(); }, 20000);
+}
+async function loadProfile(){
+  const key = S.uid + '|__profile';
+  try {
+    const {data, error} = await withTimeout(SB.from('profiles').select('display_name,per_label_unlocked,per_label_on').eq('id', S.uid).maybeSingle(), 10000);
+    if (error) throw error;
+    S.profile = data || {display_name:'', per_label_unlocked:false, per_label_on:false};
+    if (S.idb) idbPut('cache', key, S.profile).catch(() => {});
+  } catch (e) {
+    S.profile = S.idb ? (await idbTx('cache', 'readonly', st => st.get(key)).catch(() => null)) || null : null;
+  }
+}
+/* outbox: changes waiting to reach the server */
+const memOutbox = new Map();
+async function outboxPut(entry){ const key = S.uid + '|' + entry.path; entry.key = key; if (S.idb) await idbPut('outbox', key, entry); else memOutbox.set(key, entry); }
+async function outboxAll(){
+  if (!S.idb) return [...memOutbox.values()];
+  const rows = await idbEach('outbox', IDBKeyRange.bound(S.uid + '|', S.uid + '|\uffff'));
+  return rows.map(([, v]) => v).sort((a, b) => a.at - b.at);
+}
+async function outboxRemoveIf(key, at){
+  if (!S.idb) { const v = memOutbox.get(key); if (v && v.at === at) memOutbox.delete(key); return; }
+  await idbTx('outbox', 'readwrite', st => { const r = st.get(key); r.onsuccess = () => { if (r.result && r.result.at === at) st.delete(key); }; return r; });
+}
+const isNetErr = (res) => res && (res.status === 0 || /fetch|network|load failed|timeout/i.test(String(res.error && res.error.message || '')));
+let flushing = false, flushAgain = false;
+async function flushOutbox(){
+  if (!SB || S.where !== 'cloud') return;
+  if (flushing) { flushAgain = true; return; }
+  flushing = true;
+  try {
+    do {
+      flushAgain = false;
+      const items = await outboxAll(); S.unsynced = items.length; updateChip();
+      for (const it of items) {
+        let res;
+        if (it.img) {
+          const blob = S.imgBlobs.get(it.img) || (S.idb ? await idbTx('blobs', 'readonly', st => st.get(it.img)).catch(() => null) : null);
+          if (!blob) { await outboxRemoveIf(it.key, it.at); continue; }
+          res = await SB.storage.from('covers').upload(imgPath(it.img), blob, {upsert:true, contentType:'image/jpeg'});
+          if (res.error && /fetch|network|load failed/i.test(String(res.error.message))) res.status = 0;
+        } else if (it.data === null) res = await SB.from('user_docs').delete().eq('user_id', S.uid).eq('path', it.path);
+        else res = await SB.from('user_docs').upsert({user_id:S.uid, path:it.path, data:it.data, updated_at:new Date().toISOString()});
+        if (res.error) {
+          if (isNetErr(res)) { S.offline = true; throw new Error('offline'); }
+          console.error(res.error);
+          const m = String(res.error.message || '');
+          toast(/demos/.test(m) ? 'Your account only keeps 3 demos per song, so a change wasn’t saved. Reload to see what’s on the server.' : 'A change couldn’t be saved to your account: ' + m.slice(0, 120));
+        }
+        await outboxRemoveIf(it.key, it.at);
+        S.offline = false;
+      }
+    } while (flushAgain);
+  } catch (e) { if (e.message !== 'offline') console.error(e); }
+  finally { flushing = false; S.unsynced = (await outboxAll()).length; updateChip(); }
+}
+let flushTimer = 0;
+function scheduleFlush(){ clearTimeout(flushTimer); flushTimer = setTimeout(flushOutbox, 400); }
+async function cloudWrite(rel, data){
+  const key = S.uid + '|' + rel;
+  if (S.idb) { try { if (data === null) await idbDel('cache', key); else await idbPut('cache', key, data); } catch (e) {} }
+  await outboxPut({path:rel, data, at:Date.now() + Math.random()});
+  S.unsynced = Math.max(1, S.unsynced || 0); updateChip(); scheduleFlush();
+}
+async function cloudList(prefix){
+  const pre = prefix ? prefix + '/' : '';
+  const isChild = p => p.startsWith(pre) && !p.slice(pre.length).includes('/');
+  let rows = null;
+  if (navigator.onLine !== false) {
+    try {
+      let q = SB.from('user_docs').select('path,data').eq('user_id', S.uid);
+      q = prefix ? q.like('path', pre.replace(/[\\%_]/g, '\\$&') + '%') : q.not('path', 'like', '%/%');
+      const res = await withTimeout(q.limit(5000), 20000);
+      if (res.error) throw res.error;
+      rows = res.data.filter(r => isChild(r.path)).map(r => [r.path.slice(pre.length), r.data]);
+      S.offline = false;
+      if (S.idb) {
+        const old = await idbEach('cache', IDBKeyRange.bound(S.uid + '|' + pre, S.uid + '|' + pre + '\uffff'));
+        const keep = new Set(rows.map(r => r[0]));
+        await idbTx('cache', 'readwrite', st => { old.forEach(([k]) => { const rel = k.slice(S.uid.length + 1); if (isChild(rel) && !keep.has(rel.slice(pre.length))) st.delete(k); }); rows.forEach(([k, v]) => st.put(v, S.uid + '|' + pre + k)); });
+      }
+    } catch (e) { console.warn('Using saved copy', e); rows = null; }
+  }
+  if (!rows) {
+    S.offline = true;
+    rows = S.idb ? (await idbEach('cache', IDBKeyRange.bound(S.uid + '|' + pre, S.uid + '|' + pre + '\uffff'))).map(([k, v]) => [k.slice(S.uid.length + 1), v]).filter(([p]) => isChild(p)).map(([p, v]) => [p.slice(pre.length), v]) : [];
+  }
+  for (const o of await outboxAll()) {
+    if (o.img || !isChild(o.path)) continue;
+    const k = o.path.slice(pre.length), i = rows.findIndex(r => r[0] === k);
+    if (o.data === null) { if (i >= 0) rows.splice(i, 1); } else if (i >= 0) rows[i] = [k, o.data]; else rows.push([k, o.data]);
+  }
+  return rows;
+}
+function makeCloudDb(){
+  const base = 'data/users/' + S.uid;
+  const rel = p => p === base ? '' : p.slice(base.length + 1);
+  const snap = (id, data) => ({id, exists:data !== undefined && data !== null, data:() => data, metadata:{fromCache:!!S.offline}});
+  const docRef = path => ({id:path.split('/').pop(), path,
+    get:async () => { const r = rel(path), parent = r.includes('/') ? r.slice(0, r.lastIndexOf('/')) : ''; const rows = await cloudList(parent); const hit = rows.find(x => x[0] === r.split('/').pop()); return snap(r.split('/').pop(), hit ? hit[1] : undefined); },
+    set:async d => { await cloudWrite(rel(path), d); },
+    delete:async () => { await cloudWrite(rel(path), null); },
+    collection:c => colRef(path + '/' + c)});
+  const colRef = path => { const mk = o => ({path, doc:id => docRef(path + '/' + (id || newId('d_'))), where:() => mk(o), orderBy:(f, dir) => mk({...o, f, dir}), limit:n => mk({...o, n}),
+    get:async () => {
+      let docs = (await cloudList(rel(path))).map(([k, v]) => snap(k, v));
+      if (o.f) docs.sort((a, b) => ((a.data()[o.f] ?? 0) - (b.data()[o.f] ?? 0)) * (o.dir === 'desc' ? -1 : 1));
+      if (o.n) docs = docs.slice(0, o.n);
+      return {docs, size:docs.length, empty:!docs.length, metadata:{fromCache:!!S.offline}};
+    }}); return mk({}); };
+  return {doc:docRef, collection:colRef};
+}
+async function fetchMissingImages(){
+  const ids = new Set();
+  S.songs.forEach(s => { if (s.coverId) ids.add(s.coverId); });
+  if (S.home.you.avatarId) ids.add(S.home.you.avatarId);
+  let got = 0;
+  for (const id of ids) {
+    if (!String(id).startsWith('local:') || S.localUrls.has(id)) continue;
+    try {
+      const {data, error} = await SB.storage.from('covers').download(imgPath(id));
+      if (error || !data) continue;
+      S.localUrls.set(id, URL.createObjectURL(data));
+      if (S.idb) idbPut('blobs', id, data).catch(() => {});
+      got++;
+    } catch (e) {}
+  }
+  if (got) render();
+}
+async function offerDeviceImport(){
+  if (!S.idb || lsGet('bw-imported-' + S.uid)) return;
+  let n = 0;
+  try { n = (await idbEach('docs', IDBKeyRange.bound('data/users/local/', 'data/users/local/\uffff'))).filter(([k, v]) => !k.slice(17).includes('/') && v && v.kind === 'song' && !v.deletedAt).length; } catch (e) { return; }
+  if (!n) return;
+  $('#notice').innerHTML = `<div class="notice"><p>This device has ${n} song${n > 1 ? 's' : ''} from before you signed in. <button class="linkish" data-act="acct-import">Add ${n > 1 ? 'them' : 'it'} to my account</button> or <button class="linkish" data-act="acct-import-skip">not now</button>.</p></div>`;
+}
+async function importDeviceSongs(){
+  const pre = 'data/users/local/';
+  const rows = await idbEach('docs', IDBKeyRange.bound(pre, pre + '\uffff'));
+  const hadSongs = S.songs.size > 0; let n = 0, trimmed = 0, devHome = null;
+  for (const [k, v] of rows) {
+    const rel = k.slice(pre.length);
+    if (rel === 'home') { devHome = v; continue; }
+    if (!rel.includes('/') && S.songs.has(rel)) continue;
+    let doc = v;
+    if (!rel.includes('/') && v && v.kind === 'song') {
+      doc = clone(v);
+      const over = overflowDemos((doc.demos || []).filter(d => !d.deletedAt), [], perLabelMode(), DEMO_CAP);
+      if (over.length) { const ids = new Set(over.map(d => d.id)); doc.demos.forEach(d => { if (ids.has(d.id)) d.deletedAt = Date.now(); }); trimmed += over.length; }
+    }
+    await cloudWrite(rel, doc);
+    if (!rel.includes('/') && doc && doc.kind === 'song') { S.songs.set(rel, normalizeSong({...clone(doc), id:rel})); n++; }
+  }
+  if (devHome) {
+    if (!hadSongs) { const name = S.home.you.name; S.home = Object.assign(defaultHome(), clone(devHome)); if (name && name !== 'You') S.home.you.name = name; }
+    else ['lists', 'folders', 'purgatory', 'people'].forEach(f => { const have = new Set((S.home[f] || []).map(x => x.id)); S.home[f] = [...(S.home[f] || []), ...((devHome[f] || []).filter(x => !have.has(x.id)))]; });
+    saveHome();
+  }
+  const imgs = new Set(); S.songs.forEach(s => { if (s.coverId && String(s.coverId).startsWith('local:')) imgs.add(s.coverId); });
+  if (S.home.you.avatarId) imgs.add(S.home.you.avatarId);
+  for (const id of imgs) await outboxPut({path:'img:' + id, img:id, at:Date.now() + Math.random()});
+  lsSet('bw-imported-' + S.uid, '1'); $('#notice').innerHTML = '';
+  render(); scheduleFlush();
+  toast(`Added ${n} song${n === 1 ? '' : 's'} to your account` + (trimmed ? `. ${trimmed} older demo${trimmed > 1 ? 's were' : ' was'} moved to “Deleted demos” to fit the ${DEMO_CAP}-demo limit.` : ''));
+}
+function accountHtml(){
+  const p = S.profile || {};
+  return `${S.recovery ? `<section><h3>Set a new password</h3><div class="add-row"><input type="password" id="newPass" placeholder="New password (8+ characters)" autocomplete="new-password" aria-label="New password"><button class="btn primary" data-act="acct-password">Save</button></div></section>` : ''}
+    <section><h3>Signed in</h3><p style="margin:0 0 10px">${esc(S.user && S.user.email || '')}</p>
+      <label class="f">Display name<input type="text" data-field="acct-name" value="${esc(p.display_name || (S.home.you.name !== 'You' ? S.home.you.name : ''))}" maxlength="80"></label>
+      <p class="hint">Shown to people you share songs with.</p></section>
+    <section><h3>Demo limit</h3>${p.per_label_unlocked
+      ? `<label class="check"><input type="checkbox" data-field="acct-perlabel" ${p.per_label_on ? 'checked' : ''}>Keep 3 demos per label instead of 3 per song</label><p class="hint">With this on, each label (vocals, instrumental, mixed and so on) keeps its own 3 newest demos.</p>`
+      : `<p class="hint" style="margin-top:0">Each song keeps its 3 newest demos.</p><div class="add-row"><input type="password" id="unlockCode" placeholder="Unlock code" autocomplete="off" aria-label="Unlock code"><button class="btn" data-act="acct-unlock">Unlock</button></div>`}</section>
+    ${S.recovery ? '' : `<section><h3>Password</h3><div class="add-row"><input type="password" id="newPass" placeholder="New password (8+ characters)" autocomplete="new-password" aria-label="New password"><button class="btn" data-act="acct-password">Change</button></div></section>`}
+    <section><h3>Syncing</h3><p class="hint" style="margin-top:0">${S.unsynced ? `${S.unsynced} change${S.unsynced > 1 ? 's are' : ' is'} waiting to sync${S.offline ? ' until you’re back online' : ''}.` : 'Everything is synced.'} Songs, lyrics, versions, checklists, folders and cover photos sync to your account. Demo audio stays on the device you added it on for now.</p>
+      <div class="export-row"><button class="btn" data-act="backup">${ICON.export}Back up everything</button><button class="btn" data-act="acct-signout">Sign out</button></div></section>
+    <section><h3>Delete account</h3><button class="btn danger" data-act="acct-delete">Delete my account</button><p class="hint">Removes your account, songs and cover photos from the server for good. Make a backup first if you want to keep anything.</p></section>`;
+}
+async function clearCloudCache(){
+  if (!S.idb) return;
+  try { await idbTx('cache', 'readwrite', st => st.delete(IDBKeyRange.bound(S.uid + '|', S.uid + '|\uffff'))); await idbTx('outbox', 'readwrite', st => st.delete(IDBKeyRange.bound(S.uid + '|', S.uid + '|\uffff'))); } catch (e) {}
 }
 
 /* ---------- bulk upload: reading files ---------- */
@@ -1883,12 +2406,7 @@ function guessTitle(it){ if (it.metaTitle && tokenize(it.metaTitle).words.length
 
 /* ---------- versions of demos ---------- */
 function demoDate(d){ return d.date || d.at; }
-function versionMap(song){
-  const groups = {}, out = {};
-  song.demos.filter(d => !d.deletedAt).forEach(d => { const k = (d.label || 'Demo').trim().toLowerCase(); (groups[k] = groups[k] || []).push(d); });
-  for (const k in groups) groups[k].sort((a, b) => demoDate(a) - demoDate(b) || a.at - b.at).forEach((d, i) => { out[d.id] = {n:i + 1, conflict:!!(d.explicitV && d.explicitV !== i + 1)}; });
-  return out;
-}
+function versionMap(song){ const out = {}; song.demos.forEach(d => { out[d.id] = {n:d.v || 1, conflict:!!(d.explicitV && d.explicitV !== d.v)}; }); return out; }
 function demoTag(song, d, vm){ vm = vm || versionMap(song); return `${d.label || 'Demo'} v${vm[d.id] ? vm[d.id].n : 1}`; }
 function toLocalInput(ms){ const d = new Date(ms), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
 
@@ -1921,11 +2439,12 @@ async function placeItem(song, it){
   if (it.kind === 'audio') {
     const d = {id:it.id, name:it.title, file:it.name, type:it.type, size:it.size, at:Date.now(), date:it.date, dateSource:it.dateSource, by:S.acting, duration:0, label:it.label || 'Demo', explicitV:it.explicitV || null};
     if (blob) { putBlob(d.id, blob); d.duration = await audioDuration(blob); }
+    d.v = nextVersion(song, d.label);
     song.demos.push(d); saveSong(song);
     return 'Demos, ' + demoTag(song, d);
   }
   if (it.sections && it.sections.length) return applyLyricsDoc(song, it);
-  if (it.kind === 'image' && blob && !song.coverId) { const r = await storeImage(blob); if (r) { song.coverId = r.id; applyPhotoTheme(song, r); saveSong(song, true); return 'Cover photo, with theme colors taken from it'; } }
+  if (it.kind === 'image' && blob && !song.coverId) { const sq = await squareBlob(blob).catch(() => null); const r = sq ? await saveSquareImage(sq) : null; if (r) { song.coverId = r.id; applyPhotoTheme(song, r); saveSong(song, true); return 'Cover photo, with theme colors taken from it'; } }
   song.files = song.files || [];
   song.files.push({id:it.id, name:it.name, type:it.type, size:it.size, at:Date.now(), date:it.date, dateSource:it.dateSource});
   if (blob) putBlob(it.id, blob);
@@ -1982,11 +2501,26 @@ async function bulkUpload(files){
   const created = new Map(), results = [];
   items.sort((a, b) => a.date - b.date);
   for (const it of items) {
-    let song = null;
-    if (it.match.kind === 'auto') song = S.songs.get(it.match.id);
-    else if (it.decision && it.decision.to === 'song') song = S.songs.get(it.decision.id);
-    else if (it.decision && it.decision.to === 'new') { const k = it.decision.title.toLowerCase(); song = created.get(k) || createSongNamed(it.decision.title); created.set(k, song); }
-    if (song) results.push({item:it, song, detail:await placeItem(song, it)});
+    if (it.match.kind === 'auto') it.target = S.songs.get(it.match.id) || null;
+    else if (it.decision && it.decision.to === 'song') it.target = S.songs.get(it.decision.id) || null;
+    else if (it.decision && it.decision.to === 'new') { const k = it.decision.title.toLowerCase(); it.target = created.get(k) || createSongNamed(it.decision.title); created.set(k, it.target); }
+    else it.target = null;
+  }
+  const bySong = new Map();
+  items.filter(it => it.target && it.kind === 'audio').forEach(it => { if (!bySong.has(it.target)) bySong.set(it.target, []); bySong.get(it.target).push(it); });
+  const removals = [], skipped = [];
+  for (const [song, arr] of bySong) {
+    const over = demoOverflow(song, arr.map(asIncoming)), drop = new Set(over.filter(d => d._incoming).map(d => d.id));
+    arr.forEach(it => { if (drop.has(it.id)) skipped.push({song, item:it}); });
+    over.filter(d => !d._incoming).forEach(d => removals.push({song, demo:d}));
+  }
+  if (removals.length) {
+    if (await confirmDemoRemoval(removals, {skipped, newCount:2})) removals.forEach(r => removeDemoForGood(r.song, r.demo));
+    else { const hit = new Set(removals.map(r => r.song)); items.forEach(it => { if (it.kind === 'audio' && hit.has(it.target)) it.target = null; }); }
+  }
+  skipped.forEach(x => { x.item.target = null; });
+  for (const it of items) {
+    if (it.target) results.push({item:it, song:it.target, detail:await placeItem(it.target, it)});
     else { putBlob(it.id, it.blob); S.home.purgatory.push(purgRecord(it)); results.push({item:it, song:null}); }
   }
   saveHome(); render();
@@ -2041,10 +2575,18 @@ function pitemHtml(it, opts, grouped){
   </div>`;
 }
 async function sendFromPurgatory(ids, song){
-  const out = [];
-  const list = S.home.purgatory.filter(x => ids.includes(x.id)).sort((a, b) => a.date - b.date);
+  let list = S.home.purgatory.filter(x => ids.includes(x.id)).sort((a, b) => a.date - b.date);
+  const audio = list.filter(x => x.kind === 'audio');
+  if (audio.length) {
+    const over = demoOverflow(song, audio.map(asIncoming)), drop = new Set(over.filter(d => d._incoming).map(d => d.id)), existing = over.filter(d => !d._incoming);
+    if (existing.length && !await confirmDemoRemoval(existing.map(d => ({song, demo:d})), {newCount:audio.length})) return;
+    existing.forEach(d => removeDemoForGood(song, d));
+    if (drop.size) { list = list.filter(x => !drop.has(x.id)); toast(`${drop.size === 1 ? 'One file is' : drop.size + ' files are'} older than the demos “${song.title}” keeps, so ${drop.size === 1 ? 'it stays' : 'they stay'} in purgatory.`); }
+    if (!list.length) { saveSong(song); render(); return; }
+  }
+  const out = [], sent = list.map(x => x.id);
   for (const it of list) { out.push(await placeItem(song, {...it, blob:S.blobs.get(it.id)})); }
-  S.home.purgatory = S.home.purgatory.filter(x => !ids.includes(x.id));
+  S.home.purgatory = S.home.purgatory.filter(x => !sent.includes(x.id));
   saveHome(); render();
   toast(list.length === 1 ? `Sent to “${song.title}”: ${out[0]}` : `Sent ${list.length} files to “${song.title}”`, 'Open', () => go({name:'song', id:song.id, tab:list.every(x => x.kind === 'audio') ? 'demos' : 'lyrics'}));
 }
@@ -2095,7 +2637,7 @@ function themeHtml(s){
     <p class="hint">${s.theme.paletteRead && !pal.length ? 'This photo has no strong colors, so it gets a neutral grey theme.' : 'The photo’s main colors, toned down to match the app. Pink tones shift toward violet.'}</p></section>`;
   return `${photo}<section><h3>${s.coverId ? 'Preset colors' : 'Colors'}</h3><div class="swatches">${THEMES.map(x => `<button data-act="set-theme" data-v="${x.id}" aria-pressed="${x.id === t.id}" style="--h:${x.h};${sat(x)}"><div class="sw"><i></i><i></i><i></i></div><span>${esc(x.name)}</span></button>`).join('')}</div></section>
     <section><h3>Lyrics font</h3><div class="fonts">${FONTS.map(x => `<button data-act="set-font" data-v="${x.id}" aria-pressed="${x.id === f.id}"><span class="sample" style="font-family:${esc(x.css)}">Leave the porch light on</span><small>${esc(x.name)}. ${esc(x.note)}</small></button>`).join('')}</div></section>
-    <section><h3>Cover photo</h3><div class="export-row"><button class="btn" data-act="pick-cover">Choose a photo</button>${s.coverId ? '<button class="btn ghost" data-act="remove-cover">Use the generated cover</button>' : ''}</div>
+    <section><h3>Cover photo</h3><div class="export-row">${s.coverId ? '<button class="btn" data-act="edit-cover">Crop and filters</button>' : ''}<button class="btn" data-act="pick-cover">${s.coverId ? 'Choose a different photo' : 'Choose a photo'}</button>${s.coverId ? '<button class="btn ghost" data-act="remove-cover">Use the generated cover</button>' : ''}</div>
       <p class="hint">JPG, PNG, WebP, GIF and most other image types your browser can open. Without a photo, the cover shows the song’s sections as colored bars.</p></section>`;
 }
 function shareHtml(s){
@@ -2196,6 +2738,78 @@ document.addEventListener('click', async e => {
     case 'close-layer': closeLayer(); return;
     case 'go-home': go({name:'home'}); return;
     case 'new-song': createSong(); return;
+    case 'au-mode': renderAuth(b.dataset.m); return;
+    case 'au-device': lsSet('bw-mode', 'device'); showChrome(true); $('#app').innerHTML = '<div class="loading">Opening…</div>'; startDevice(); return;
+    case 'go-signin': lsSet('bw-mode', null); location.reload(); return;
+    case 'au-signin': {
+      const email = $('#auEmail').value.trim(), pass = $('#auPass').value;
+      if (!email || !pass) { authErr('Enter your email and password.'); return; }
+      authBusy(b); const {data, error} = await SB.auth.signInWithPassword({email, password:pass}).catch(err => ({error:err}));
+      if (error) { authErr(error); return; } startCloud(data.session); return;
+    }
+    case 'au-signup': {
+      const name = $('#auName').value.trim(), email = $('#auEmail').value.trim(), pass = $('#auPass').value;
+      if (!email) { authErr('Enter your email.'); return; } if (pass.length < 8) { authErr('Use a password with at least 8 characters.'); return; }
+      authBusy(b); const {data, error} = await SB.auth.signUp({email, password:pass, options:{data:{display_name:name}, emailRedirectTo:appUrl()}}).catch(err => ({error:err}));
+      if (error) { authErr(error); return; }
+      if (data.session) { startCloud(data.session); return; }
+      renderAuth('sent', `We sent a link to ${email}. Open it to confirm your account, then sign in.`); return;
+    }
+    case 'au-forgot': {
+      const email = $('#auEmail').value.trim(); if (!email) { authErr('Enter your email.'); return; }
+      authBusy(b); const {error} = await SB.auth.resetPasswordForEmail(email, {redirectTo:appUrl()}).catch(err => ({error:err}));
+      if (error) { authErr(error); return; } renderAuth('sent', `If there’s an account for ${email}, a reset link is on its way.`); return;
+    }
+    case 'au-newpass': {
+      const pass = $('#auPass').value; if (pass.length < 8) { authErr('Use a password with at least 8 characters.'); return; }
+      authBusy(b); const {error} = await SB.auth.updateUser({password:pass}).catch(err => ({error:err}));
+      if (error) { authErr(error); return; }
+      S.recovery = false; try { history.replaceState(null, '', appUrl()); } catch (err) {}
+      const ses = (await SB.auth.getSession()).data.session;
+      if (ses) startCloud(ses); else renderAuth('signin', 'Password saved. Sign in with your new password.'); return;
+    }
+    case 'acct': openDrawer('acct', 'Account and settings', accountHtml()); return;
+    case 'acct-unlock': {
+      const code = $('#unlockCode').value; if (!code) return;
+      b.disabled = true; const {data, error} = await sbq(SB.rpc('redeem_unlock_code', {code})); b.disabled = false;
+      if (error) { toast(/too many/i.test(error.message) ? 'Too many tries. Wait an hour and try again.' : 'Couldn’t check the code: ' + error.message); return; }
+      if (!data) { toast('That code didn’t work.'); $('#unlockCode').value = ''; return; }
+      S.profile = {...(S.profile || {}), per_label_unlocked:true}; refreshDrawer(accountHtml()); toast('Unlocked. Turn on “Keep 3 demos per label” whenever you like.'); return;
+    }
+    case 'acct-password': {
+      const pass = $('#newPass').value; if (pass.length < 8) { toast('Use a password with at least 8 characters.'); return; }
+      const {error} = await SB.auth.updateUser({password:pass}).catch(err => ({error:err}));
+      if (error) { toast('Couldn’t change it: ' + error.message); return; }
+      S.recovery = false; refreshDrawer(accountHtml()); toast('Password changed'); return;
+    }
+    case 'acct-signout': {
+      await flushOutbox();
+      if (S.unsynced && !await confirmBox('Sign out anyway?', `${S.unsynced} change${S.unsynced > 1 ? 's haven’t' : ' hasn’t'} reached the server yet. Signing out now loses ${S.unsynced > 1 ? 'them' : 'it'}.`, 'Sign out', true)) return;
+      await clearCloudCache(); lsSet('bw-mode', null); S.where = 'leaving'; await SB.auth.signOut().catch(() => {}); location.reload(); return;
+    }
+    case 'acct-delete': {
+      if (!await confirmBox('Delete your account?', 'Your account, songs, versions and cover photos are removed from the server for good. This can’t be undone.', 'Delete my account', true)) return;
+      try {
+        const {data:files} = await SB.storage.from('covers').list(S.uid, {limit:1000});
+        if (files && files.length) await SB.storage.from('covers').remove(files.map(f => S.uid + '/' + f.name));
+        const {error} = await sbq(SB.rpc('delete_my_account')); if (error) throw error;
+      } catch (err) { toast('The account couldn’t be deleted: ' + (err.message || err)); return; }
+      await clearCloudCache(); S.where = 'leaving'; await SB.auth.signOut().catch(() => {}); location.reload(); return;
+    }
+    case 'acct-import': importDeviceSongs(); return;
+    case 'acct-import-skip': lsSet('bw-imported-' + S.uid, '1'); $('#notice').innerHTML = ''; return;
+    case 'sel-toggle': S.selecting = !S.selecting; S.selected = new Set(); render(); return;
+    case 'sel-pick': { const id = b.dataset.id; if (S.selected.has(id)) S.selected.delete(id); else S.selected.add(id); render(); return; }
+    case 'sel-all': visibleSongs().forEach(x => S.selected.add(x.id)); render(); return;
+    case 'sel-photos': filterSelectedPhotos(); return;
+    case 'sel-folder': openPopover(b, `${(S.home.folders || []).map(f => `<button class="mi" data-act="sel-to-folder" data-f="${esc(f.id)}"><span class="fkind">${esc(f.kind)}</span><span>${esc(f.name)}</span></button>`).join('')}<button class="mi" data-act="sel-to-folder" data-f="">Take out of folders</button><hr><button class="mi" data-act="sel-to-folder" data-f="__new">${ICON.plus}New folder…</button>`); return;
+    case 'sel-to-folder': {
+      closeLayer(); let fid = b.dataset.f;
+      if (fid === '__new') { const r = await promptFolder(); if (!r) return; const f = {id:newId('fd_'), ...r}; S.home.folders = S.home.folders || []; S.home.folders.push(f); saveHome(); fid = f.id; }
+      const n = S.selected.size;
+      [...S.selected].forEach(id => { const so = S.songs.get(id); if (so) setFolder(so, fid || null); });
+      render(); toast(fid ? `Moved ${n} song${n > 1 ? 's' : ''} to “${folderOf(fid).name}”` : `Took ${n} song${n > 1 ? 's' : ''} out of folders`); return;
+    }
     case 'folder-pick': S.folder = b.dataset.id; render(); return;
     case 'folder-new': { const r = await promptFolder(); if (!r) return; const f = {id:newId('fd_'), ...r}; S.home.folders = S.home.folders || []; S.home.folders.push(f); S.folder = f.id; saveHome(); render(); toast('Folder created. Move songs in from each song’s ⋯ menu.'); return; }
     case 'folder-edit': { const f = folderOf(S.folder); if (!f) return; const r = await promptFolder(f); if (!r) return; Object.assign(f, r); saveHome(); render(); return; }
@@ -2234,6 +2848,8 @@ document.addEventListener('click', async e => {
       const all = [person('you'), ...S.home.people];
       openPopover(b, `${all.map(p => `<button class="mi" data-act="as" data-pid="${esc(p.id)}">${avatarImg(p)}<span>${esc(p.name)}${p.id === 'you' ? ' (owner)' : ''}<small>${p.id === 'you' ? 'Everything' : esc(p.email)}</small></span></button>`).join('')}
         <hr><button class="mi" data-act="profile">Edit your name and photo</button>
+        ${S.where === 'cloud' ? `<button class="mi" data-act="acct">${ICON.lock}Account and settings</button><button class="mi" data-act="backup">${ICON.export}Back up everything</button>${isStandalone() ? '' : `<button class="mi" data-act="install">${ICON.phone}Install on your phone</button>`}` : ''}
+        ${onDevice() && cloudAvailable() ? `<button class="mi" data-act="go-signin">${ICON.lock}Sign in or create an account</button>` : ''}
         ${onDevice() ? `<button class="mi" data-act="backup">${ICON.export}Back up everything</button><button class="mi" data-act="restore">${ICON.upload}Restore a backup</button>${isStandalone() ? '' : `<button class="mi" data-act="install">${ICON.phone}Install on your phone</button>`}` : ''}
         <p class="note">Preview how collaborators see a song. In the full version each person signs in to their own account.</p>`);
       return;
@@ -2242,7 +2858,7 @@ document.addEventListener('click', async e => {
     case 'profile': openDrawer('profile', 'Your profile', profileHtml()); return;
     case 'pick-avatar': {
       const f = await pickFile('image/*'); if (!f) return;
-      const r = await storeImage(f); if (!r) return;
+      const r = await editImageFile(f, 'Profile photo'); if (!r) return;
       S.home.you.avatarId = r.id; S.home.you.hue = r.hue ?? (S.home.you.hue ?? 255); saveHome();
       refreshDrawer(profileHtml()); renderTop(); return;
     }
@@ -2358,8 +2974,14 @@ document.addEventListener('click', async e => {
     case 'demo-add': { const fs = await pickFile('audio/*,.mp3,.wav,.m4a,.aif,.aiff,.flac,.ogg', true); if (fs.length) addDemoFiles(s, fs); return; }
     case 'demo-sel': S.view.demoId = b.dataset.id; rerenderKeepScroll(); return;
     case 'demo-relink': { const f = await pickFile('audio/*,.mp3,.wav,.m4a,.aif,.aiff,.flac,.ogg'); if (!f) return; const d = s.demos.find(x => x.id === S.view.demoId); putBlob(d.id, f); if (!d.duration) d.duration = await audioDuration(f); saveSong(s); rerenderKeepScroll(); return; }
-    case 'demo-del': { const d = s.demos.find(x => x.id === S.view.demoId); d.deletedAt = Date.now(); S.view.demoId = null; saveSong(s); rerenderKeepScroll(); toast('Demo deleted', 'Undo', () => { d.deletedAt = null; saveSong(s); rerenderKeepScroll(); }); return; }
-    case 'demo-restore': { const d = s.demos.find(x => x.id === b.dataset.id); d.deletedAt = null; S.view.demoId = d.id; saveSong(s); rerenderKeepScroll(); return; }
+    case 'demo-del': { const d = s.demos.find(x => x.id === S.view.demoId); if (!d) return; if (!await confirmDemoRemoval([{song:s, demo:d}], {title:'Delete this demo?', intro:'It’s removed for good, so download it first if you might want it later.', okLabel:'Delete', danger:true})) return; removeDemoForGood(s, d); saveSong(s); rerenderKeepScroll(); toast('Demo deleted'); return; }
+    case 'demo-restore': {
+      const d = s.demos.find(x => x.id === b.dataset.id); if (!d) return;
+      const over = demoOverflow(s, [{...d, _incoming:true}], d), existing = over.filter(x => !x._incoming);
+      if (over.some(x => x._incoming)) { toast(`This demo is older than the ${DEMO_CAP} this song keeps, so it can’t come back.`); return; }
+      if (existing.length && !await confirmDemoRemoval(existing.map(x => ({song:s, demo:x})), {newCount:1})) return;
+      existing.forEach(x => removeDemoForGood(s, x)); d.deletedAt = null; S.view.demoId = d.id; saveSong(s); rerenderKeepScroll(); return;
+    }
     /* drawers */
     case 'history': S.histSel = null; openHistory(s); return;
     case 'hist-sel': S.histSel = b.dataset.id; refreshDrawer(await historyHtml(s)); return;
@@ -2408,8 +3030,14 @@ document.addEventListener('click', async e => {
     case 'set-font': s.theme.font = b.dataset.v; saveSong(s); rerenderKeepScroll(); refreshDrawer(themeHtml(s)); return;
     case 'pick-cover': {
       const f = await pickFile('image/*'); if (!f) return;
-      const r = await storeImage(f); if (!r) return;
-      s.coverId = r.id; applyPhotoTheme(s, r); saveSong(s, true); rerenderKeepScroll(); if (S.layer === 'theme') refreshDrawer(themeHtml(s)); toast('Cover updated. The song’s colors now come from the photo.'); return;
+      const r = await editImageFile(f, 'Cover photo'); if (!r) return;
+      setCover(s, r); return;
+    }
+    case 'edit-cover': {
+      if (!s || !s.coverId) return;
+      let img; try { img = await loadImage(assetUrl(s.coverId)); } catch (err) { toast('The photo couldn’t be opened.'); return; }
+      const r = await openPhotoEditor({img, title:'Cover photo'}); if (!r) return;
+      setCover(s, await saveSquareImage(r.blob), 'Photo updated'); return;
     }
     case 'remove-cover': s.coverId = null; if (s.theme.preset === 'photo') s.theme.preset = 'blush'; s.theme.palette = []; s.theme.paletteRead = false; saveSong(s, true); rerenderKeepScroll(); refreshDrawer(themeHtml(s)); return;
   }
@@ -2430,9 +3058,19 @@ document.addEventListener('input', e => {
   if (f === 'li-text' || f === 'wf-text') { const ctx = listCtx(f.slice(0, 2)); const i = +el.closest('.item').dataset.i; ctx.arr[i].text = el.value; ctx.save(); return; }
   if (f === 'you-name') { S.home.you.name = el.value || 'You'; saveHome(); renderTop(); return; }
 });
-document.addEventListener('change', e => {
+document.addEventListener('change', async e => {
   const el = e.target, f = el.dataset && el.dataset.field; if (!f) return;
   const s = curSong();
+  if (f === 'acct-perlabel') {
+    const on = el.checked; const {error} = await sbq(SB.rpc('set_per_label', {turn_on:on}));
+    if (error) { el.checked = !on; toast('Couldn’t change it. Check your connection and try again.'); return; }
+    S.profile = {...(S.profile || {}), per_label_on:on}; toast(on ? 'Each label now keeps its own 3 newest demos' : 'Each song now keeps its 3 newest demos in total'); return;
+  }
+  if (f === 'acct-name') {
+    const v = el.value.trim().slice(0, 80); S.home.you.name = v || 'You'; saveHome(); renderTop();
+    const {error} = await sbq(SB.from('profiles').update({display_name:v}).eq('id', S.uid));
+    if (!error) S.profile = {...(S.profile || {}), display_name:v}; return;
+  }
   if (f === 'sort') { S.home.prefs = {...(S.home.prefs || {}), sort:el.value}; saveHome(); render(); return; }
   if (f === 'group') { S.home.prefs = {...(S.home.prefs || {}), group:el.checked}; if (!el.checked && S.home.prefs.sort === 'track') S.home.prefs.sort = 'recent'; saveHome(); render(); return; }
   if (f === 'song-folder' && s) { setFolder(s, el.value || null); toast(el.value ? `Moved to “${folderOf(el.value).name}”` : 'Took the song out of its folder'); return; }
@@ -2440,8 +3078,20 @@ document.addEventListener('change', e => {
   if (f === 'li-done' || f === 'wf-done') { const ctx = listCtx(f.slice(0, 2)); const i = +el.closest('.item').dataset.i; ctx.arr[i].done = el.checked; ctx.save(); rerenderKeepScroll(); return; }
   if (f === 'info' && s && el.tagName === 'SELECT') { s.info[el.dataset.k] = el.value; saveSong(s); return; }
   if (f === 'demo-pick') { S.view.demoId = el.value; rerenderKeepScroll(); return; }
-  if (f === 'demo-label' && s) { const d = s.demos.find(x => x.id === S.view.demoId); if (d) { d.label = el.value.trim() || 'Demo'; saveSong(s); rerenderKeepScroll(); } return; }
-  if (f === 'demo-date' && s) { const d = s.demos.find(x => x.id === S.view.demoId); const t = Date.parse(el.value); if (d && t) { d.date = t; d.dateSource = 'edited'; saveSong(s); rerenderKeepScroll(); toast('Date changed. Versions were renumbered by date.'); } return; }
+  if (f === 'demo-label' && s) {
+    const d = s.demos.find(x => x.id === S.view.demoId); if (!d) return;
+    const nl = el.value.trim() || 'Demo';
+    if (labelKey(nl) === labelKey(d.label)) { d.label = nl; saveSong(s); rerenderKeepScroll(); return; }
+    if (perLabelMode()) {
+      const over = demoOverflow(s, [{...d, label:nl, _incoming:true}], d);
+      if (over.some(x => x._incoming)) { toast(`“${nl}” already has ${DEMO_CAP} newer demos, so this one can’t move there.`); el.value = d.label; return; }
+      const ex = over.filter(x => !x._incoming);
+      if (ex.length && !await confirmDemoRemoval(ex.map(x => ({song:s, demo:x})), {intro:`Each label keeps its ${DEMO_CAP} newest demos. Moving this one to “${nl}” removes this demo for good:`})) { el.value = d.label; return; }
+      ex.forEach(x => removeDemoForGood(s, x));
+    }
+    const v = nextVersion(s, nl); d.label = nl; d.v = v; saveSong(s); rerenderKeepScroll(); return;
+  }
+  if (f === 'demo-date' && s) { const d = s.demos.find(x => x.id === S.view.demoId); const t = Date.parse(el.value); if (d && t) { d.date = t; d.dateSource = 'edited'; saveSong(s); rerenderKeepScroll(); toast('Date changed'); } return; }
   if (f === 'exp-demo') { S.exportOpts.demo = el.value; return; }
   if (f === 'share-level' && s) { const x = s.share.find(y => y.pid === el.dataset.pid); if (x) { x.level = el.value; saveSong(s, true); toast(`${person(x.pid).name} now has ${LEVELS[x.level].name.toLowerCase()}`); } return; }
   if (f === 'wf-from' && s && el.value) {
@@ -2454,6 +3104,7 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   const id = e.target.id;
+  if (e.target.closest && e.target.closest('.auth')) { e.preventDefault(); const go2 = $('.auth .au-go'); if (go2 && !go2.disabled) go2.click(); return; }
   if (id === 'addItem') { e.preventDefault(); $('[data-act="item-add"]').click(); }
   else if (id === 'addWf') { e.preventDefault(); $('[data-act="wf-add"]').click(); }
   else if (id === 'shareEmail') { e.preventDefault(); $('[data-act="share-add"]').click(); }

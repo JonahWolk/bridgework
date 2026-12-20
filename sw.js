@@ -1,8 +1,8 @@
 // Bridgework offline support. Change VERSION whenever you update the files, so phones pick up the new version.
-const VERSION = 'bridgework-v1';
+const VERSION = 'bridgework-v2';
 const FONTS = 'bridgework-fonts';
 const SHELL = [
-  './', './index.html', './manifest.webmanifest',
+  './', './index.html', './manifest.webmanifest', './config.js', './lib/supabase.js',
   './lib/fflate.js', './lib/lame.min.js', './lib/mammoth.browser.min.js', './lib/pdf.min.js', './lib/pdf.worker.min.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/icon-32.png'
 ];
