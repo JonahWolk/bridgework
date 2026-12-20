@@ -1,12 +1,12 @@
 Required Notice: Copyright (c) 2026 Jonah Wolk (jonahwlk@gmail.com)
 
-Bridgework is free for personal use and other noncommercial purposes under
+bridgework is free for personal use and other noncommercial purposes under
 the PolyForm Noncommercial License 1.0.0 below. You may change it and share
 your changes for those purposes. Selling it, or using it in a paid product
 or service, needs a separate commercial license from Jonah Wolk. To ask
 about one, email jonahwlk@gmail.com.
 
-This license covers Bridgework's own code. The third-party libraries in
+This license covers bridgework's own code. The third-party libraries in
 the lib folder keep their own licenses, which are in lib/licenses.
 
 # PolyForm Noncommercial License 1.0.0

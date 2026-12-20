@@ -1,5 +1,5 @@
-// Bridgework offline support. Change VERSION whenever you update the files, so phones pick up the new version.
-const VERSION = 'bridgework-v5';
+// bridgework offline support. Change VERSION whenever you update the files, so phones pick up the new version.
+const VERSION = 'bridgework-v7';
 const FONTS = 'bridgework-fonts';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './config.js', './lib/supabase.js',

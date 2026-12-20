@@ -1,4 +1,4 @@
--- Bridgework update 2: usernames, friends, messages and notifications
+-- bridgework update 2: usernames, friends, messages and notifications
 -- Run this once after supabase-setup.sql: SQL Editor, New query, paste everything, Run.
 -- Supabase will warn about "destructive operations"; that's the "drop ... if exists" lines, which only replace old versions.
 -- Running it again later is safe.

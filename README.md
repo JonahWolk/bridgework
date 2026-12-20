@@ -1,4 +1,4 @@
-# Bridgework
+# bridgework
 
 A songwriting notebook that runs entirely in your browser. Every song gets its own page for lyrics, demos, credits and a workflow checklist. It works on a computer and installs on a phone like an app.
 
@@ -32,12 +32,12 @@ Back up often. Tap your name in the top right corner and choose **Back up everyt
 
 ## Updating
 
-When you change the files on GitHub, open `sw.js` and raise the number in `bridgework-v5` (to v3, v4 and so on). That tells installed copies to download the new version. Your songs aren't affected.
+When you change the files on GitHub, open `sw.js` and raise the number in `bridgework-v7` (to v8, v9 and so on). That tells installed copies to download the new version. Your songs aren't affected.
 
 ## What's included
 
 - Lyrics with color-coded sections, import from Word (.docx), PDF or pasted text, and version history
-- Demos with labels (vocals, instrumental, mixed, master and others), automatic version numbers by date, and export to MP3 or WAV in stereo or mono
+- Demos with labels (vocals, instrumental, mixed, master and others), automatic version numbers, and export to MP3 or WAV in stereo or mono
 - Bulk upload that sorts a batch of files into songs by name and date, asks when it isn't sure, and keeps unmatched files in song purgatory
 - Folders for EPs, LPs and other projects, track order, and sorting by name, date, recent edits or status
 - Song themes, including colors taken from the cover photo
@@ -45,23 +45,24 @@ When you change the files on GitHub, open `sw.js` and raise the number in `bridg
 
 ## Accounts
 
-Bridgework can use free accounts so songs sync between devices. Setup is described in `SETUP-ACCOUNTS.md`.
+bridgework can use free accounts so songs sync between devices. Setup is described in `SETUP-ACCOUNTS.md`.
 
 - Signed in, your songs, lyrics, versions, checklists, folders and cover photos sync to your account. Changes made offline are saved on the device and sync when you're back online.
 - Everyone picks a unique username when they sign up, and can change it later in settings.
 - Add friends by username, accept or decline requests, chat, and send each other lyrics. The bell at the top shows new requests and messages, live. Only friends can message you.
-- Demo audio stays on the device you added it on for now.
+- With cloud storage set up (see `SETUP-STORAGE.md`), demos sync between devices, friends can play demos and clips you send, and zipped DAW projects are backed up in each song's Projects tab.
+- bridgework suggests each demo's key and tempo by listening to it on your device. You can use or ignore the suggestion.
 - Each song keeps its 3 newest demos. Accounts with the unlock code can switch to 3 per label instead.
 - New accounts get a short, skippable tour. Anyone can replay it from the menu under their name.
-- You can still choose "Use Bridgework without an account" to keep everything on one device.
+- You can still choose "Use bridgework without an account" to keep everything on one device.
 
 To see how many people have signed up, open your Supabase project and go to **Authentication**, then **Users**.
 
 ## License
 
-Bridgework is free for personal use and other noncommercial purposes under the [PolyForm Noncommercial License 1.0.0](LICENSE). You can change it and share your changes for those purposes.
+bridgework is free for personal use and other noncommercial purposes under the [PolyForm Noncommercial License 1.0.0](LICENSE). You can change it and share your changes for those purposes.
 
-Selling Bridgework, or using it in a paid product or service, needs a separate commercial license. Email jonahwlk@gmail.com to ask about one.
+Selling bridgework, or using it in a paid product or service, needs a separate commercial license. Email jonahwlk@gmail.com to ask about one.
 
 ## Third-party code
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bridgework: songwriting notebook</title>
+<title>bridgework: songwriting notebook</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#191B1F" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Bridgework">
+<meta name="apple-mobile-web-app-title" content="bridgework">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -520,7 +520,7 @@ body.dragging::after{content:"Drop to sort these files";position:fixed;left:50%;
 </head>
 <body>
 <header class="topbar">
-  <button class="brand" data-act="go-home" aria-label="Bridgework home">
+  <button class="brand" data-act="go-home" aria-label="bridgework home">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="15" height="3.2" rx="1.6" fill="hsl(145 22% 48%)"/><rect x="3" y="9" width="18" height="3.2" rx="1.6" fill="hsl(230 28% 50%)"/><rect x="3" y="14" width="12" height="3.2" rx="1.6" fill="hsl(18 32% 50%)"/><rect x="3" y="19" width="16" height="3.2" rx="1.6" fill="hsl(200 25% 55%)"/></svg>
     bridgework
   </button>
@@ -850,6 +850,97 @@ function overflowDemos(live, incoming, perLabel, cap){
   for (const k in groups) out.push(...groups[k].sort((a, b) => ((b.date || b.at) - (a.date || a.at)) || ((b.at || 0) - (a.at || 0))).slice(cap));
   return out;
 }
+function fftInPlace(re, im){
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+  for (let len = 2; len <= n; len <<= 1) {
+    const half = len >> 1, ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let j = 0; j < half; j++) {
+        const a = i + j, b = a + half, vr = re[b] * cr - im[b] * ci, vi = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - vr; im[b] = im[a] - vi; re[a] += vr; im[a] += vi;
+        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+      }
+    }
+  }
+}
+const hannWin = N => { const w = new Float64Array(N); for (let i = 0; i < N; i++) w[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)); return w; };
+function estimateTempo(x, sr){
+  const N = 1024, hop = 128;
+  if (x.length < sr * 6) return null;
+  const win = hannWin(N), re = new Float64Array(N), im = new Float64Array(N), env = [];
+  let prev = null;
+  for (let s = 0; s + N <= x.length; s += hop) {
+    for (let i = 0; i < N; i++) { re[i] = x[s + i] * win[i]; im[i] = 0; }
+    fftInPlace(re, im);
+    const mag = new Float64Array(N / 2);
+    for (let k = 1; k < N / 2; k++) mag[k] = Math.log1p(100 * Math.sqrt(re[k] * re[k] + im[k] * im[k]));
+    let flux = 0; if (prev) for (let k = 1; k < N / 2; k++) { const d = mag[k] - prev[k]; if (d > 0) flux += d; }
+    env.push(flux); prev = mag;
+  }
+  const fps = sr / hop, n = env.length, w = Math.round(fps), e = new Float64Array(n);
+  let run = 0; const q = [];
+  for (let i = 0; i < n; i++) { q.push(env[i]); run += env[i]; if (q.length > w) run -= q.shift(); e[i] = Math.max(0, env[i] - run / q.length); }
+  const lagMin = Math.floor(60 * fps / 210), lagMax = Math.ceil(60 * fps / 50), ac = new Float64Array(lagMax * 2 + 2);
+  for (let l = lagMin; l < ac.length && l < n; l++) { let sum = 0; for (let i = 0; i + l < n; i++) sum += e[i] * e[i + l]; ac[l] = sum / (n - l); }
+  let best = -1, bestScore = -Infinity, total = 0, cnt = 0;
+  for (let l = lagMin; l <= lagMax; l++) {
+    const bpm = 60 * fps / l, prior = Math.exp(-0.5 * Math.pow(Math.log2(bpm / 110) / 0.85, 2));
+    const score = (ac[l] + 0.5 * (ac[2 * l] || 0)) * prior;
+    total += ac[l]; cnt++;
+    if (score > bestScore) { bestScore = score; best = l; }
+  }
+  if (best < 0 || !total) return null;
+  const y0 = ac[best - 1] || 0, y1 = ac[best], y2 = ac[best + 1] || 0, den = y0 - 2 * y1 + y2;
+  const lag = best + (den ? 0.5 * (y0 - y2) / den : 0);
+  return {bpm:Math.round(60 * fps / lag), conf:ac[best] / (total / cnt)};
+}
+const KEY_PROFILES = {
+  major:[6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88],
+  minor:[6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17]
+};
+const NOTE_MAJ = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+const NOTE_MIN = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'B♭', 'B'];
+function pearson(a, b){
+  const n = a.length, ma = a.reduce((s, v) => s + v, 0) / n, mb = b.reduce((s, v) => s + v, 0) / n;
+  let num = 0, da = 0, db = 0; for (let i = 0; i < n; i++) { num += (a[i] - ma) * (b[i] - mb); da += (a[i] - ma) ** 2; db += (b[i] - mb) ** 2; }
+  return da && db ? num / Math.sqrt(da * db) : 0;
+}
+function chromaOf(x, sr){
+  const N = 8192, hop = 4096, win = hannWin(N), re = new Float64Array(N), im = new Float64Array(N), chroma = new Float64Array(12);
+  const kLo = Math.ceil(60 * N / sr), kHi = Math.min(N / 2 - 1, Math.floor(2100 * N / sr));
+  for (let s = 0; s + N <= x.length; s += hop) {
+    for (let i = 0; i < N; i++) { re[i] = x[s + i] * win[i]; im[i] = 0; }
+    fftInPlace(re, im);
+    const fr = new Float64Array(12);
+    for (let k = kLo; k <= kHi; k++) {
+      const midi = 69 + 12 * Math.log2(k * sr / N / 440), near = Math.round(midi), dev = Math.abs(midi - near);
+      if (dev > 0.35) continue;
+      fr[((near % 12) + 12) % 12] += Math.sqrt(re[k] * re[k] + im[k] * im[k]) * Math.cos(dev * Math.PI);
+    }
+    const mx = Math.max(...fr); if (mx > 0) for (let i = 0; i < 12; i++) chroma[i] += fr[i] / mx;
+  }
+  return chroma;
+}
+function estimateKey(x, sr){
+  if (x.length < sr * 6) return null;
+  const chroma = chromaOf(x, sr);
+  if (!chroma.some(v => v > 0)) return null;
+  const scores = [];
+  for (const mode of ['major', 'minor']) for (let t = 0; t < 12; t++) {
+    const prof = KEY_PROFILES[mode].map((_, i) => KEY_PROFILES[mode][(i - t + 12) % 12]);
+    scores.push({tonic:t, mode, r:pearson(chroma, prof)});
+  }
+  scores.sort((a, b) => b.r - a.r);
+  const name = s => (s.mode === 'major' ? NOTE_MAJ : NOTE_MIN)[s.tonic] + ' ' + s.mode;
+  const [a, b] = scores, relative = (a.mode === 'major' && b.mode === 'minor' && b.tonic === (a.tonic + 9) % 12) || (a.mode === 'minor' && b.mode === 'major' && b.tonic === (a.tonic + 3) % 12);
+  return {key:name(a), alt:relative && a.r - b.r < 0.2 ? name(b) : null, conf:a.r, margin:a.r - b.r};
+}
+function analyzeSamples(x, sr){
+  const t = estimateTempo(x, sr), k = estimateKey(x, sr);
+  return {bpm:t && t.conf >= 1.25 ? t.bpm : null, bpmConf:t ? +t.conf.toFixed(2) : 0, key:k && k.conf >= 0.55 ? k.key : null, keyAlt:k && k.conf >= 0.55 ? k.alt : null, keyConf:k ? +k.conf.toFixed(2) : 0};
+}
 /*PURE-END*/
 
 /* ---------- small helpers ---------- */
@@ -1057,6 +1148,7 @@ function updateChip(){
   else if (S.writeError) { cls = 'warn'; txt = 'Couldn’t save'; }
   else if (S.pendingWrites > 0 || debouncers.size > 0) { cls = 'busy'; txt = 'Saving'; }
   else if (S.where === 'device') txt = 'Saved on this device';
+  else if (S.where === 'cloud' && UP.label) { cls = 'busy'; txt = `Uploading ${Math.round(UP.pct * 100)}%`; }
   else if (S.where === 'cloud') { if (S.unsynced > 0) { cls = S.offline ? 'warn' : 'busy'; txt = S.offline ? 'Offline, saved here' : 'Syncing'; } else txt = 'Synced'; }
   chip.className = 'chip ' + cls;
   chip.innerHTML = `<span class="dot"></span><span>${esc(txt)}</span>`;
@@ -1095,6 +1187,7 @@ function normalizeSong(s){
   s.theme = s.theme || {preset:'blush', font:'serif'};
   s.colorLocks = s.colorLocks || {};
   s.files = Array.isArray(s.files) ? s.files : [];
+  s.projects = Array.isArray(s.projects) ? s.projects : [];
   s.demos.forEach(d => { if (!d.label) d.label = 'Demo'; });
   assignVersions(s);
   return s;
@@ -1235,7 +1328,7 @@ function renderSong(s){
   const done = s.workflow.filter(w => w.done).length;
   const editedBy = s.lastVersion ? person(s.lastVersion.author).name : null;
   const tabs = [['lyrics', 'Lyrics', '']];
-  if (!P.lyricsOnly) { tabs.push(['demos', 'Demos', liveDemos.length || '']); tabs.push(['workflow', 'Workflow', s.workflow.length ? done + '/' + s.workflow.length : '']); tabs.push(['info', 'Info & credits', '']); }
+  if (!P.lyricsOnly) { tabs.push(['demos', 'Demos', liveDemos.length || '']); if (S.where === 'cloud') tabs.push(['projects', 'Projects', (s.projects || []).length || '']); tabs.push(['workflow', 'Workflow', s.workflow.length ? done + '/' + s.workflow.length : '']); tabs.push(['info', 'Info & credits', '']); }
   $('#app').innerHTML = `<section class="songpage" style="--h:${t.h};${sat(t)}--font-lyric:${esc(f.css)}">
     <button class="btn ghost back" data-act="go-home">${ICON.back}Songs</button>
     <div class="song-head">
@@ -1258,7 +1351,7 @@ function renderSong(s){
     </div>
     <div class="tab-body" id="tabBody">${renderTab(s, tab, P)}</div>
   </section>`;
-  autosizeAll();
+  autosizeAll(); hydrateCloudAudio();
 }
 function roleNote(P){
   if (P.owner) return '';
@@ -1270,6 +1363,7 @@ function renderTab(s, tab, P){
   if (tab === 'demos') return roleNote(P) + renderDemos(s, P);
   if (tab === 'workflow') return roleNote(P) + renderWorkflow(s, P);
   if (tab === 'info') return roleNote(P) + renderInfo(s, P);
+  if (tab === 'projects') return roleNote(P) + renderProjects(s, P);
   return roleNote(P) + renderLyrics(s, P);
 }
 function renderLyrics(s, P){
@@ -1314,6 +1408,7 @@ function renderDemos(s, P){
   S.view.demoId = sel?.id;
   const blob = sel && S.blobs.get(sel.id);
   const url = blob ? objUrl(blob) : '';
+  const cloudId = !blob && sel && sel.fileId && filesOn() ? sel.fileId : '';
   const labels = [...new Set([...LABEL_NAMES, ...s.demos.map(d => d.label).filter(Boolean)])];
   const deleted = del.length ? `<details class="deleted"><summary>Deleted demos (${del.length})</summary><ul>${del.map(d => `<li><span>${esc(d.name)}</span><button class="btn ghost" data-act="demo-restore" data-id="${esc(d.id)}">Restore</button></li>`).join('')}</ul></details>` : '';
   return `<div class="dropzone" id="dropzone">
@@ -1324,16 +1419,17 @@ function renderDemos(s, P){
     ${live.length ? `<div class="demo-grid">
       <div class="player">
         <label class="picker">Demo<select data-field="demo-pick">${live.map(d => `<option value="${esc(d.id)}" ${d.id === sel.id ? 'selected' : ''}>${esc(demoTag(s, d, vm))}: ${esc(d.name)} (${esc(fmtStamp(demoDate(d)))})</option>`).join('')}</select></label>
-        <div class="label-row"><span class="vbadge">${esc(demoTag(s, sel, vm))}</span>
+        <div class="label-row"><span class="vbadge">${esc(demoTag(s, sel, vm))}</span>${demoCloudTag(sel)}
           ${P.edit ? `<label class="check">Label<input type="text" class="label-in" list="labelList" data-field="demo-label" value="${esc(sel.label || 'Demo')}" aria-label="Label"></label><datalist id="labelList">${labels.map(l => `<option value="${esc(l)}">`).join('')}</datalist>` : ''}
         </div>
         ${vm[sel.id] && vm[sel.id].conflict ? `<p class="warnv">The file name says v${sel.explicitV}, but it was added here as v${vm[sel.id].n}.</p>` : ''}
         <input type="text" class="name" data-field="demo-name" value="${esc(sel.name)}" aria-label="Demo name" ${P.edit ? '' : 'readonly'}>
         <p class="info">Dated ${esc(fmtStamp(demoDate(sel)))}, ${esc(DATE_SRC[sel.dateSource || 'upload'])}. Uploaded ${esc(fmtStamp(sel.at))} by ${esc(person(sel.by || 'you').name)}${sel.size ? ', ' + fmtBytes(sel.size) : ''}${sel.duration ? ', ' + fmtDur(sel.duration) : ''}.</p>
+        ${detectDemoLine(s, sel, P, !!(url || cloudId))}
         ${P.edit ? `<label class="check" style="margin:-4px 0 12px">Change date<input type="datetime-local" data-field="demo-date" value="${toLocalInput(demoDate(sel))}"></label>` : ''}
-        ${url ? `<audio controls preload="metadata" src="${esc(url)}"></audio>` : `<div class="missing">The audio for this demo isn’t in this visit. ${P.demos ? '<button class="linkish" data-act="demo-relink">Choose the file again</button> to play it.' : ''}</div>`}
+        ${url ? `<audio controls preload="metadata" src="${esc(url)}"></audio>` : cloudId ? `<audio controls preload="metadata" data-cloud="${esc(cloudId)}"></audio>` : `<div class="missing">The audio for this demo isn’t in this visit. ${P.demos ? '<button class="linkish" data-act="demo-relink">Choose the file again</button> to play it.' : ''}</div>`}
         <div class="row">
-          ${P.exp && url ? `<button class="btn" data-act="export" data-demo="${esc(sel.id)}">${ICON.export}Export this demo</button>` : ''}
+          ${P.exp && (url || cloudId) ? `<button class="btn" data-act="export" data-demo="${esc(sel.id)}">${ICON.export}Export this demo</button>` : ''}
           ${P.edit ? `<button class="btn ghost danger" data-act="demo-del">${ICON.trash}Delete</button>` : ''}
         </div>
       </div>
@@ -1370,6 +1466,7 @@ function renderInfo(s, P){
     <label class="f">Folder<select data-field="song-folder" ${P.owner ? '' : 'disabled'}><option value="">No folder</option>${(S.home.folders || []).map(f => `<option value="${esc(f.id)}" ${s.folderId === f.id ? 'selected' : ''}>${esc(f.kind)}: ${esc(f.name)}</option>`).join('')}</select></label>
     ${fld('key', 'Key', 'G major')}
     ${fld('bpm', 'Tempo (BPM)', '84')}
+    ${detectInfoHtml(s, P)}
     <label class="f wide">Notes<textarea class="field" data-field="info" data-k="notes" ${ro}>${esc(i.notes || '')}</textarea></label>
     <p class="hint wide" style="margin:0">Created ${esc(fmtStamp(s.createdAt))}. These details show when you hover a song and press the i button.</p>
   </div>${renderFiles(s, P)}`;
@@ -1536,7 +1633,7 @@ async function renderDemoFile(d, fmt, channels, onProgress){
 function resample(x, from, to){ const n = Math.round(x.length * to / from), o = new Float32Array(n), r = from / to; for (let i = 0; i < n; i++) { const p = i * r, j = Math.floor(p), f = p - j; o[i] = (x[j] || 0) * (1 - f) + (x[j + 1] || 0) * f; } return o; }
 function demoFileName(s, d, ext, channels){ const dt = new Date(demoDate(d)); const stamp = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`; return `${slugify(s.title)}-${slugify(d.label || 'demo')}-v${versionMap(s)[d.id]?.n || 1}-${stamp}${channels === 'mono' ? '-mono' : ''}.${ext}`; }
 async function exportDemo(s, d, fmt, channels, btn){
-  if (!S.blobs.get(d.id)) return toast('This demo’s audio isn’t in this visit. Choose the file again on the Demos tab first.');
+  if (!S.blobs.get(d.id) && !(await demoBlob(d).catch(() => null))) return toast('This demo’s audio isn’t on this device. Choose the file again on the Demos tab first.');
   const label = btn ? btn.innerHTML : ''; if (btn) { btn.disabled = true; btn.textContent = 'Converting…'; }
   try {
     const out = await renderDemoFile(d, fmt, channels, p => { if (btn) btn.textContent = `Converting ${Math.round(p * 100)}%`; });
@@ -1563,7 +1660,7 @@ async function exportBundle(s, btn){
     files[`${base}/credits-and-info.txt`] = fflate.strToU8(credits);
     let missing = 0;
     for (const d of s.demos.filter(x => !x.deletedAt)) {
-      const b = S.blobs.get(d.id); if (!b) { missing++; continue; }
+      const b = S.blobs.get(d.id) || await demoBlob(d).catch(() => null); if (!b) { missing++; continue; }
       const ext = (d.file.match(/\.([a-z0-9]+)$/i) || [, 'audio'])[1].toLowerCase();
       files[`${base}/demos/${slugify(d.label || 'demo')}/${demoFileName(s, d, ext, 'stereo')}`] = [new Uint8Array(await b.arrayBuffer()), {level:0}];
     }
@@ -1726,7 +1823,7 @@ async function restoreAll(){
   const f = await pickFile('.zip,application/zip'); if (!f) return;
   let z, data;
   try { z = fflate.unzipSync(new Uint8Array(await f.arrayBuffer())); data = JSON.parse(fflate.strFromU8(z['data.json'])); if (data.app !== 'bridgework') throw new Error('not ours'); }
-  catch (e) { toast('That file isn’t a Bridgework backup.'); return; }
+  catch (e) { toast('That file isn’t a bridgework backup.'); return; }
   if (!await confirmBox('Replace everything with this backup?', `Everything on this device is replaced with the backup from ${fmtStamp(data.savedAt)}. Make a backup first if you might want the current songs.`, 'Replace everything', true)) return;
   await idbTx('docs', 'readwrite', st => st.clear()); await idbTx('blobs', 'readwrite', st => st.clear());
   for (const [k, v] of data.docs) await idbPut('docs', k, v);
@@ -1774,8 +1871,8 @@ function readyToSave(file, blob){
 }
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.installPrompt = e; });
 function installHtml(){
-  if (location.protocol === 'file:') return `<p style="margin-top:0">To install Bridgework on a phone, it has to open from a web address rather than a file. Put it on GitHub Pages (the README explains how), open that address on your phone, and come back to this menu.</p>`;
-  return `${S.installPrompt ? `<section><button class="btn primary" data-act="install-now">${ICON.phone}Install Bridgework</button></section>` : ''}
+  if (location.protocol === 'file:') return `<p style="margin-top:0">To install bridgework on a phone, it has to open from a web address rather than a file. Put it on GitHub Pages (the README explains how), open that address on your phone, and come back to this menu.</p>`;
+  return `${S.installPrompt ? `<section><button class="btn primary" data-act="install-now">${ICON.phone}Install bridgework</button></section>` : ''}
     <section><h3>iPhone or iPad</h3><ol class="steps"><li>Open this page in Safari.</li><li>Tap the Share button.</li><li>Choose Add to Home Screen, then tap Add.</li></ol></section>
     <section><h3>Android</h3><ol class="steps"><li>Open this page in Chrome.</li><li>Tap the ⋮ menu.</li><li>Choose Install app or Add to Home screen.</li></ol></section>
     <p class="hint">Once installed, it opens full screen with its own icon, works offline, and keeps your songs on that device. On iPhone, installing also stops Safari from clearing your songs if you don’t open it for a while. To move songs between your phone and computer, use Back up everything on one and Restore a backup on the other.</p>`;
@@ -1819,7 +1916,7 @@ function nextVersion(song, label){
 }
 const asIncoming = it => ({id:it.id, date:it.date, at:it.at || Date.now(), label:it.label || 'Demo', _incoming:true});
 function demoOverflow(song, incoming, exclude){ return overflowDemos(song.demos.filter(d => !d.deletedAt && d !== exclude), incoming, perLabelMode(), DEMO_CAP); }
-function removeDemoForGood(song, d){ song.demos = song.demos.filter(x => x !== d); dropBlob(d.id); if (S.view.demoId === d.id) S.view.demoId = null; }
+function removeDemoForGood(song, d){ song.demos = song.demos.filter(x => x !== d); dropBlob(d.id); if (S.view.demoId === d.id) S.view.demoId = null; if (d.fileId && !fileStillUsed(d.fileId)) cloudDelete(d.fileId); }
 function confirmDemoRemoval(entries, opts = {}){
   return new Promise(res => {
     const multi = new Set(entries.map(e => e.song.id)).size > 1;
@@ -1827,14 +1924,14 @@ function confirmDemoRemoval(entries, opts = {}){
     host.innerHTML = `<div class="scrim" style="z-index:60"></div><div class="modal ask" role="alertdialog" aria-modal="true" aria-labelledby="rmH">
       <h2 id="rmH">${esc(opts.title || (entries.length === 1 ? 'Replace an older demo?' : `Replace ${entries.length} older demos?`))}</h2>
       <p class="why">${esc(opts.intro || `Each song keeps its ${DEMO_CAP} newest demos${perLabelMode() ? ' per label' : ''}. Adding the new ${opts.newCount > 1 ? 'ones' : 'one'} removes ${entries.length === 1 ? 'this demo' : 'these demos'} for good:`)}</p>
-      <ul class="results">${entries.map((e, i) => `<li><span class="fn">${esc(demoTag(e.song, e.demo))}: ${esc(e.demo.name)}<small>${multi ? esc(e.song.title) + ', ' : ''}${esc(fmtStamp(demoDate(e.demo)))}</small></span>${S.blobs.get(e.demo.id) ? `<button class="btn ghost" data-dl="${i}">${ICON.export}Download</button>` : '<small class="hint" style="margin:0">Not on this device</small>'}</li>`).join('')}</ul>
+      <ul class="results">${entries.map((e, i) => `<li><span class="fn">${esc(demoTag(e.song, e.demo))}: ${esc(e.demo.name)}<small>${multi ? esc(e.song.title) + ', ' : ''}${esc(fmtStamp(demoDate(e.demo)))}</small></span>${(S.blobs.get(e.demo.id) || (e.demo.fileId && filesOn())) ? `<button class="btn ghost" data-dl="${i}">${ICON.export}Download</button>` : '<small class="hint" style="margin:0">Not on this device</small>'}</li>`).join('')}</ul>
       ${opts.skipped && opts.skipped.length ? `<p class="hint">${opts.skipped.length === 1 ? 'One new file is' : opts.skipped.length + ' new files are'} older than the demos being kept, so ${opts.skipped.length === 1 ? 'it goes' : 'they go'} to song purgatory instead: ${opts.skipped.map(x => esc(x.item.name)).join(', ')}.</p>` : ''}
       <div class="row" style="margin-top:14px"><button class="btn" data-c="0">${esc(opts.cancelLabel || 'Cancel')}</button><button class="btn ${opts.danger ? 'danger' : 'primary'}" data-c="1">${esc(opts.okLabel || 'Replace')}</button></div></div>`;
     document.body.appendChild(host);
     const done = v => { host.remove(); res(v); };
     host.addEventListener('click', e => {
       const dl = e.target.closest('[data-dl]');
-      if (dl) { const en = entries[+dl.dataset.dl]; const bl = S.blobs.get(en.demo.id); if (bl) saveOriginal(en.demo.file || (slugify(en.demo.name) + '.mp3'), bl); return; }
+      if (dl) { const en = entries[+dl.dataset.dl]; demoBlob(en.demo).then(bl => { if (bl) saveOriginal(en.demo.file || (slugify(en.demo.name) + '.mp3'), bl); else toast('That audio couldn’t be downloaded right now.'); }).catch(() => toast('That audio couldn’t be downloaded right now.')); return; }
       const b = e.target.closest('[data-c]'); if (b) done(b.dataset.c === '1');
     });
     host.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); done(false); } });
@@ -2014,7 +2111,7 @@ function renderAuth(mode, info){
     signin:['Sign in', 'Your songs, lyrics and demos, on every device.',
       `${f('auEmail', 'Email', 'email', 'email')}${f('auPass', 'Password', 'password', 'current-password')}<button class="btn primary au-go" data-act="au-signin">Sign in</button>
        <p class="au-links"><button class="linkish" data-act="au-mode" data-m="forgot">Forgot your password?</button></p>
-       <p class="au-links">New to Bridgework? <button class="linkish" data-act="au-mode" data-m="signup">Create an account</button></p>`],
+       <p class="au-links">New to bridgework? <button class="linkish" data-act="au-mode" data-m="signup">Create an account</button></p>`],
     signup:['Create an account', 'It’s free. Use an email you can check, since you may need to confirm it.',
       `${f('auName', 'Your name', 'text', 'name', 'maxlength="80"')}${usernameFieldHtml('auUser', '')}${f('auEmail', 'Email', 'email', 'email')}${f('auPass', 'Password (8 or more characters)', 'password', 'new-password')}
        <button class="btn primary au-go" data-act="au-signup">Create account</button>
@@ -2029,7 +2126,7 @@ function renderAuth(mode, info){
   $('#app').innerHTML = `<section class="auth"><div class="panel au-card">
       <h1>${T[0]}</h1>${T[1] ? `<p class="hint" style="margin:0 0 16px">${esc(T[1])}</p>` : ''}
       <p class="au-msg ok" id="auMsg" role="alert">${info ? esc(info) : ''}</p>${T[2]}</div>
-      ${mode !== 'newpass' ? `<p class="au-alt"><button class="linkish" data-act="au-device">Use Bridgework without an account</button><br><small>Songs stay on this device only.</small></p>` : ''}
+      ${mode !== 'newpass' ? `<p class="au-alt"><button class="linkish" data-act="au-device">Use bridgework without an account</button><br><small>Songs stay on this device only.</small></p>` : ''}
     </section>`;
   setTimeout(() => { const i = $('.auth input'); i && i.focus(); }, 30);
 }
@@ -2062,6 +2159,7 @@ async function startCloud(session){
   S.unsynced = (await outboxAll()).length;
   render(); flushOutbox(); fetchMissingImages(); offerDeviceImport();
   subscribeSocial();
+  setTimeout(enqueueDemoUploads, 1500); window.addEventListener('online', () => enqueueDemoUploads());
   loadSocial().then(async () => { if (!S.social.missing && S.social.loaded && S.profile && !S.profile.username) await promptUsername(); maybeTour(); });
   window.addEventListener('online', () => flushOutbox());
   setInterval(() => { if (S.unsynced > 0) flushOutbox(); }, 20000);
@@ -2102,6 +2200,11 @@ async function flushOutbox(){
       const items = await outboxAll(); S.unsynced = items.length; updateChip();
       for (const it of items) {
         let res;
+        if (it.del) {
+          try { await filesApi('delete', {fileIds:[it.del]}); }
+          catch (e) { if (e.net) { S.offline = true; throw new Error('offline'); } }
+          await outboxRemoveIf(it.key, it.at); continue;
+        }
         if (it.img) {
           const blob = S.imgBlobs.get(it.img) || (S.idb ? await idbTx('blobs', 'readonly', st => st.get(it.img)).catch(() => null) : null);
           if (!blob) { await outboxRemoveIf(it.key, it.at); continue; }
@@ -2154,7 +2257,7 @@ async function cloudList(prefix){
     rows = S.idb ? (await idbEach('cache', IDBKeyRange.bound(S.uid + '|' + pre, S.uid + '|' + pre + '\uffff'))).map(([k, v]) => [k.slice(S.uid.length + 1), v]).filter(([p]) => isChild(p)).map(([p, v]) => [p.slice(pre.length), v]) : [];
   }
   for (const o of await outboxAll()) {
-    if (o.img || !isChild(o.path)) continue;
+    if (o.img || o.del || !isChild(o.path)) continue;
     const k = o.path.slice(pre.length), i = rows.findIndex(r => r[0] === k);
     if (o.data === null) { if (i >= 0) rows.splice(i, 1); } else if (i >= 0) rows[i] = [k, o.data]; else rows.push([k, o.data]);
   }
@@ -2242,7 +2345,8 @@ function accountHtml(){
       ? `<label class="check"><input type="checkbox" data-field="acct-perlabel" ${p.per_label_on ? 'checked' : ''}>Keep 3 demos per label instead of 3 per song</label><p class="hint">With this on, each label (vocals, instrumental, mixed and so on) keeps its own 3 newest demos.</p>`
       : `<p class="hint" style="margin-top:0">Each song keeps its 3 newest demos.</p><div class="add-row"><input type="password" id="unlockCode" placeholder="Unlock code" autocomplete="off" aria-label="Unlock code"><button class="btn" data-act="acct-unlock">Unlock</button></div>`}</section>
     ${S.recovery ? '' : `<section><h3>Password</h3><div class="add-row"><input type="password" id="newPass" placeholder="New password (8+ characters)" autocomplete="new-password" aria-label="New password"><button class="btn" data-act="acct-password">Change</button></div></section>`}
-    <section><h3>Syncing</h3><p class="hint" style="margin-top:0">${S.unsynced ? `${S.unsynced} change${S.unsynced > 1 ? 's are' : ' is'} waiting to sync${S.offline ? ' until you’re back online' : ''}.` : 'Everything is synced.'} Songs, lyrics, versions, checklists, folders and cover photos sync to your account. Demo audio stays on the device you added it on for now.</p>
+    ${S.where === 'cloud' ? `<section><h3>Cloud storage</h3><div id="storageUse"><p class="hint" style="margin:0">Checking…</p></div>${isOwnerEmail() ? '<button class="btn" data-act="storage-setup" style="margin-top:10px">Set up storage permissions</button><p class="hint">Only needed once, after adding the Backblaze secrets in Supabase. Only you see this button.</p>' : ''}</section>` : ''}
+    <section><h3>Syncing</h3><p class="hint" style="margin-top:0">${S.unsynced ? `${S.unsynced} change${S.unsynced > 1 ? 's are' : ' is'} waiting to sync${S.offline ? ' until you’re back online' : ''}.` : 'Everything is synced.'} Songs, lyrics, versions, checklists, folders and cover photos sync to your account. ${filesOn() ? 'Demos and project zips upload to cloud storage.' : 'Demo audio stays on the device you added it on.'}</p>
       <div class="export-row"><button class="btn" data-act="backup">${ICON.export}Back up everything</button><button class="btn" data-act="acct-signout">Sign out</button></div></section>
     <section><h3>Delete account</h3><button class="btn danger" data-act="acct-delete">Delete my account</button><p class="hint">Removes your account, songs and cover photos from the server for good. Make a backup first if you want to keep anything.</p></section>`;
 }
@@ -2353,7 +2457,7 @@ function updateBell(){
   try { if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (e) {}
 }
 function systemAlert(text){
-  try { if (document.hidden && 'Notification' in window && Notification.permission === 'granted') new Notification('Bridgework', {body:text, icon:'icons/icon-192.png'}); } catch (e) {}
+  try { if (document.hidden && 'Notification' in window && Notification.permission === 'granted') new Notification('bridgework', {body:text, icon:'icons/icon-192.png'}); } catch (e) {}
 }
 function subscribeSocial(){
   try {
@@ -2391,7 +2495,7 @@ function openSocial(tab){
 function refreshSocialDrawer(toBottom){
   if (S.layer !== 'social') return;
   const ta = $('#chatInput'), draft = ta ? ta.value : null, hadFocus = ta && document.activeElement === ta;
-  refreshDrawer(socialHtml());
+  refreshDrawer(socialHtml()); hydrateCloudAudio();
   const ta2 = $('#chatInput'); if (ta2 && draft !== null) { ta2.value = draft; if (hadFocus) ta2.focus(); }
   if (toBottom) { const c = $('#chatList'); if (c) c.scrollTop = c.scrollHeight; }
 }
@@ -2414,7 +2518,7 @@ function chatsHtml(){
   if (!so.friends.length) return `<div class="empty" style="padding:24px 16px"><h2 style="font-size:17px">No chats yet</h2><p>Add a friend by their username to start one.</p><div class="row"><button class="btn primary" data-act="soc-tab" data-v="friends">Add a friend</button></div></div>`;
   const list = so.friends.slice().sort((a, b) => (so.last[b] ? Date.parse(so.last[b].created_at) : 0) - (so.last[a] ? Date.parse(so.last[a].created_at) : 0));
   return `<div>${list.map(id => { const m = so.last[id], u = so.unread[id];
-    const prev = m ? (m.sender === S.uid ? 'You: ' : '') + (m.kind === 'lyrics' ? `Shared lyrics: ${m.body}` : m.body) : 'Say hi';
+    const prev = m ? (m.sender === S.uid ? 'You: ' : '') + (m.kind === 'lyrics' ? `Shared lyrics: ${m.body}` : m.kind === 'audio' ? `Sent audio: ${m.body}` : m.body) : 'Say hi';
     return `<button class="soc-row soc-open" data-act="open-chat" data-id="${esc(id)}">${friendAvatar(id)}<span class="who"><b>${esc(who(id))}</b><small>${esc(prev)}</small></span>${m ? `<small class="when">${esc(timeShort(m.created_at))}</small>` : ''}${u ? `<span class="pill">${u}</span>` : ''}</button>`; }).join('')}</div>`;
 }
 function friendsHtml(){
@@ -2432,6 +2536,9 @@ function chatHtml(id){
   const so = S.social;
   const bubbles = so.msgs.map((m, i) => {
     const mine = m.sender === S.uid;
+    if (m.kind === 'audio' && m.payload) {
+      return `<div class="bub card ${mine ? 'mine-card' : ''}"><b>${esc(m.payload.name || 'Audio')}</b><audio controls preload="none" data-cloud="${esc(m.payload.fileId)}" style="width:100%;margin:6px 0 4px"></audio>${mine ? '' : `<button class="btn ghost" data-act="msg-get-audio" data-i="${i}">${ICON.export}Download</button>`}<small>${m.payload.clip ? 'Clip' : 'Demo'}${m.payload.duration ? ', ' + fmtDur(m.payload.duration) : ''}, ${esc(timeShort(m.created_at))}</small></div>`;
+    }
     if (m.kind === 'lyrics' && m.payload) {
       const first = (m.payload.sections || []).map(s => s.text).join('\n').split('\n').slice(0, 4).join('\n');
       return `<div class="bub card ${mine ? 'mine-card' : ''}"><b>${esc(m.payload.title || 'Lyrics')}</b><p>${esc(first)}</p>${mine ? '' : `<button class="btn" data-act="msg-save-lyrics" data-i="${i}">Save a copy to my songs</button>`}<small>${mine ? 'You shared lyrics' : 'Shared lyrics'}, ${esc(timeShort(m.created_at))}</small></div>`;
@@ -2441,7 +2548,7 @@ function chatHtml(id){
   return `<div class="chat-head"><button class="icon-btn" data-act="soc-back" aria-label="Back">${ICON.back}</button>${friendAvatar(id)}<span class="who"><b>${esc(who(id))}</b><small>${esc(handleOf(id))}</small></span></div>
     <div class="chat" id="chatList" aria-live="polite">${bubbles || '<p class="hint" style="text-align:center">No messages yet. Say hi.</p>'}</div>
     <div class="composer"><button class="icon-btn" data-act="share-lyrics-pick" aria-label="Share lyrics" title="Share lyrics">${ICON.file}</button><textarea class="field" id="chatInput" rows="1" placeholder="Message" maxlength="4000" aria-label="Message"></textarea><button class="btn primary" data-act="chat-send">Send</button></div>
-    <p class="hint">${isTouch() ? '' : 'Press Enter to send, Shift + Enter for a new line. '}The page icon shares a song’s lyrics.</p>`;
+    <p class="hint">${isTouch() ? '' : 'Press Enter to send, Shift + Enter for a new line. '}The page icon shares lyrics, demos or a clip.</p>`;
 }
 async function openChat(id){
   const so = S.social; so.chat = id; so.msgs = [];
@@ -2474,9 +2581,323 @@ function openSocialPopover(anchor, songs){
   pop.style.top = Math.max(10, r.top - ph - 8) + 'px';
   setTimeout(() => document.addEventListener('click', function off(e){ if (!e.target.closest('.share-pop') && !e.target.closest('[data-act="share-lyrics-pick"]')) { pop.remove(); document.removeEventListener('click', off, true); } }, true), 0);
 }
+/* ---------- cloud files (Backblaze through the "files" server function) ---------- */
+const filesOn = () => S.where === 'cloud' && !!SB && !S.filesOff;
+async function filesApi(action, args = {}){
+  const r = await sbq(SB.functions.invoke('files', {body:{action, ...args}}));
+  if (r.error) {
+    let msg = r.error.message || 'Storage error', code = '';
+    try { const j = await r.error.context.json(); if (j && j.error) { msg = j.error; code = j.code || ''; } } catch (e) {}
+    const err = new Error(msg); err.code = code;
+    err.net = /fetch|network|load failed|failed to send/i.test(msg);
+    err.setup = /not set up|secrets are missing|not found|404/i.test(msg) && !err.net;
+    throw err;
+  }
+  return r.data;
+}
+function xhrPut(url, body, onProg){
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest(); x.open('PUT', url);
+    x.upload.onprogress = e => { if (e.lengthComputable && onProg) onProg(e.loaded / e.total); };
+    x.onload = () => (x.status >= 200 && x.status < 300) ? res() : rej(new Error('Upload failed (' + x.status + ')'));
+    x.onerror = () => rej(Object.assign(new Error('network'), {net:true}));
+    x.send(body);
+  });
+}
+async function withRetries(fn, tries = 4){ for (let i = 0; ; i++) { try { return await fn(); } catch (e) { if (i >= tries - 1) throw e; await sleep(1500 * (i + 1)); } } }
+async function cloudUpload(blob, {kind, name, mime, onProgress}){
+  const r = await filesApi('sign-upload', {kind, size:blob.size, name, mime:mime || blob.type || ''});
+  if (r.url) await withRetries(() => xhrPut(r.url, blob, p => onProgress && onProgress(p)));
+  else {
+    const done = new Array(r.parts.length).fill(0); let next = 0;
+    const report = () => onProgress && onProgress(done.reduce((a, b) => a + b, 0) / blob.size);
+    const worker = async () => {
+      while (next < r.parts.length) {
+        const i = next++, chunk = blob.slice(i * r.partSize, Math.min(blob.size, (i + 1) * r.partSize));
+        await withRetries(() => xhrPut(r.parts[i], chunk, p => { done[i] = p * chunk.size; report(); }), 5);
+        done[i] = chunk.size; report();
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+  }
+  await withRetries(() => filesApi('complete-upload', {fileId:r.fileId}), 3);
+  return r.fileId;
+}
+const signedCache = new Map();
+async function signedUrls(ids, download){
+  const now = Date.now(), out = {}, need = [];
+  ids.forEach(id => { const c = signedCache.get(id + (download ? ':d' : '')); if (c && c.exp > now) out[id] = c.url; else need.push(id); });
+  if (need.length) {
+    const r = await filesApi('sign-download', {fileIds:need, download:!!download});
+    Object.entries(r.urls || {}).forEach(([id, url]) => { signedCache.set(id + (download ? ':d' : ''), {url, exp:now + 50 * 60000}); out[id] = url; });
+  }
+  return out;
+}
+async function hydrateCloudAudio(){
+  if (!filesOn()) return;
+  const els = [...document.querySelectorAll('audio[data-cloud]:not([data-ready])')]; if (!els.length) return;
+  els.forEach(a => a.setAttribute('data-ready', '1'));
+  try {
+    const urls = await signedUrls([...new Set(els.map(a => a.dataset.cloud))]);
+    els.forEach(a => { const u = urls[a.dataset.cloud]; if (u) a.src = u; else { const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'This audio isn’t available anymore.'; a.replaceWith(p); } });
+  } catch (e) { els.forEach(a => a.removeAttribute('data-ready')); }
+}
+async function demoBlob(d){
+  const b = S.blobs.get(d.id); if (b) return b;
+  if (!d.fileId || !filesOn()) return null;
+  const urls = await signedUrls([d.fileId]); if (!urls[d.fileId]) return null;
+  const r = await fetch(urls[d.fileId]); if (!r.ok) return null;
+  const blob = await r.blob(); putBlob(d.id, blob); return blob;
+}
+/* uploading demos in the background */
+const UP = {queue:[], busy:false, label:'', pct:0};
+function enqueueDemoUploads(){
+  if (!filesOn()) return;
+  S.songs.forEach(s => s.demos.forEach(d => { if (!d.deletedAt && !d.fileId && !d.upFail && S.blobs.has(d.id) && !UP.queue.some(q => q.demoId === d.id)) UP.queue.push({songId:s.id, demoId:d.id}); }));
+  processUploads();
+}
+async function processUploads(){
+  if (UP.busy || !filesOn()) return; UP.busy = true;
+  try {
+    while (UP.queue.length) {
+      const job = UP.queue[0], s = S.songs.get(job.songId), d = s && s.demos.find(x => x.id === job.demoId), blob = d && S.blobs.get(d.id);
+      if (!d || d.fileId || !blob) { UP.queue.shift(); continue; }
+      UP.label = d.name; UP.pct = 0; updateChip();
+      try {
+        const fileId = await cloudUpload(blob, {kind:'demo', name:d.file || d.name, mime:blob.type, onProgress:p => { UP.pct = p; updateChip(); }});
+        const cur = S.songs.get(job.songId), still = cur && cur.demos.find(x => x.id === job.demoId);
+        if (still) { still.fileId = fileId; saveSong(cur); if (S.view.name === 'song' && S.view.id === cur.id && S.view.tab === 'demos') rerenderKeepScroll(); }
+        else filesApi('delete', {fileIds:[fileId]}).catch(() => {});
+        UP.queue.shift();
+      } catch (e) {
+        if (e.net) break;
+        if (e.setup) { S.filesOff = true; break; }
+        d.upFail = e.code === 'full' ? 'full' : 'error'; UP.queue.shift();
+        toast(e.code === 'full' ? 'Your cloud storage is full, so a demo is staying on this device only.' : `“${d.name}” couldn’t be uploaded: ${e.message}`);
+      }
+    }
+  } finally { UP.busy = false; UP.label = ''; updateChip(); }
+}
+function cloudDelete(fileId){ if (fileId && S.where === 'cloud') outboxPut({path:'del:' + fileId, del:fileId, at:Date.now() + Math.random()}).then(scheduleFlush).catch(() => {}); }
+function demoCloudTag(d){
+  if (S.where !== 'cloud') return '';
+  if (d.fileId) return '<span class="kind">In the cloud</span>';
+  if (d.upFail === 'full') return '<span class="kind">Storage full, this device only</span>';
+  if (S.blobs.has(d.id)) return `<span class="kind">${UP.queue.some(q => q.demoId === d.id) ? 'Uploading' : 'This device only'}</span>`;
+  return '';
+}
+/* project files (DAW zips) */
+const PROJ = {};
+function renderProjects(s, P){
+  if (!filesOn()) return `<div class="panel"><p class="hint" style="margin:0">${S.where === 'cloud' ? 'Cloud storage isn’t set up for this app yet.' : 'Project files are stored in the cloud, so they need an account.'}</p></div>`;
+  const list = (s.projects || []).slice().sort((a, b) => b.at - a.at);
+  return `<div class="dropzone" id="projZone"><p>Add zipped DAW projects (Logic, GarageBand, Ableton and others) so they’re backed up and on every device. Large files upload in pieces and pick up again if your connection drops.</p>
+      ${P.edit ? `<button class="btn primary" data-act="proj-add">${ICON.upload}Add a project zip</button>` : ''}
+      <p class="hint" style="margin-top:10px">To zip a project: on a Mac, right-click it and choose Compress. On Windows, right-click it, then Send to, then Compressed folder.</p></div>
+    <div class="panel" style="margin-top:16px"><div class="panel-head"><h2>Projects</h2><span class="hint" id="storageMini"></span></div>
+    ${list.length ? `<ul class="results">${list.map(x => `<li><span class="kind">${esc(extOf(x.name))}</span><span class="fn">${esc(x.name)}<small id="proj-${esc(x.id)}">${PROJ[x.id] != null ? `Uploading ${Math.round(PROJ[x.id] * 100)}%` : x.fileId ? `${fmtBytes(x.size)}, ${esc(fmtStamp(x.at))}` : 'Upload didn’t finish'}</small></span>
+      ${x.fileId && P.exp ? `<button class="btn ghost" data-act="proj-get" data-id="${esc(x.id)}">${ICON.export}Download</button>` : ''}
+      ${P.edit && PROJ[x.id] == null ? `<button class="icon-btn" data-act="proj-del" data-id="${esc(x.id)}" aria-label="Delete ${esc(x.name)}">${ICON.trash}</button>` : ''}</li>`).join('')}</ul>` : '<p class="hint" style="margin:0">No project files yet.</p>'}</div>`;
+}
+async function addProject(s, f){
+  const p = {id:newId('pj_'), name:f.name, size:f.size, at:Date.now(), by:S.acting, fileId:null};
+  s.projects = s.projects || []; s.projects.push(p); PROJ[p.id] = 0; saveSong(s); rerenderKeepScroll();
+  const show = () => { const el = $('#proj-' + p.id); if (el) el.textContent = `Uploading ${Math.round((PROJ[p.id] || 0) * 100)}%`; };
+  try {
+    p.fileId = await cloudUpload(f, {kind:'project', name:f.name, mime:f.type || 'application/zip', onProgress:v => { PROJ[p.id] = v; show(); }});
+    delete PROJ[p.id]; saveSong(s); rerenderKeepScroll(); toast(`“${f.name}” is backed up`);
+  } catch (e) {
+    delete PROJ[p.id]; s.projects = s.projects.filter(x => x !== p); saveSong(s); rerenderKeepScroll();
+    toast(e.code === 'full' ? 'Not enough cloud storage left for that project.' : e.net ? 'The upload stopped because the connection dropped. Try again when you’re back online.' : 'The project couldn’t be uploaded: ' + e.message);
+  }
+}
+async function storageHtmlFill(){
+  const el = $('#storageUse'); if (!el) return;
+  if (!filesOn()) { el.innerHTML = '<p class="hint" style="margin:0">Cloud storage isn’t set up for this app yet.</p>'; return; }
+  try {
+    const u = await filesApi('usage'); const used = Number(u.used) || 0, lim = Number(u.limit_bytes) || 1;
+    const pct = Math.min(100, Math.round(used / lim * 100));
+    const fs2 = n => n >= 1073741824 ? (+(n / 1073741824).toFixed(1)) + ' GB' : n >= 1048576 ? Math.round(n / 1048576) + ' MB' : Math.max(0, Math.round(n / 1024)) + ' KB';
+    el.innerHTML = `<div class="bar" style="height:8px;margin:2px 0 8px;--h:220"><span style="width:${pct}%"></span></div><p class="hint" style="margin:0">${fs2(used)} of ${fs2(lim)} used. Demos and project zips count toward this; lyrics and cover photos don’t.</p>`;
+  } catch (e) { el.innerHTML = `<p class="hint" style="margin:0">${e.setup ? 'Cloud storage isn’t set up for this app yet.' : 'Storage use couldn’t be loaded right now.'}</p>`; if (e.setup) S.filesOff = true; }
+}
+/* clips: cut a section of a demo into a small MP3 */
+async function makeClipBlob(blob, start, end){
+  const ab = await decodeAudio(blob), sr = ab.sampleRate;
+  const a = Math.max(0, Math.floor(start * sr)), b = Math.min(ab.length, Math.floor(end * sr));
+  let ch = []; for (let c = 0; c < Math.min(2, ab.numberOfChannels); c++) ch.push(ab.getChannelData(c).slice(a, b));
+  if (!window.lamejs) return new Blob([encodeWav(ch, sr)], {type:'audio/wav'});
+  if (![32000, 44100, 48000].includes(sr)) ch = ch.map(x => resample(x, sr, 44100));
+  const rate = [32000, 44100, 48000].includes(sr) ? sr : 44100, enc = new lamejs.Mp3Encoder(ch.length, rate, 160), out = [];
+  const toI16 = f => { const o = new Int16Array(f.length); for (let i = 0; i < f.length; i++) { const v = Math.max(-1, Math.min(1, f[i])); o[i] = v < 0 ? v * 0x8000 : v * 0x7FFF; } return o; };
+  const ints = ch.map(toI16);
+  for (let i = 0; i < ints[0].length; i += 1152) { const x = ch.length === 1 ? enc.encodeBuffer(ints[0].subarray(i, i + 1152)) : enc.encodeBuffer(ints[0].subarray(i, i + 1152), ints[1].subarray(i, i + 1152)); if (x.length) out.push(x); if (i % (1152 * 300) === 0) await sleep(0); }
+  const fl = enc.flush(); if (fl.length) out.push(fl);
+  return new Blob(out, {type:'audio/mpeg'});
+}
+function openClipEditor(song, d){
+  return new Promise(async res => {
+    let blob = null;
+    try { blob = await demoBlob(d); } catch (e) {}
+    if (!blob) { toast('That demo’s audio isn’t available on this device.'); return res(null); }
+    const url = URL.createObjectURL(blob);
+    const host = document.createElement('div');
+    host.innerHTML = `<div class="scrim" style="z-index:63"></div><div class="modal editor" style="z-index:64" role="dialog" aria-modal="true" aria-labelledby="clH"><h2 id="clH">Send a clip</h2>
+      <p class="hint" style="margin:-4px 0 10px">${esc(song.title)}: ${esc(demoTag(song, d))}</p>
+      <audio controls preload="metadata" src="${esc(url)}" style="width:100%"></audio>
+      <label class="ed-row">Start<input type="range" data-s min="0" max="1" step="0.1" value="0"><span data-sv>0:00</span></label>
+      <label class="ed-row">End<input type="range" data-e min="0" max="1" step="0.1" value="1"><span data-ev>0:00</span></label>
+      <p class="hint" data-len></p>
+      <div class="row"><button class="btn ghost" data-c="play">Play the clip</button><button class="btn" data-c="0">Cancel</button><button class="btn primary" data-c="1">Send clip</button></div></div>`;
+    document.body.appendChild(host);
+    const au = host.querySelector('audio'), rs = host.querySelector('[data-s]'), re = host.querySelector('[data-e]');
+    const lab = () => { const st = +rs.value, en = +re.value; host.querySelector('[data-sv]').textContent = fmtDur(st) || '0:00'; host.querySelector('[data-ev]').textContent = fmtDur(en) || '0:00'; host.querySelector('[data-len]').textContent = `Clip length: ${fmtDur(Math.max(0, en - st)) || '0:00'} (up to 2 minutes)`; };
+    au.addEventListener('loadedmetadata', () => { const D = isFinite(au.duration) ? au.duration : 0; rs.max = re.max = D; re.value = Math.min(D, 30); lab(); });
+    rs.addEventListener('input', () => { if (+rs.value > +re.value - 0.5) rs.value = Math.max(0, +re.value - 0.5); if (+re.value - +rs.value > 120) re.value = +rs.value + 120; lab(); });
+    re.addEventListener('input', () => { if (+re.value < +rs.value + 0.5) re.value = +rs.value + 0.5; if (+re.value - +rs.value > 120) rs.value = +re.value - 120; lab(); });
+    au.addEventListener('timeupdate', () => { if (au.dataset.clip && au.currentTime >= +re.value) { au.pause(); delete au.dataset.clip; } });
+    const done = v => { au.pause(); host.remove(); URL.revokeObjectURL(url); res(v); };
+    host.addEventListener('click', async e => {
+      const b = e.target.closest('[data-c]'); if (!b) return;
+      if (b.dataset.c === 'play') { au.currentTime = +rs.value; au.dataset.clip = '1'; au.play(); return; }
+      if (b.dataset.c === '0') return done(null);
+      b.disabled = true; b.textContent = 'Making clip…';
+      try { done({blob:await makeClipBlob(blob, +rs.value, +re.value), start:+rs.value, end:+re.value}); }
+      catch (err) { console.error(err); toast('The clip couldn’t be made from this file.'); b.disabled = false; b.textContent = 'Send clip'; }
+    });
+    host.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); done(null); } });
+  });
+}
+async function sendDemoMessage(song, d, clip){
+  try {
+    let fileId, name, dur;
+    if (clip) {
+      toast('Uploading the clip…');
+      fileId = await cloudUpload(clip.blob, {kind:'clip', name:`${slugify(song.title)}-clip.mp3`, mime:clip.blob.type});
+      name = `${song.title}: clip of ${demoTag(song, d)}`; dur = clip.end - clip.start;
+    } else {
+      if (!d.fileId) {
+        const blob = S.blobs.get(d.id); if (!blob) { toast('That demo’s audio isn’t on this device.'); return; }
+        toast('Uploading the demo first…');
+        d.fileId = await cloudUpload(blob, {kind:'demo', name:d.file || d.name, mime:blob.type}); saveSong(song);
+      }
+      fileId = d.fileId; name = `${song.title}: ${demoTag(song, d)}`; dur = d.duration || 0;
+    }
+    if (await sendChat('audio', name, {fileId, name, songTitle:song.title, duration:dur, clip:!!clip})) toast(clip ? 'Clip sent' : 'Demo sent');
+  } catch (e) { toast(e.code === 'full' ? 'Your cloud storage is full, so it couldn’t be sent.' : 'Couldn’t send it: ' + e.message); }
+}
+function openSharePicker(anchor){
+  const old = document.querySelector('.share-pop'); if (old) { old.remove(); return; }
+  const songs = [...S.songs.values()].filter(x => !x.deletedAt).sort((x, y) => x.title.localeCompare(y.title));
+  if (!songs.length) { toast('You don’t have any songs yet.'); return; }
+  const pop = document.createElement('div'); pop.className = 'popover share-pop'; pop.setAttribute('role', 'menu');
+  pop.innerHTML = songs.map(s => {
+    const live = s.demos.filter(d => !d.deletedAt && (d.fileId || S.blobs.has(d.id))).sort((a, b) => demoDate(b) - demoDate(a));
+    const hasLyrics = s.sections.some(y => y.text.trim());
+    if (!live.length && !hasLyrics) return '';
+    return `<p class="note" style="padding-top:8px"><b>${esc(s.title)}</b></p>
+      ${hasLyrics ? `<button class="mi" data-act="share-lyrics" data-id="${esc(s.id)}">${ICON.file}Lyrics</button>` : ''}
+      ${filesOn() ? live.map(d => `<button class="mi" data-act="share-demo" data-id="${esc(s.id)}" data-d="${esc(d.id)}">${ICON.export}${esc(demoTag(s, d))}<small>${esc(d.name)}</small></button><button class="mi" data-act="share-clip" data-id="${esc(s.id)}" data-d="${esc(d.id)}" style="padding-left:34px">Clip from ${esc(demoTag(s, d))}</button>`).join('') : ''}`;
+  }).join('') || '<p class="note">Nothing to share yet. Add lyrics or demos to a song first.</p>';
+  document.body.appendChild(pop);
+  const r = anchor.getBoundingClientRect();
+  pop.style.maxHeight = '360px'; pop.style.overflow = 'auto'; pop.style.zIndex = 62;
+  const ph = Math.min(pop.offsetHeight, 360);
+  pop.style.left = Math.max(10, Math.min(window.innerWidth - pop.offsetWidth - 10, r.left)) + 'px';
+  pop.style.top = Math.max(10, r.top - ph - 8) + 'px';
+  setTimeout(() => document.addEventListener('click', function off(e){ if (!e.target.closest('.share-pop') && !e.target.closest('[data-act="share-lyrics-pick"]')) { pop.remove(); document.removeEventListener('click', off, true); } }, true), 0);
+}
+
+const isOwnerEmail = () => !!(CFG && CFG.ownerEmail && S.user && S.user.email && S.user.email.toLowerCase() === String(CFG.ownerEmail).toLowerCase());
+function fileStillUsed(fileId){ return [...S.songs.values()].some(x => x.demos.some(y => y.fileId === fileId) || (x.projects || []).some(y => y.fileId === fileId)); }
+function refreshAcct(){ refreshDrawer(accountHtml()); storageHtmlFill(); }
+/* ---------- key and tempo detection (runs on this device) ---------- */
+let anWorker = null; const anJobs = new Map(); let anSeq = 0;
+function detectWorker(){
+  if (anWorker !== null) return anWorker;
+  try {
+    const src = [fftInPlace, estimateTempo, pearson, chromaOf, estimateKey, analyzeSamples].map(f => f.toString()).join('\n')
+      + `\nconst hannWin = ${hannWin.toString()};\nconst KEY_PROFILES = ${JSON.stringify(KEY_PROFILES)}; const NOTE_MAJ = ${JSON.stringify(NOTE_MAJ)}; const NOTE_MIN = ${JSON.stringify(NOTE_MIN)};`
+      + `\nonmessage = e => { let r = null; try { r = analyzeSamples(e.data.x, e.data.sr); } catch (err) {} postMessage({id:e.data.id, r}); };`;
+    anWorker = new Worker(URL.createObjectURL(new Blob([src], {type:'text/javascript'})));
+    anWorker.onmessage = e => { const done = anJobs.get(e.data.id); if (done) { anJobs.delete(e.data.id); done(e.data.r); } };
+    anWorker.onerror = () => { anWorker = false; anJobs.forEach(done => done(undefined)); anJobs.clear(); };
+  } catch (e) { anWorker = false; }
+  return anWorker;
+}
+async function analyzeBlob(blob){
+  const ab = await decodeAudio(blob), sr0 = ab.sampleRate, ch = [];
+  for (let c = 0; c < Math.min(2, ab.numberOfChannels); c++) ch.push(ab.getChannelData(c));
+  const f = Math.max(1, Math.round(sr0 / 11025)), sr = sr0 / f;
+  const start = ab.length > sr0 * 100 ? Math.floor(ab.length * 0.1) : 0, len = Math.min(ab.length - start, Math.floor(sr0 * 90));
+  const x = new Float32Array(Math.floor(len / f));
+  for (let i = 0; i < x.length; i++) { let v = 0; const o = start + i * f; for (let j = 0; j < f; j++) for (const c of ch) v += c[o + j]; x[i] = v / (f * ch.length); }
+  const w = detectWorker();
+  if (w) {
+    const r = await new Promise(res => { const id = ++anSeq; anJobs.set(id, res); try { w.postMessage({id, x, sr}); } catch (e) { anJobs.delete(id); res(undefined); } setTimeout(() => { if (anJobs.has(id)) { anJobs.delete(id); res(undefined); } }, 45000); });
+    if (r !== undefined) return r;
+  }
+  await sleep(30); return analyzeSamples(x, sr);
+}
+const AN = {queue:[], busy:false, cur:null};
+function queueAnalysis(songId, demoId){ if (!AN.queue.some(q => q.demoId === demoId)) AN.queue.push({songId, demoId}); processAnalysis(); }
+async function processAnalysis(){
+  if (AN.busy) return; AN.busy = true;
+  try {
+    while (AN.queue.length) {
+      const job = AN.queue.shift(), s = S.songs.get(job.songId), d = s && s.demos.find(x => x.id === job.demoId);
+      if (!d || d.an || d.deletedAt) continue;
+      const blob = S.blobs.get(d.id) || await demoBlob(d).catch(() => null); if (!blob) continue;
+      AN.cur = d.id; refreshIfShowing(s);
+      let r = null; try { r = await analyzeBlob(blob); } catch (e) { r = null; }
+      const cur = S.songs.get(job.songId), dd = cur && cur.demos.find(x => x.id === job.demoId);
+      AN.cur = null;
+      if (!dd) continue;
+      dd.an = r && (r.bpm || r.key) ? {bpm:r.bpm || null, key:r.key || null, alt:r.keyAlt || null, at:Date.now()} : {none:true, at:Date.now()};
+      saveSong(cur); refreshIfShowing(cur); afterAnalysis(cur, dd);
+    }
+  } finally { AN.busy = false; AN.cur = null; }
+}
+function refreshIfShowing(s){ if (S.view.name === 'song' && S.view.id === s.id && (S.view.tab === 'demos' || S.view.tab === 'info') && !document.activeElement.closest('.form-grid')) rerenderKeepScroll(); }
+function detectedText(an){
+  const parts = [];
+  if (an.key) parts.push(an.alt ? `${an.key} (or ${an.alt})` : an.key);
+  if (an.bpm) parts.push(`about ${an.bpm} BPM`);
+  return parts.join(', ');
+}
+function afterAnalysis(s, d){
+  const an = d.an; if (!an || an.none || s.detectHide) return;
+  const needKey = an.key && !String(s.info.key || '').trim(), needBpm = an.bpm && !String(s.info.bpm || '').trim();
+  if (!needKey && !needBpm) return;
+  toast(`“${s.title}” sounds like ${detectedText(an)}`, 'Use', () => applyDetected(s, d, 'both'));
+}
+function applyDetected(s, d, which){
+  const an = d && d.an; if (!an) return;
+  if ((which === 'both' || which === 'key') && an.key && (which === 'key' || !String(s.info.key || '').trim())) s.info.key = an.key;
+  if (which === 'alt' && an.alt) s.info.key = an.alt;
+  if ((which === 'both' || which === 'bpm') && an.bpm && (which === 'bpm' || !String(s.info.bpm || '').trim())) s.info.bpm = String(an.bpm);
+  saveSong(s); refreshIfShowing(s); toast('Filled in from the demo');
+}
+function latestAnalyzed(s){ return s.demos.filter(d => !d.deletedAt && d.an && !d.an.none).sort((a, b) => demoDate(b) - demoDate(a))[0] || null; }
+function detectInfoHtml(s, P){
+  const d = latestAnalyzed(s); if (!d || !P.edit || s.detectHide === d.id) return '';
+  const an = d.an, btns = [];
+  if (an.key && an.key !== s.info.key) btns.push(`<button class="linkish" data-act="use-detected" data-w="key" data-d="${esc(d.id)}">Use ${esc(an.key)}</button>`);
+  if (an.alt && an.alt !== s.info.key) btns.push(`<button class="linkish" data-act="use-detected" data-w="alt" data-d="${esc(d.id)}">Use ${esc(an.alt)}</button>`);
+  if (an.bpm && String(an.bpm) !== String(s.info.bpm)) btns.push(`<button class="linkish" data-act="use-detected" data-w="bpm" data-d="${esc(d.id)}">Use ${an.bpm} BPM</button>`);
+  if (!btns.length) return '';
+  return `<p class="hint wide detect" style="margin:-4px 0 0">Detected from ${esc(demoTag(s, d))}: ${esc(detectedText(an))}. ${btns.join(' · ')} · <button class="linkish" data-act="hide-detected" data-d="${esc(d.id)}">Hide</button></p>`;
+}
+function detectDemoLine(s, sel, P, hasAudio){
+  if (sel.an && !sel.an.none) return `<p class="info" style="margin-top:-6px">Sounds like ${esc(detectedText(sel.an))}. <span class="hint">Detected automatically, so double-check it.</span></p>`;
+  if (sel.an && sel.an.none) return `<p class="info" style="margin-top:-6px">The key and tempo couldn’t be detected from this recording.</p>`;
+  if (AN.cur === sel.id || AN.queue.some(q => q.demoId === sel.id)) return '<p class="info" style="margin-top:-6px">Detecting key and tempo…</p>';
+  return hasAudio && P.edit ? `<p class="info" style="margin-top:-6px"><button class="linkish" data-act="detect-demo">Detect key and tempo</button></p>` : '';
+}
+
 /* ---------- quick tour ---------- */
 const TOUR = [
-  {title:'Welcome to Bridgework', text:'Here’s a quick look around. It takes about a minute, and you can skip it anytime.'},
+  {title:'Welcome to bridgework', text:'Here’s a quick look around. It takes about a minute, and you can skip it anytime.'},
   {sel:'[data-act="new-song"]', title:'Start a song', text:'Every song gets its own page for lyrics, demos, credits and a checklist.'},
   {sel:'[data-act="bulk"]', title:'Bring in what you already have', text:'Upload lyrics, demos and voice memos all at once. They’re sorted into songs by name, and you’re asked whenever it isn’t clear.'},
   {title:'Inside a song', text:'Lyrics are split into color-coded sections, and every change is kept in History. Each song keeps its 3 newest demos, and you can export anything.'},
@@ -2735,6 +3156,8 @@ async function placeItem(song, it){
     if (blob) { putBlob(d.id, blob); d.duration = await audioDuration(blob); }
     d.v = nextVersion(song, d.label);
     song.demos.push(d); saveSong(song);
+    if (S.where === 'cloud') setTimeout(enqueueDemoUploads, 300);
+    if (blob) setTimeout(() => queueAnalysis(song.id, d.id), 600);
     return 'Demos, ' + demoTag(song, d);
   }
   if (it.sections && it.sections.length) return applyLyricsDoc(song, it);
@@ -3041,7 +3464,7 @@ document.addEventListener('click', async e => {
     case 'un-save': {
       const inp = $('#' + b.dataset.src); if (!inp) return; b.disabled = true;
       const ok = await saveUsername(inp.value); b.disabled = false;
-      if (ok) { if (S.layer === 'acct') refreshDrawer(accountHtml()); else if (S.layer === 'social') { refreshSocialDrawer(); loadSocial(); } }
+      if (ok) { if (S.layer === 'acct') refreshAcct(); else if (S.layer === 'social') { refreshSocialDrawer(); loadSocial(); } }
       return;
     }
     case 'friend-add': {
@@ -3067,10 +3490,52 @@ document.addEventListener('click', async e => {
       const ta = $('#chatInput'); const v = ta.value.trim(); if (!v) { ta.focus(); return; }
       b.disabled = true; if (await sendChat('text', v)) { const t2 = $('#chatInput'); if (t2) { t2.value = ''; t2.focus(); } } else b.disabled = false; return;
     }
-    case 'share-lyrics-pick': {
-      const songs = [...S.songs.values()].filter(x => !x.deletedAt && x.sections.some(y => y.text.trim())).sort((x, y) => x.title.localeCompare(y.title));
-      if (!songs.length) { toast('None of your songs have lyrics yet.'); return; }
-      openSocialPopover(b, songs); return;
+    case 'share-lyrics-pick': openSharePicker(b); return;
+    case 'share-demo': case 'share-clip': {
+      const pop = document.querySelector('.share-pop'); if (pop) pop.remove();
+      const so2 = S.songs.get(b.dataset.id), d = so2 && so2.demos.find(x => x.id === b.dataset.d); if (!d) return;
+      if (act === 'share-demo') { sendDemoMessage(so2, d); return; }
+      const clip = await openClipEditor(so2, d); if (clip) sendDemoMessage(so2, d, clip); return;
+    }
+    case 'msg-get-audio': {
+      const m = S.social.msgs[+b.dataset.i]; if (!m || !m.payload) return;
+      try {
+        const u = await signedUrls([m.payload.fileId], true), url = u[m.payload.fileId];
+        if (!url) { toast('That audio isn’t available anymore.'); return; }
+        const r = await fetch(url), bl = await r.blob(), t = bl.type || '';
+        const ext = /wav/.test(t) ? 'wav' : /mp4|m4a|aac/.test(t) ? 'm4a' : /aif/.test(t) ? 'aiff' : /flac/.test(t) ? 'flac' : 'mp3';
+        saveFile(slugify(m.payload.name || 'audio') + '.' + ext, bl);
+      } catch (err) { toast('Couldn’t download it: ' + err.message); }
+      return;
+    }
+    case 'use-detected': { const d = s.demos.find(x => x.id === b.dataset.d); if (d) applyDetected(s, d, b.dataset.w); return; }
+    case 'hide-detected': s.detectHide = b.dataset.d; saveSong(s); rerenderKeepScroll(); return;
+    case 'detect-demo': { const d = s.demos.find(x => x.id === S.view.demoId); if (!d) return; delete d.an; queueAnalysis(s.id, d.id); rerenderKeepScroll(); return; }
+    case 'proj-add': {
+      const f = await pickFile('.zip,application/zip,application/x-zip-compressed'); if (!f) return;
+      if (!/\.zip$/i.test(f.name)) { toast('Choose a .zip file. Zip the project folder first.'); return; }
+      addProject(s, f); return;
+    }
+    case 'proj-get': {
+      const pj = (s.projects || []).find(x => x.id === b.dataset.id); if (!pj || !pj.fileId) return;
+      try {
+        const u = await signedUrls([pj.fileId], true); if (!u[pj.fileId]) { toast('That file isn’t available anymore.'); return; }
+        const a = document.createElement('a'); a.href = u[pj.fileId]; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+      } catch (err) { toast('Couldn’t get the download link: ' + err.message); }
+      return;
+    }
+    case 'proj-del': {
+      const pj = (s.projects || []).find(x => x.id === b.dataset.id); if (!pj) return;
+      if (!await confirmBox(`Delete “${pj.name}”?`, 'The project file is removed from cloud storage for good. Download it first if you might need it.', 'Delete', true)) return;
+      s.projects = s.projects.filter(x => x !== pj); saveSong(s, true);
+      if (pj.fileId && !fileStillUsed(pj.fileId)) cloudDelete(pj.fileId);
+      rerenderKeepScroll(); toast('Project deleted'); return;
+    }
+    case 'storage-setup': {
+      b.disabled = true;
+      try { await filesApi('setup'); S.filesOff = false; toast('Storage permissions are set. Uploads should work now.'); enqueueDemoUploads(); }
+      catch (err) { toast(err.message === 'needs-setup-key' ? 'Your Backblaze key can’t change bucket settings. Add the temporary setup key described in SETUP-STORAGE.md, then press this again.' : 'Setup didn’t work: ' + err.message); }
+      b.disabled = false; return;
     }
     case 'share-lyrics': {
       const so2 = S.songs.get(b.dataset.id); document.querySelector('.share-pop') && document.querySelector('.share-pop').remove(); if (!so2) return;
@@ -3117,19 +3582,19 @@ document.addEventListener('click', async e => {
       const ses = (await SB.auth.getSession()).data.session;
       if (ses) startCloud(ses); else renderAuth('signin', 'Password saved. Sign in with your new password.'); return;
     }
-    case 'acct': openDrawer('acct', 'Account and settings', accountHtml()); return;
+    case 'acct': openDrawer('acct', 'Account and settings', accountHtml()); storageHtmlFill(); return;
     case 'acct-unlock': {
       const code = $('#unlockCode').value; if (!code) return;
       b.disabled = true; const {data, error} = await sbq(SB.rpc('redeem_unlock_code', {code})); b.disabled = false;
       if (error) { toast(/too many/i.test(error.message) ? 'Too many tries. Wait an hour and try again.' : 'Couldn’t check the code: ' + error.message); return; }
       if (!data) { toast('That code didn’t work.'); $('#unlockCode').value = ''; return; }
-      S.profile = {...(S.profile || {}), per_label_unlocked:true}; refreshDrawer(accountHtml()); toast('Unlocked. Turn on “Keep 3 demos per label” whenever you like.'); return;
+      S.profile = {...(S.profile || {}), per_label_unlocked:true}; refreshAcct(); toast('Unlocked. Turn on “Keep 3 demos per label” whenever you like.'); return;
     }
     case 'acct-password': {
       const pass = $('#newPass').value; if (pass.length < 8) { toast('Use a password with at least 8 characters.'); return; }
       const {error} = await SB.auth.updateUser({password:pass}).catch(err => ({error:err}));
       if (error) { toast('Couldn’t change it: ' + error.message); return; }
-      S.recovery = false; refreshDrawer(accountHtml()); toast('Password changed'); return;
+      S.recovery = false; refreshAcct(); toast('Password changed'); return;
     }
     case 'acct-signout': {
       await flushOutbox();
@@ -3187,7 +3652,7 @@ document.addEventListener('click', async e => {
     case 'track-up': case 'track-down': { const so = S.songs.get(b.dataset.id); closeLayer(); if (so) { moveTrack(so, act === 'track-up' ? -1 : 1); render(); } return; }
     case 'backup': closeLayer(); backupAll(); return;
     case 'install': openDrawer('install', 'Install on your phone', installHtml()); return;
-    case 'install-now': { const pr = S.installPrompt; S.installPrompt = null; closeLayer(); if (pr) { pr.prompt(); pr.userChoice.then(c => { if (c && c.outcome === 'accepted') toast('Bridgework is installing'); }).catch(() => {}); } return; }
+    case 'install-now': { const pr = S.installPrompt; S.installPrompt = null; closeLayer(); if (pr) { pr.prompt(); pr.userChoice.then(c => { if (c && c.outcome === 'accepted') toast('bridgework is installing'); }).catch(() => {}); } return; }
     case 'restore': closeLayer(); restoreAll(); return;
     case 'trash': go({name:'trash'}); return;
     case 'open': go({name:'song', id:b.dataset.id, tab:'lyrics'}); return;
@@ -3241,6 +3706,7 @@ document.addEventListener('click', async e => {
       const so = S.songs.get(b.dataset.id);
       if (!await confirmBox('Delete for good?', `“${so.title}” and its version history will be removed. This can’t be undone.`, 'Delete for good', true)) return;
       S.songs.delete(so.id); deleteSongDoc(so.id); [...so.demos, ...(so.files || [])].forEach(x => dropBlob(x.id));
+      [...so.demos, ...(so.projects || [])].forEach(x => { if (x.fileId && !fileStillUsed(x.fileId)) cloudDelete(x.fileId); });
       if (S.mode === 'cloud') { try { const vs = await songCol().doc(so.id).collection('versions').get(); for (const d of vs.docs) await songCol().doc(so.id).collection('versions').doc(d.id).delete(); } catch (err) { console.error(err); } }
       render(); return;
     }

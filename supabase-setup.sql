@@ -1,4 +1,4 @@
--- Bridgework database setup
+-- bridgework database setup
 -- In Supabase, open SQL Editor, click New query, paste everything in this file, and click Run.
 -- Running it again later is safe: it updates things instead of duplicating them.
 -- This file contains no passwords or codes, so it's fine to keep it in a public repository.

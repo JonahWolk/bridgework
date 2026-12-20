@@ -1,6 +1,6 @@
 {
-  "name": "Bridgework",
-  "short_name": "Bridgework",
+  "name": "bridgework",
+  "short_name": "bridgework",
   "description": "A songwriting notebook for lyrics, demos and credits.",
   "start_url": "./",
   "scope": "./",

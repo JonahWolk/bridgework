@@ -34,7 +34,7 @@ To change the code later, run the same line with a new code. To see who unlocked
 3. Under **Redirect URLs**, add the same address. If you later use a custom domain, add that too.
 4. Save.
 
-This makes the links in confirmation and password-reset emails open Bridgework.
+This makes the links in confirmation and password-reset emails open bridgework.
 
 ## 4. Decide how sign-up emails work
 
@@ -51,6 +51,10 @@ Upload everything in this folder to your repository, the same way as before. It 
 
 Installed copies on phones update by themselves the next time they open with an internet connection.
 
-## Seeing how many people use Bridgework
+## Seeing how many people use bridgework
 
 In Supabase, go to **Authentication**, then **Users**. Everyone who has signed up is listed there. The project's home page also shows **Monthly active users**.
+
+## Cloud storage for demos and projects
+
+After accounts work, follow `SETUP-STORAGE.md` to add Backblaze storage.
