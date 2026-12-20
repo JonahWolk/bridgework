@@ -20,6 +20,7 @@ create index if not exists stored_files_by_owner on public.stored_files (owner);
 alter table public.stored_files enable row level security;
 revoke all on public.stored_files from anon, authenticated;
 grant select on public.stored_files to authenticated;
+grant select, insert, update, delete on public.stored_files to service_role;   -- the files server function needs this
 drop policy if exists "See own files" on public.stored_files;
 create policy "See own files" on public.stored_files
   for select to authenticated using ((select auth.uid()) = owner);

@@ -1192,7 +1192,7 @@ function normalizeSong(s){
   s.colorLocks = s.colorLocks || {};
   s.files = Array.isArray(s.files) ? s.files : [];
   s.projects = Array.isArray(s.projects) ? s.projects : [];
-  s.demos.forEach(d => { if (!d.label) d.label = 'Demo'; });
+  s.demos.forEach(d => { if (!d.label) d.label = 'Demo'; delete d.upFail; });
   assignVersions(s);
   return s;
 }
@@ -2658,14 +2658,15 @@ async function demoBlob(d){
   const blob = await r.blob(); putBlob(d.id, blob); return blob;
 }
 /* uploading demos in the background */
-const UP = {queue:[], busy:false, label:'', pct:0};
+const UP = {queue:[], busy:false, label:'', pct:0, failed:new Map()};
 function enqueueDemoUploads(){
   if (!filesOn()) return;
-  S.songs.forEach(s => s.demos.forEach(d => { if (!d.deletedAt && !d.fileId && !d.upFail && S.blobs.has(d.id) && !UP.queue.some(q => q.demoId === d.id)) UP.queue.push({songId:s.id, demoId:d.id}); }));
+  S.songs.forEach(s => s.demos.forEach(d => { if (!d.deletedAt && !d.fileId && !UP.failed.has(d.id) && S.blobs.has(d.id) && !UP.queue.some(q => q.demoId === d.id)) UP.queue.push({songId:s.id, demoId:d.id}); }));
   processUploads();
 }
 async function processUploads(){
   if (UP.busy || !filesOn()) return; UP.busy = true;
+  const fails = [];
   try {
     while (UP.queue.length) {
       const job = UP.queue[0], s = S.songs.get(job.songId), d = s && s.demos.find(x => x.id === job.demoId), blob = d && S.blobs.get(d.id);
@@ -2680,17 +2681,25 @@ async function processUploads(){
       } catch (e) {
         if (e.net) break;
         if (e.setup) { S.filesOff = true; break; }
-        d.upFail = e.code === 'full' ? 'full' : 'error'; UP.queue.shift();
-        toast(e.code === 'full' ? 'Your cloud storage is full, so a demo is staying on this device only.' : `“${d.name}” couldn’t be uploaded: ${e.message}`);
+        UP.failed.set(d.id, e.code === 'full' ? 'full' : 'error'); UP.queue.shift();
+        fails.push({name:d.name, msg:e.message, full:e.code === 'full'});
       }
     }
-  } finally { UP.busy = false; UP.label = ''; updateChip(); }
+  } finally {
+    UP.busy = false; UP.label = ''; updateChip();
+    if (fails.length) {
+      if (fails.some(f => f.full)) toast('Your cloud storage is full, so some demos are staying on this device only.');
+      const other = fails.filter(f => !f.full);
+      if (other.length) toast(other.length === 1 ? `“${other[0].name}” couldn’t be uploaded: ${other[0].msg}` : `${other.length} demos couldn’t be uploaded: ${other[0].msg}. They’ll try again next time you open bridgework.`);
+    }
+  }
 }
 function cloudDelete(fileId){ if (fileId && S.where === 'cloud') outboxPut({path:'del:' + fileId, del:fileId, at:Date.now() + Math.random()}).then(scheduleFlush).catch(() => {}); }
 function demoCloudTag(d){
   if (S.where !== 'cloud') return '';
   if (d.fileId) return '<span class="kind">In the cloud</span>';
-  if (d.upFail === 'full') return '<span class="kind">Storage full, this device only</span>';
+  if (UP.failed.get(d.id) === 'full') return '<span class="kind">Storage full, this device only</span>';
+  if (UP.failed.get(d.id) === 'error') return '<span class="kind">Upload failed, this device only</span>';
   if (S.blobs.has(d.id)) return `<span class="kind">${UP.queue.some(q => q.demoId === d.id) ? 'Uploading' : 'This device only'}</span>`;
   return '';
 }
