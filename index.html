@@ -565,6 +565,13 @@ body.dragging::after{content:"Drop to sort these files";position:fixed;left:50%;
 .inv-list{list-style:none;margin:12px 0 0;padding:0}
 .inv-list li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink-2)}
 
+#saveChip{cursor:pointer}
+.device{padding:10px 0;border-bottom:1px solid var(--line)}
+.dv-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.dv-act{margin-left:auto;display:inline-flex;gap:12px}
+.sync-ok{color:hsl(145 35% 38%)}
+.sync-bad{color:var(--danger)}
+
 /* phones */
 @media (max-width:560px){
   .grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:24px 26px;padding-right:12px}
@@ -603,7 +610,7 @@ body.dragging::after{content:"Drop to sort these files";position:fixed;left:50%;
     <span class="wordmark" aria-hidden="true">br<svg class="note-i" viewBox="0 0 440 1000" focusable="false"><g transform="translate(25 34)"><path d="M72 196L72 770Q72 805 102 805C150 805 200 760 250 700C330 610 385 520 380 440C378 410 362 395 345 400C330 405 330 425 333 445C338 520 300 590 255 630C230 652 208 650 200 630L200 230Z"/><ellipse cx="222" cy="168" rx="155" ry="105" transform="rotate(-20 222 168)"/></g></svg>dgework</span><span class="sr">bridgework</span>
   </button>
   <div class="grow"></div>
-  <span id="saveChip" class="chip busy"><span class="dot"></span><span>Opening</span></span>
+  <span id="saveChip" class="chip busy" title="Tap to sync everything"><span class="dot"></span><span>Opening</span></span>
   <button class="icon-btn bell" id="bellBtn" data-act="social" aria-label="Friends and messages" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 11.5V7.2a4 4 0 0 1 8 0v4.3l1 1.2H3zM6.5 13.8a1.6 1.6 0 0 0 3 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="badge" hidden></span></button>
   <button class="as-btn" id="asBtn" data-act="as-menu" aria-haspopup="menu"></button>
 </header>
@@ -2398,6 +2405,7 @@ async function startCloud(session){
   render(); flushOutbox(); fetchMissingImages(); offerDeviceImport();
   subscribeSocial();
   setTimeout(enqueueDemoUploads, 1500); window.addEventListener('online', () => enqueueDemoUploads());
+  setTimeout(() => loadDevices().then(publishDevice).catch(() => {}), 4000);
   loadSocial().then(async () => { if (!S.social.missing && S.social.loaded && S.profile && !S.profile.username) await promptUsername(); if (!pendingInvite()) maybeTour(); await loadSharedSongs(); redeemPendingInvite(); });
   window.addEventListener('online', () => flushOutbox());
   setInterval(() => { if (S.unsynced > 0) flushOutbox(); }, 20000);
@@ -2457,6 +2465,7 @@ async function flushOutbox(){
           if (/at most \d+ (demos|songs|WAV)/i.test(m)) {
             toast(m.replace(/^.*?(Each song|Your account)/, '$1') + ', so a change wasn’t saved.');
           } else {
+            S.lastSyncError = m.slice(0, 120);
             if (!S.syncErrShown) { S.syncErrShown = true; toast('Some changes are waiting to sync because the server refused them: ' + m.slice(0, 120) + '. They’re kept on this device and will try again.'); }
             S.syncBlocked = true; throw new Error('blocked');
           }
@@ -2595,7 +2604,8 @@ function accountHtml(){
     ${S.recovery ? '' : `<section><h3>Password</h3><div class="add-row"><input type="password" id="newPass" placeholder="New password (8+ characters)" autocomplete="new-password" aria-label="New password"><button class="btn" data-act="acct-password">Change</button></div></section>`}
     ${S.where === 'cloud' ? `<section><h3>Cloud storage</h3><div id="storageUse"><p class="hint" style="margin:0">Checking…</p></div>${isOwnerEmail() ? '<button class="btn" data-act="storage-setup" style="margin-top:10px">Set up storage permissions</button><p class="hint">Only needed once, after adding the Backblaze secrets in Supabase. Only you see this button.</p>' : ''}</section>` : ''}
     <section><h3>Syncing</h3><p class="hint" style="margin-top:0">${S.unsynced ? `${S.unsynced} change${S.unsynced > 1 ? 's are' : ' is'} waiting to sync${S.offline ? ' until you’re back online' : ''}.` : 'Everything is synced.'} Songs, lyrics, versions, checklists, folders and cover photos sync to your account. ${filesOn() ? 'Demos and project zips upload to cloud storage.' : 'Demo audio stays on the device you added it on.'}</p>
-      <div class="export-row"><button class="btn" data-act="backup">${ICON.export}Back up everything</button><button class="btn" data-act="acct-signout">Sign out</button></div></section>
+      <div class="export-row"><button class="btn primary" data-act="sync-all">Sync everything</button><button class="btn" data-act="backup">${ICON.export}Back up everything</button><button class="btn" data-act="acct-signout">Sign out</button></div></section>
+    <section><h3>Devices</h3><div id="devList"><p class="hint" style="margin:0">Loading…</p></div></section>
     <section><h3>Delete account</h3><button class="btn danger" data-act="acct-delete">Delete my account</button><p class="hint">Removes your account, songs and cover photos from the server for good. Make a backup first if you want to keep anything.</p></section>`;
 }
 async function clearCloudCache(){
@@ -2925,14 +2935,23 @@ async function processUploads(){
         else filesApi('delete', {fileIds:[fileId]}).catch(() => {});
         UP.queue.shift();
       } catch (e) {
-        if (e.net) break;
-        if (e.setup) { S.filesOff = true; break; }
+        if (e.net) {
+          UP.lastError = navigator.onLine === false ? 'you’re offline' : 'cloud storage couldn’t be reached';
+          if (navigator.onLine !== false) {
+            UP.blocked = true;
+            if (!UP.blockedShown) { UP.blockedShown = true; toast('Demos can’t reach cloud storage right now, so they’re waiting on this device. If it keeps happening, open Account and settings and choose Set up storage permissions.'); }
+            clearTimeout(UP.retryT); UP.retryT = setTimeout(() => { UP.blocked = false; enqueueDemoUploads(); }, 90000);
+          }
+          break;
+        }
+        if (e.setup) { S.filesOff = true; UP.lastError = 'cloud storage isn’t set up'; break; }
+        UP.lastError = e.message;
         UP.failed.set(d.id, e.code === 'full' ? 'full' : 'error'); UP.queue.shift();
         fails.push({name:d.name, msg:e.message, full:e.code === 'full'});
       }
     }
   } finally {
-    UP.busy = false; UP.label = ''; updateChip();
+    UP.busy = false; UP.label = ''; updateChip(); clearTimeout(UP.pubT); UP.pubT = setTimeout(() => publishDevice().catch(() => {}), 3000);
     if (fails.length) {
       if (fails.some(f => f.full)) toast('Your cloud storage is full, so some demos are staying on this device only.');
       const other = fails.filter(f => !f.full);
@@ -2946,7 +2965,7 @@ function demoCloudTag(d){
   if (d.fileId) return '<span class="kind">In the cloud</span>';
   if (UP.failed.get(d.id) === 'full') return '<span class="kind">Storage full, this device only</span>';
   if (UP.failed.get(d.id) === 'error') return '<span class="kind">Upload failed, this device only</span>';
-  if (S.blobs.has(d.id)) return `<span class="kind">${UP.queue.some(q => q.demoId === d.id) ? 'Uploading' : 'This device only'}</span>`;
+  if (S.blobs.has(d.id)) return `<span class="kind">${UP.blocked ? 'Waiting to upload' : UP.queue.some(q => q.demoId === d.id) ? 'Uploading' : 'This device only'}</span>`;
   return '';
 }
 /* project files (DAW zips) */
@@ -3075,7 +3094,7 @@ function openSharePicker(anchor){
 
 const isOwnerEmail = () => !!(CFG && CFG.ownerEmail && S.user && S.user.email && S.user.email.toLowerCase() === String(CFG.ownerEmail).toLowerCase());
 function fileStillUsed(fileId){ return [...S.songs.values()].some(x => x.demos.some(y => y.fileId === fileId) || (x.projects || []).some(y => y.fileId === fileId)); }
-function refreshAcct(){ refreshDrawer(accountHtml()); storageHtmlFill(); }
+function refreshAcct(){ refreshDrawer(accountHtml()); storageHtmlFill(); devicesFill(); }
 /* ---------- key and tempo detection (runs on this device) ---------- */
 let anWorker = null; const anJobs = new Map(); let anSeq = 0;
 function detectWorker(){
@@ -3536,7 +3555,7 @@ async function makeInvite(s){
   const link = appUrl() + '#invite-' + r.data;
   const me = S.profile && S.profile.username ? `${person('you').name} (@${S.profile.username})` : person('you').name;
   const thing = kind === 'lyrics' ? 'lyrics' : kind === 'demo' ? 'a demo' : 'a song';
-  return {link, msg:`${me} shared ${thing} with you on bridgework!\n\nSign up or sign in here: ${link}`};
+  return {link, msg:`${me} shared ${thing}, ${inviteBold(s.title || 'Untitled song')}, with you on bridgework! 🎵\n\nCheck the project out here ⬇️\n${link}`};
 }
 async function loadInvites(s){
   const r = await sbq(SB.from('song_invites').select('id,level,kind,created_at,expires_at,used_by,used_at,canceled').eq('owner', S.uid).eq('song_path', s.id).order('created_at', {ascending:false}).limit(20));
@@ -3558,6 +3577,100 @@ function inviteHtml(s){
     ${list.length ? `<ul class="inv-list">${list.map(x => `<li><span>${x.used_by ? `Used by ${esc(who(x.used_by))}` : `Link for ${esc((LEVELS[x.level] || {}).name || x.level)}, expires ${esc(fmtDate(Date.parse(x.expires_at), true))}`}</span>${x.used_by ? '' : `<button class="linkish" data-act="inv-cancel" data-id="${esc(x.id)}">Cancel</button>`}</li>`).join('')}</ul>` : ''}
   </section>`;
 }
+
+/* ---------- devices (private to the account owner) ---------- */
+function deviceId(){ let id = lsGet('bw-device'); if (!id) { id = newId('dev_'); lsSet('bw-device', id); } return id; }
+function guessDeviceName(){
+  const ua = navigator.userAgent || '';
+  const plat = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'iPad'
+    : /Android/.test(ua) ? (/Mobile/.test(ua) ? 'Android phone' : 'Android tablet') : /CrOS/.test(ua) ? 'Chromebook'
+    : /Windows/.test(ua) ? 'Windows computer' : /Mac/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux computer' : 'Device';
+  const app = isStandalone() ? 'home-screen app' : /Edg\//.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Firefox|FxiOS/.test(ua) ? 'Firefox'
+    : /CriOS|Chrome/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'browser';
+  return `${plat} (${app})`;
+}
+async function loadDevices(){ try { S.devices = (await cloudList('devices')).map(([id, v]) => ({id, ...v})); } catch (e) { S.devices = S.devices || []; } return S.devices; }
+function localOnlyDemoIds(){ const ids = []; S.songs.forEach(s => { if (s._shared || s.deletedAt) return; s.demos.forEach(d => { if (!d.deletedAt && !d.fileId && S.blobs.has(d.id)) ids.push(d.id); }); }); return ids; }
+async function publishDevice(){
+  if (S.where !== 'cloud') return;
+  const id = deviceId(), prev = (S.devices || []).find(x => x.id === id) || {};
+  const rec = {name:prev.name || guessDeviceName(), auto:guessDeviceName(), lastSeen:Date.now(), holds:localOnlyDemoIds()};
+  S.devices = [...(S.devices || []).filter(x => x.id !== id), {id, ...rec}];
+  await cloudWrite('devices/' + id, rec);
+}
+function demoLookup(){ const m = new Map(); S.songs.forEach(s => { if (!s._shared) s.demos.forEach(d => { if (!d.deletedAt) m.set(d.id, {song:s, demo:d}); }); }); return m; }
+async function devicesFill(){
+  const el = $('#devList'); if (!el) return;
+  await loadDevices(); const look = demoLookup(), me = deviceId();
+  const list = (S.devices || []).slice().sort((a, b) => (b.id === me) - (a.id === me) || (b.lastSeen || 0) - (a.lastSeen || 0));
+  if (!list.length) { el.innerHTML = '<p class="hint" style="margin:0">No devices yet.</p>'; return; }
+  el.innerHTML = list.map(dv => {
+    const only = (dv.holds || []).map(id => look.get(id)).filter(x => x && !x.demo.fileId);
+    return `<div class="device"><div class="dv-top"><b>${esc(dv.name || 'Device')}</b>${dv.id === me ? '<span class="kind">This device</span>' : ''}<span class="hint">${dv.lastSeen ? 'Opened ' + esc(ago(dv.lastSeen)) : ''}</span>
+      <span class="dv-act"><button class="linkish" data-act="dev-rename" data-id="${esc(dv.id)}">Rename</button>${dv.id === me ? '' : `<button class="linkish" data-act="dev-remove" data-id="${esc(dv.id)}">Remove</button>`}</span></div>
+      ${only.length ? `<p class="hint" style="margin:4px 0 0">${only.length} demo${only.length > 1 ? 's are' : ' is'} only on this device: ${only.slice(0, 8).map(x => esc(`${x.song.title}: ${x.demo.name}`)).join(', ')}${only.length > 8 ? ', and more' : ''}.</p>` : '<p class="hint" style="margin:4px 0 0">Nothing waiting to upload from here.</p>'}</div>`;
+  }).join('') + '<p class="hint">Safari and the home-screen app on the same phone count as two devices, because they keep separate storage. Only you can see this list.</p>';
+}
+function askText(title, value){
+  return new Promise(res => {
+    const host = document.createElement('div');
+    host.innerHTML = `<div class="scrim" style="z-index:63"></div><div class="modal" style="z-index:64" role="dialog" aria-modal="true" aria-labelledby="atH"><h2 id="atH">${esc(title)}</h2><label class="f" style="margin-bottom:14px">Name<input type="text" data-n maxlength="60" value="${esc(value)}"></label><div class="row"><button class="btn" data-c="0">Cancel</button><button class="btn primary" data-c="1">Save</button></div></div>`;
+    document.body.appendChild(host);
+    const n = host.querySelector('[data-n]'); setTimeout(() => { n.focus(); n.select(); }, 20);
+    const done = v => { host.remove(); res(v); };
+    host.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) done(b.dataset.c === '1' ? n.value.trim() : null); else if (e.target.classList.contains('scrim')) done(null); });
+    host.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); done(null); } if (e.key === 'Enter') { e.preventDefault(); done(n.value.trim()); } });
+  });
+}
+/* ---------- sync everything ---------- */
+async function waitUploads(ms){ const end = Date.now() + ms; await processUploads(); while (UP.busy && Date.now() < end) await sleep(400); }
+async function syncEverything(){
+  const show = h => { if (S.layer === 'sync') refreshDrawer(h); };
+  const step = t => show(`<p class="hint" id="syncProg">${esc(t)}</p>`);
+  if (navigator.onLine === false) { show('<p>You’re offline. Your changes are saved on this device and will sync when you’re back online.</p>'); return; }
+  step('Sending changes…');
+  flushAll(); S.syncBlocked = false; S.syncErrShown = false; S.lastSyncError = '';
+  await flushOutbox();
+  step('Checking your songs against your account…');
+  let pushed = 0, pulled = 0, checkErr = '';
+  const r = await sbq(SB.from('user_docs').select('path,data').eq('user_id', S.uid).not('path', 'like', '%/%').limit(5000));
+  if (r.error) checkErr = String(r.error.message || 'unknown error');
+  else {
+    const server = new Map(r.data.map(x => [x.path, x.data]));
+    for (const s of [...S.songs.values()]) {
+      if (s._shared) continue;
+      const sv = server.get(s.id);
+      if (!sv || (sv.updatedAt || 0) < (s.updatedAt || 0)) { const t = s.updatedAt; saveSong(s, true); s.updatedAt = t || Date.now(); pushed++; }
+      else if ((sv.updatedAt || 0) > (s.updatedAt || 0) && sv.kind === 'song') { S.songs.set(s.id, normalizeSong({...clone(sv), id:s.id})); pulled++; }
+    }
+    for (const [path, data] of server) if (data && data.kind === 'song' && !S.songs.has(path)) { S.songs.set(path, normalizeSong({...clone(data), id:path})); pulled++; }
+    flushAll(); await flushOutbox();
+  }
+  step('Uploading demos…');
+  UP.failed.clear(); UP.blocked = false; UP.lastError = '';
+  if (filesOn()) { enqueueDemoUploads(); await waitUploads(180000); }
+  step('Fetching cover photos and shared songs…');
+  try { await fetchMissingImages(); } catch (e) {}
+  try { await loadSharedSongs(); } catch (e) {}
+  await publishDevice(); await flushOutbox();
+  const devices = await loadDevices(), me = deviceId();
+  let cloud = 0, here = 0; const elsewhere = [];
+  S.songs.forEach(s => { if (s._shared || s.deletedAt) return; s.demos.forEach(d => { if (d.deletedAt) return; if (d.fileId) cloud++; else if (S.blobs.has(d.id)) here++; else elsewhere.push(d.id); }); });
+  const onOther = elsewhere.filter(id => devices.some(dv => dv.id !== me && (dv.holds || []).includes(id))).length;
+  const songs = [...S.songs.values()].filter(s => !s.deletedAt && !s._shared).length, left = (await outboxAll()).length;
+  render();
+  const lines = [];
+  const ok = !left && !checkErr && !here;
+  lines.push(ok ? `<p class="sync-ok"><b>${elsewhere.length ? 'Everything on this device is synced.' : 'Everything is synced.'}</b></p>` : '<p class="sync-bad"><b>Almost everything is synced.</b> Details below.</p>');
+  lines.push(`<p>${songs} song${songs === 1 ? '' : 's'} ${songs === 1 ? 'is' : 'are'} in your account${pushed ? `, and ${pushed} newer cop${pushed === 1 ? 'y was' : 'ies were'} sent from this device` : ''}${pulled ? `, and ${pulled} newer cop${pulled === 1 ? 'y was' : 'ies were'} brought in` : ''}.</p>`);
+  if (filesOn()) lines.push(`<p>${cloud} demo${cloud === 1 ? ' is' : 's are'} in the cloud.</p>`);
+  if (here) lines.push(`<p class="sync-bad">${here} demo${here === 1 ? '' : 's'} on this device couldn’t upload${UP.lastError ? `: ${esc(UP.lastError)}` : '.'}${UP.blocked ? ' If this keeps happening, choose Set up storage permissions under Cloud storage.' : ''}</p>`);
+  if (elsewhere.length) lines.push(`<p>${elsewhere.length} demo${elsewhere.length === 1 ? ' is' : 's are'} only on ${onOther === elsewhere.length ? 'another device' : 'another device or an older copy of the app'}. See Devices in Account and settings to find ${elsewhere.length === 1 ? 'it' : 'them'}, then open bridgework there.</p>`);
+  if (left) lines.push(`<p class="sync-bad">${left} change${left === 1 ? '' : 's'} couldn’t be sent yet${S.lastSyncError ? `: ${esc(S.lastSyncError)}` : '.'} ${S.offline ? 'You seem to be offline.' : 'They’re kept on this device and will keep trying.'}</p>`);
+  if (checkErr) lines.push(`<p class="sync-bad">Your songs couldn’t be checked against your account: ${esc(checkErr.slice(0, 120))}</p>`);
+  show(lines.join('') + '<div class="export-row" style="margin-top:12px"><button class="btn" data-act="sync-all">Check again</button><button class="btn ghost" data-act="acct">Account and settings</button></div>');
+}
+function inviteBold(t){ return [...String(t || '')].map(ch => { const c = ch.codePointAt(0); if (c >= 65 && c <= 90) return String.fromCodePoint(0x1D400 + c - 65); if (c >= 97 && c <= 122) return String.fromCodePoint(0x1D41A + c - 97); if (c >= 48 && c <= 57) return String.fromCodePoint(0x1D7CE + c - 48); return ch; }).join(''); }
 
 /* ---------- quick tour ---------- */
 const TOUR = [
@@ -4149,6 +4262,7 @@ function listCtx(scope){ if (scope === 'li') { const L = S.home.lists.find(l => 
 function rerenderKeepScroll(){ const y = window.scrollY; render(); window.scrollTo(0, y); }
 
 document.addEventListener('click', async e => {
+  if (e.target.closest && e.target.closest('#saveChip') && S.where === 'cloud') { openDrawer('sync', 'Sync everything', '<p class="hint" id="syncProg">Starting…</p>'); syncEverything(); return; }
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act; const s = curSong();
   if (act.startsWith('rv-') && reviewClick(act, b)) return;
@@ -4158,6 +4272,17 @@ document.addEventListener('click', async e => {
     case 'go-home': go({name:'home'}); return;
     case 'new-song': createSong(); return;
     case 'tour': closeLayer(); startTour(); return;
+    case 'sync-all': openDrawer('sync', 'Sync everything', '<p class="hint" id="syncProg">Starting…</p>'); syncEverything(); return;
+    case 'dev-rename': {
+      const dv = (S.devices || []).find(x => x.id === b.dataset.id); if (!dv) return;
+      const n = await askText('Rename this device', dv.name || ''); if (!n) return;
+      dv.name = n.slice(0, 60); const {id, ...rest} = dv; await cloudWrite('devices/' + id, rest); devicesFill(); return;
+    }
+    case 'dev-remove': {
+      const dv = (S.devices || []).find(x => x.id === b.dataset.id); if (!dv) return;
+      if (!await confirmBox(`Remove “${dv.name}”?`, 'It’s only removed from this list. If you open bridgework on it again, it shows up again.', 'Remove')) return;
+      await cloudWrite('devices/' + dv.id, null); S.devices = S.devices.filter(x => x !== dv); devicesFill(); return;
+    }
     case 'appearance': { try { localStorage.setItem('bw-appearance', b.dataset.v); } catch (e) {} applyAppearance(); document.querySelectorAll('.appear').forEach(g => g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === b.dataset.v)))); return; }
     case 'edit-sec': { if (Date.now() - (S.suppressClick || 0) < 400) return; const i = +b.dataset.i; S.editSec = s.sections[i].id; rerenderKeepScroll(); focusSection(i); return; }
     case 'ins-chord': {
@@ -4308,7 +4433,7 @@ document.addEventListener('click', async e => {
       const ses = (await SB.auth.getSession()).data.session;
       if (ses) startCloud(ses); else renderAuth('signin', 'Password saved. Sign in with your new password.'); return;
     }
-    case 'acct': openDrawer('acct', 'Account and settings', accountHtml()); storageHtmlFill(); return;
+    case 'acct': openDrawer('acct', 'Account and settings', accountHtml()); storageHtmlFill(); devicesFill(); return;
     case 'acct-unlock': {
       const code = $('#unlockCode').value; if (!code) return;
       b.disabled = true; const {data, error} = await sbq(SB.rpc('redeem_unlock_code', {code})); b.disabled = false;
