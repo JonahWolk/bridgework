@@ -1,0 +1,57 @@
+# Bridgework
+
+A songwriting notebook that runs entirely in your browser. Every song gets its own page for lyrics, demos, credits and a workflow checklist. It works on a computer and installs on a phone like an app.
+
+## Put it online with GitHub Pages (needed for phones)
+
+1. Create a new repository on GitHub.
+2. Choose **Add file**, then **Upload files**, and drag in everything in this folder: `index.html`, `sw.js`, `manifest.webmanifest`, and the `lib` and `icons` folders.
+3. Go to **Settings**, then **Pages**. Under "Branch," choose **main** and **/ (root)**, then **Save**.
+4. After a minute or two, GitHub shows your web address, something like `https://yourname.github.io/bridgework/`.
+
+## Install it on your phone
+
+Open your GitHub Pages address on your phone, then:
+
+- **iPhone or iPad:** In Safari, tap the Share button, choose **Add to Home Screen**, then tap **Add**.
+- **Android:** In Chrome, tap the ⋮ menu and choose **Install app** or **Add to Home screen**.
+
+It opens full screen with its own icon and works offline after the first visit. The same steps are inside the app: tap your name in the top right corner, then **Install on your phone**.
+
+On iPhone, use the Home Screen icon instead of a Safari tab. Safari can clear saved data for websites you haven't opened in about a week, but installed apps are exempt.
+
+## Run it on a computer without hosting
+
+Download this folder (on GitHub: green **Code** button, then **Download ZIP**), unzip it, and double-click **index.html**. Chrome, Edge and Firefox work best. Phones can't open it this way, so use the GitHub Pages address on phones.
+
+## Where your songs are saved
+
+Everything, including audio, documents and cover photos, is saved on the device and in the browser you use. Your phone and computer don't sync with each other, and clearing a browser's site data erases its songs.
+
+Back up often. Tap your name in the top right corner and choose **Back up everything** to save one .zip with all your songs and files. **Restore a backup** loads it, on the same device or a different one. That's also how you move songs between your phone and computer. On a phone, saving opens the share sheet; choose **Save to Files** (iPhone) or a folder (Android).
+
+## Updating
+
+When you change the files on GitHub, open `sw.js` and change `bridgework-v1` to `bridgework-v2` (then v3, and so on). That tells installed copies to download the new version. Your songs aren't affected.
+
+## What's included
+
+- Lyrics with color-coded sections, import from Word (.docx), PDF or pasted text, and version history
+- Demos with labels (vocals, instrumental, mixed, master and others), automatic version numbers by date, and export to MP3 or WAV in stereo or mono
+- Bulk upload that sorts a batch of files into songs by name and date, asks when it isn't sure, and keeps unmatched files in song purgatory
+- Folders for EPs, LPs and other projects, track order, and sorting by name, date, recent edits or status
+- Song themes, including colors taken from the cover photo
+- Workflow checklists, credits, and exporting a whole song as a .zip
+
+## What still needs a server
+
+Sharing and collaboration are previews in this version. Share links and invite emails don't go anywhere, and "Preview as" only shows how a collaborator would see a song. Real accounts, logins and syncing between devices need a backend server.
+
+## Third-party code
+
+These libraries are included in `lib/`, with their licenses in `lib/licenses/`:
+
+- fflate 0.8.2 (MIT), for zip files
+- lamejs 1.2.1 (LGPL), for MP3 encoding
+- mammoth 1.8.0 (BSD-2-Clause), for reading Word files
+- pdf.js 3.11.174 (Apache 2.0), for reading PDFs
