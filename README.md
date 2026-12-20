@@ -32,7 +32,7 @@ Back up often. Tap your name in the top right corner and choose **Back up everyt
 
 ## Updating
 
-When you change the files on GitHub, open `sw.js` and raise the number in `bridgework-v2` (to v3, v4 and so on). That tells installed copies to download the new version. Your songs aren't affected.
+When you change the files on GitHub, open `sw.js` and raise the number in `bridgework-v3` (to v3, v4 and so on). That tells installed copies to download the new version. Your songs aren't affected.
 
 ## What's included
 

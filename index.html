@@ -1079,31 +1079,6 @@ function createSong(){
   go({name:'song', id:s.id, tab:'lyrics'});
   setTimeout(() => { const t = $('.title-input'); if (t) { t.focus(); t.select(); } }, 30);
 }
-function createExample(){
-  const s = newSong('Porch Light');
-  s.theme = {preset:'peach', font:'serif'};
-  const full = [
-    {type:'Verse', text:'Moth-wing static on the screen door\nYou left the radio on low\nEvery song sounds like a question\nI already know'},
-    {type:'Pre-Chorus', text:'And I keep saying I’m fine\nIn the kitchen light'},
-    {type:'Chorus', text:'Leave the porch light on\nLeave it on for me\nI’m halfway gone\nBut not so far I can’t see\nLeave the porch light on'},
-    {type:'Verse', text:'Gravel road and borrowed headlights\nCounting mile markers like sheep\nAll the things I should have told you\nAre the ones I keep'},
-    {type:'Bridge', text:'Maybe home’s not a place\nMaybe it’s a light someone leaves'},
-    {type:'Chorus', text:'Leave the porch light on\nLeave it on for me\nI’m halfway gone\nBut not so far I can’t see\nLeave the porch light on'},
-    {type:'Outro', text:'Leave it on\nLeave it on'}
-  ];
-  s.sections = full.map(x => ({id:newId('s_'), ...x}));
-  s.info = {artist:'', writers:'You, Maya Chen, Jordan Ellis', producers:'Jordan Ellis', performers:'', key:'G major', bpm:'84', genre:'Indie folk', status:'Demoing', notes:'Try the bridge an octave up.'};
-  s.share = [{pid:'p_maya', level:'edit'}, {pid:'p_jordan', level:'view'}];
-  s.workflow.forEach((w, i) => { w.done = i < 4; });
-  S.songs.set(s.id, s);
-  const day = 86400000, now = Date.now();
-  recordVersion(s, {author:'p_jordan', at:now - 2 * day - 3 * 3600000, forceNew:true, sections:[full[0]].map(x => ({...x})), note:'Created'});
-  recordVersion(s, {author:'p_maya', at:now - day - 5 * 3600000, forceNew:true, sections:[full[0], full[1], full[2]].map(x => ({...x}))});
-  recordVersion(s, {author:'you', at:now - 2 * 3600000, forceNew:true, sections:full.slice(0, 5).map(x => ({...x, text:x.text.replace('Are the ones I keep', 'Are the ones I kept')}))});
-  recordVersion(s, {author:'you', at:now, forceNew:true});
-  saveSong(s, true);
-  go({name:'song', id:s.id, tab:'lyrics'});
-}
 
 /* ---------- navigation & render ---------- */
 function go(view){ closeLayer(); S.selecting = false; S.selected = new Set(); S.view = view; render(); window.scrollTo(0, 0); }
@@ -1142,7 +1117,7 @@ function renderHome(){
   let main;
   if (!all.length) {
     main = isOwner
-      ? `<div class="empty"><h2>Start your first song</h2><p>Each song gets its own page for lyrics, demos, credits and a workflow checklist.</p><div class="row"><button class="btn primary" data-act="new-song">${ICON.plus}New song</button><button class="btn" data-act="example">Load an example song</button></div><p class="hint" style="margin-top:14px">Have files already? ${isTouch() ? 'Use Upload files to sort a batch of lyrics and audio into songs.' : 'Drop a batch of lyrics and audio anywhere on this page to sort them.'}</p></div>`
+      ? `<div class="empty"><h2>Start your first song</h2><p>Each song gets its own page for lyrics, demos, credits and a workflow checklist.</p><div class="row"><button class="btn primary" data-act="new-song">${ICON.plus}New song</button></div><p class="hint" style="margin-top:14px">Have files already? ${isTouch() ? 'Use Upload files to sort a batch of lyrics and audio into songs.' : 'Drop a batch of lyrics and audio anywhere on this page to sort them.'}</p></div>`
       : `<div class="empty"><h2>Nothing shared with ${esc(person(S.acting).name)} yet</h2><p>Open a song as yourself, use Share, and add them to see what they would see.</p><div class="row"><button class="btn" data-act="as" data-pid="you">Switch back to you</button></div></div>`;
   } else main = songsMainHtml(all, songs, isOwner);
   $('#app').innerHTML = `<section class="home">
@@ -2636,7 +2611,7 @@ function themeHtml(s){
     : `<div class="swatches"><button data-act="set-photo-theme" data-h="gray" aria-pressed="${t.id === 'photo'}" style="--h:220;--ps:10%;--rs:10%"><div class="sw"><i></i><i></i><i></i></div><span>Graphite from photo</span></button></div>`}
     <p class="hint">${s.theme.paletteRead && !pal.length ? 'This photo has no strong colors, so it gets a neutral grey theme.' : 'The photo’s main colors, toned down to match the app. Pink tones shift toward violet.'}</p></section>`;
   return `${photo}<section><h3>${s.coverId ? 'Preset colors' : 'Colors'}</h3><div class="swatches">${THEMES.map(x => `<button data-act="set-theme" data-v="${x.id}" aria-pressed="${x.id === t.id}" style="--h:${x.h};${sat(x)}"><div class="sw"><i></i><i></i><i></i></div><span>${esc(x.name)}</span></button>`).join('')}</div></section>
-    <section><h3>Lyrics font</h3><div class="fonts">${FONTS.map(x => `<button data-act="set-font" data-v="${x.id}" aria-pressed="${x.id === f.id}"><span class="sample" style="font-family:${esc(x.css)}">Leave the porch light on</span><small>${esc(x.name)}. ${esc(x.note)}</small></button>`).join('')}</div></section>
+    <section><h3>Lyrics font</h3><div class="fonts">${FONTS.map(x => `<button data-act="set-font" data-v="${x.id}" aria-pressed="${x.id === f.id}"><span class="sample" style="font-family:${esc(x.css)}">${esc(s.title && s.title !== 'Untitled song' ? s.title : 'The words go here')}</span><small>${esc(x.name)}. ${esc(x.note)}</small></button>`).join('')}</div></section>
     <section><h3>Cover photo</h3><div class="export-row">${s.coverId ? '<button class="btn" data-act="edit-cover">Crop and filters</button>' : ''}<button class="btn" data-act="pick-cover">${s.coverId ? 'Choose a different photo' : 'Choose a photo'}</button>${s.coverId ? '<button class="btn ghost" data-act="remove-cover">Use the generated cover</button>' : ''}</div>
       <p class="hint">JPG, PNG, WebP, GIF and most other image types your browser can open. Without a photo, the cover shows the song’s sections as colored bars.</p></section>`;
 }
@@ -2840,7 +2815,6 @@ document.addEventListener('click', async e => {
     case 'install': openDrawer('install', 'Install on your phone', installHtml()); return;
     case 'install-now': { const pr = S.installPrompt; S.installPrompt = null; closeLayer(); if (pr) { pr.prompt(); pr.userChoice.then(c => { if (c && c.outcome === 'accepted') toast('Bridgework is installing'); }).catch(() => {}); } return; }
     case 'restore': closeLayer(); restoreAll(); return;
-    case 'example': createExample(); return;
     case 'trash': go({name:'trash'}); return;
     case 'open': go({name:'song', id:b.dataset.id, tab:'lyrics'}); return;
     case 'tab': S.view.tab = b.dataset.tab; rerenderKeepScroll(); return;
