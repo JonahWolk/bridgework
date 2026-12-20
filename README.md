@@ -32,7 +32,7 @@ Back up often. Tap your name in the top right corner and choose **Back up everyt
 
 ## Updating
 
-When you change the files on GitHub, open `sw.js` and raise the number in `bridgework-v3` (to v3, v4 and so on). That tells installed copies to download the new version. Your songs aren't affected.
+When you change the files on GitHub, open `sw.js` and raise the number in `bridgework-v4` (to v3, v4 and so on). That tells installed copies to download the new version. Your songs aren't affected.
 
 ## What's included
 
@@ -45,14 +45,17 @@ When you change the files on GitHub, open `sw.js` and raise the number in `bridg
 
 ## Accounts
 
-Bridgework can use free accounts (email and password) so songs sync between devices. Setup takes about 10 minutes and is described in `SETUP-ACCOUNTS.md`.
+Bridgework can use free accounts so songs sync between devices. Setup is described in `SETUP-ACCOUNTS.md`.
 
 - Signed in, your songs, lyrics, versions, checklists, folders and cover photos sync to your account. Changes made offline are saved on the device and sync when you're back online.
+- Everyone picks a unique username when they sign up, and can change it later in settings.
+- Add friends by username, accept or decline requests, chat, and send each other lyrics. The bell at the top shows new requests and messages, live. Only friends can message you.
 - Demo audio stays on the device you added it on for now.
 - Each song keeps its 3 newest demos. Accounts with the unlock code can switch to 3 per label instead.
-- You can still choose "Use Bridgework without an account" on the sign-in screen to keep everything on one device.
+- New accounts get a short, skippable tour. Anyone can replay it from the menu under their name.
+- You can still choose "Use Bridgework without an account" to keep everything on one device.
 
-Sharing songs with other accounts, messaging, and storing large files like DAW project zips are planned next. Until then, share links and "Preview as" are previews only.
+To see how many people have signed up, open your Supabase project and go to **Authentication**, then **Users**.
 
 ## License
 

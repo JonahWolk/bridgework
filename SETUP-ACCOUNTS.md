@@ -8,6 +8,12 @@ Do these once, in order. Steps 1–4 happen in Supabase; step 5 on GitHub.
 2. Open `supabase-setup.sql` from this folder, copy everything in it, and paste it into the editor.
 3. Click **Run**. You should see "Success. No rows returned."
 
+## 1b. Add usernames, friends and messages
+
+1. Click **New query** again.
+2. Open `supabase-update-2.sql`, copy everything, paste it in, and click **Run**.
+3. Supabase warns about "destructive operations." That's expected; click **Run query**. You should see "Success. No rows returned."
+
 ## 2. Set your unlock code
 
 The code that unlocks "3 demos per label" lives only in your database, scrambled, so it never appears in your public GitHub files.
@@ -39,8 +45,12 @@ Supabase's built-in email is only for testing. It sends just 2 emails an hour, a
 
 ## 5. Upload the new files to GitHub
 
-Upload everything in this folder to your repository, the same way as before. It replaces the old files. The new and changed ones are `index.html`, `sw.js`, `config.js`, `lib/supabase.js`, `lib/licenses/supabase-js-MIT.txt`, `supabase-setup.sql`, `SETUP-ACCOUNTS.md` and `README.md`.
+Upload everything in this folder to your repository, the same way as before. It replaces the old files. Upload the whole folder so nothing is missed.
 
 `config.js` holds your project URL and publishable key. Both are meant to be public. Never put a secret key in it.
 
 Installed copies on phones update by themselves the next time they open with an internet connection.
+
+## Seeing how many people use Bridgework
+
+In Supabase, go to **Authentication**, then **Users**. Everyone who has signed up is listed there. The project's home page also shows **Monthly active users**.

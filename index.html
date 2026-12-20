@@ -446,6 +446,47 @@ body.dragging::after{content:"Drop to sort these files";position:fixed;left:50%;
 .au-msg.ok{color:var(--ink)}
 .au-alt{text-align:center;margin-top:18px;color:var(--ink-2);font-size:14px;line-height:1.6}
 
+/* friends, messages, tour */
+.bell{position:relative}
+.bell .badge{position:absolute;top:1px;right:0;min-width:16px;height:16px;border-radius:99px;background:var(--danger);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;padding:0 4px;line-height:1}
+.bell[hidden]{display:none!important}
+.pill{display:inline-block;min-width:18px;padding:0 6px;border-radius:99px;background:var(--danger);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+.soc-row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);width:100%}
+.soc-open{border:none;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;border-radius:0;font:inherit;color:inherit}
+.soc-open:hover{background:var(--surface-2)}
+.soc-row .who{flex:1;min-width:0}
+.soc-row .who b{display:block;font-weight:600}
+.soc-row .who small{display:block;color:var(--ink-2);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.soc-row .when{color:var(--ink-3);font-size:12px;white-space:nowrap}
+.chat-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.chat-head .who{flex:1;min-width:0}
+.chat-head .who b{display:block}
+.chat-head .who small{color:var(--ink-2);font-size:12.5px}
+.chat{display:flex;flex-direction:column;gap:6px;height:calc(100vh - 290px);min-height:220px;overflow:auto;padding:4px 2px 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.bub{max-width:82%;padding:8px 12px;border-radius:16px;background:var(--surface-2);white-space:pre-wrap;word-break:break-word;font-size:14.5px;align-self:flex-start}
+.bub.mine{align-self:flex-end;background:var(--primary-bg);color:var(--primary-ink)}
+.bub small{display:block;font-size:11px;opacity:.65;margin-top:3px}
+.bub.card{background:var(--surface);border:1px solid var(--line);white-space:normal}
+.bub.card.mine-card{align-self:flex-end}
+.bub.card b{display:block}
+.bub.card p{margin:4px 0 8px;color:var(--ink-2);font-family:"Literata",Georgia,serif;white-space:pre-wrap;font-size:14px}
+.composer{display:flex;gap:6px;align-items:flex-end;margin-top:10px}
+.composer textarea{flex:1;min-height:40px;max-height:140px;resize:none;font-size:15px}
+.un-hint.good{color:#3E8A5E}
+.un-hint.bad{color:var(--danger)}
+.tour{position:fixed;inset:0;z-index:90}
+.tour-dim{position:fixed;inset:0;background:rgba(10,12,16,.55)}
+.tour-dim.clear{background:transparent}
+.tour-hole{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(10,12,16,.55);pointer-events:none;transition:all .2s ease}
+@media (prefers-reduced-motion: reduce){.tour-hole{transition:none}}
+.tour-card{position:fixed;width:min(340px,calc(100% - 24px));background:var(--surface);color:var(--ink);border-radius:16px;box-shadow:var(--shadow);padding:18px}
+.tour-card.center{left:50%;top:50%;transform:translate(-50%,-50%)}
+.tour-card.sheet{left:12px;right:12px;width:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.tour-card h2{margin:0 0 6px;font-size:19px;letter-spacing:-.01em}
+.tour-card p{margin:0 0 16px;color:var(--ink-2)}
+.tour-card .tour-step{font-size:12px;color:var(--ink-3);margin:0 0 4px}
+.tour-card .row{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+
 /* phones */
 @media (max-width:560px){
   .grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:24px 26px;padding-right:12px}
@@ -485,6 +526,7 @@ body.dragging::after{content:"Drop to sort these files";position:fixed;left:50%;
   </button>
   <div class="grow"></div>
   <span id="saveChip" class="chip busy"><span class="dot"></span><span>Opening</span></span>
+  <button class="icon-btn bell" id="bellBtn" data-act="social" aria-label="Friends and messages" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 11.5V7.2a4 4 0 0 1 8 0v4.3l1 1.2H3zM6.5 13.8a1.6 1.6 0 0 0 3 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="badge" hidden></span></button>
   <button class="as-btn" id="asBtn" data-act="as-menu" aria-haspopup="menu"></button>
 </header>
 <div id="notice"></div>
@@ -1036,7 +1078,7 @@ async function boot(){
     console.error(e);
     return startLocal('Your saved songs couldn’t be reached. You can try things out here, but changes won’t be saved. Reload the page to try again.');
   }
-  render();
+  render(); maybeTour();
 }
 function startLocal(msg){
   S.mode = 'local';
@@ -1654,7 +1696,7 @@ async function startDevice(){
     for (const [k, v] of await idbEach('blobs')) { if (String(k).startsWith('local:')) S.localUrls.set(k, URL.createObjectURL(v)); else S.blobs.set(k, v); }
     await loadFromDb();
   } catch (e) { console.error(e); return startLocal('Saved songs on this device couldn’t be opened. Changes won’t be saved until you reload the page.'); }
-  render();
+  render(); maybeTour();
 }
 async function loadFromDb(){
   const snap = await withTimeout(songCol().get(), 12000);
@@ -1950,7 +1992,7 @@ const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return 
 const lsSet = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 const appUrl = () => location.origin + location.pathname;
 const imgPath = id => S.uid + '/' + String(id).replace(/^local:/, '') + '.jpg';
-function showChrome(on){ $('#asBtn').hidden = !on; $('#saveChip').hidden = !on; }
+function showChrome(on){ $('#asBtn').hidden = !on; $('#saveChip').hidden = !on; $('#bellBtn').hidden = !on || S.where !== 'cloud'; }
 async function startAccounts(){
   const recovering = /type=recovery/.test(location.hash + location.search);
   SB = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}});
@@ -1974,7 +2016,7 @@ function renderAuth(mode, info){
        <p class="au-links"><button class="linkish" data-act="au-mode" data-m="forgot">Forgot your password?</button></p>
        <p class="au-links">New to Bridgework? <button class="linkish" data-act="au-mode" data-m="signup">Create an account</button></p>`],
     signup:['Create an account', 'It’s free. Use an email you can check, since you may need to confirm it.',
-      `${f('auName', 'Your name', 'text', 'name', 'maxlength="80"')}${f('auEmail', 'Email', 'email', 'email')}${f('auPass', 'Password (8 or more characters)', 'password', 'new-password')}
+      `${f('auName', 'Your name', 'text', 'name', 'maxlength="80"')}${usernameFieldHtml('auUser', '')}${f('auEmail', 'Email', 'email', 'email')}${f('auPass', 'Password (8 or more characters)', 'password', 'new-password')}
        <button class="btn primary au-go" data-act="au-signup">Create account</button>
        <p class="au-links">Have an account? <button class="linkish" data-act="au-mode" data-m="signin">Sign in</button></p>`],
     forgot:['Reset your password', 'We’ll email you a link to set a new one.',
@@ -2006,7 +2048,7 @@ function authErr(e){
 function authBusy(b){ b.disabled = true; const el = $('#auMsg'); if (el) el.textContent = ''; }
 async function startCloud(session){
   if (S.cloudStarted) return; S.cloudStarted = true;
-  S.user = session.user; S.uid = session.user.id; S.where = 'cloud'; S.unsynced = 0;
+  S.user = session.user; S.uid = session.user.id; S.where = 'cloud'; S.unsynced = 0; S.social = newSocial();
   showChrome(true); $('#app').innerHTML = '<div class="loading">Opening your songs…</div>';
   if (!S.idb) { try { S.idb = await withTimeout(idbOpen(), 8000); } catch (e) { S.idb = null; } }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
@@ -2019,13 +2061,16 @@ async function startCloud(session){
   if ((!S.home.you.name || S.home.you.name === 'You') && S.profile && S.profile.display_name) { S.home.you.name = S.profile.display_name; saveHome(); }
   S.unsynced = (await outboxAll()).length;
   render(); flushOutbox(); fetchMissingImages(); offerDeviceImport();
+  subscribeSocial();
+  loadSocial().then(async () => { if (!S.social.missing && S.social.loaded && S.profile && !S.profile.username) await promptUsername(); maybeTour(); });
   window.addEventListener('online', () => flushOutbox());
   setInterval(() => { if (S.unsynced > 0) flushOutbox(); }, 20000);
 }
 async function loadProfile(){
   const key = S.uid + '|__profile';
   try {
-    const {data, error} = await withTimeout(SB.from('profiles').select('display_name,per_label_unlocked,per_label_on').eq('id', S.uid).maybeSingle(), 10000);
+    let {data, error} = await withTimeout(SB.from('profiles').select('display_name,username,per_label_unlocked,per_label_on').eq('id', S.uid).maybeSingle(), 10000);
+    if (error && /username/i.test(String(error.message))) ({data, error} = await withTimeout(SB.from('profiles').select('display_name,per_label_unlocked,per_label_on').eq('id', S.uid).maybeSingle(), 10000));
     if (error) throw error;
     S.profile = data || {display_name:'', per_label_unlocked:false, per_label_on:false};
     if (S.idb) idbPut('cache', key, S.profile).catch(() => {});
@@ -2189,7 +2234,8 @@ async function importDeviceSongs(){
 function accountHtml(){
   const p = S.profile || {};
   return `${S.recovery ? `<section><h3>Set a new password</h3><div class="add-row"><input type="password" id="newPass" placeholder="New password (8+ characters)" autocomplete="new-password" aria-label="New password"><button class="btn primary" data-act="acct-password">Save</button></div></section>` : ''}
-    <section><h3>Signed in</h3><p style="margin:0 0 10px">${esc(S.user && S.user.email || '')}</p>
+    <section><h3>Signed in</h3><p style="margin:0 0 10px">${esc(S.user && S.user.email || '')}${p.username ? ` as <b>@${esc(p.username)}</b>` : ''}</p>
+      ${usernameFieldHtml('unEdit', p.username || '', p.username ? 'Change username' : 'Choose a username')}<button class="btn" data-act="un-save" data-src="unEdit" style="margin:-4px 0 14px">Save username</button>
       <label class="f">Display name<input type="text" data-field="acct-name" value="${esc(p.display_name || (S.home.you.name !== 'You' ? S.home.you.name : ''))}" maxlength="80"></label>
       <p class="hint">Shown to people you share songs with.</p></section>
     <section><h3>Demo limit</h3>${p.per_label_unlocked
@@ -2203,6 +2249,279 @@ function accountHtml(){
 async function clearCloudCache(){
   if (!S.idb) return;
   try { await idbTx('cache', 'readwrite', st => st.delete(IDBKeyRange.bound(S.uid + '|', S.uid + '|\uffff'))); await idbTx('outbox', 'readwrite', st => st.delete(IDBKeyRange.bound(S.uid + '|', S.uid + '|\uffff'))); } catch (e) {}
+}
+
+/* ---------- usernames ---------- */
+const USERNAME_RE = /^[A-Za-z0-9_.]{3,20}$/;
+const RESERVED_NAMES = new Set(['admin', 'administrator', 'bridgework', 'support', 'help', 'root', 'system', 'moderator', 'mod', 'staff', 'official', 'me', 'null', 'undefined', 'everyone']);
+function usernameProblem(n){
+  n = String(n || '').trim();
+  if (!USERNAME_RE.test(n)) return 'Use 3 to 20 letters, numbers, periods or underscores.';
+  if (/^\.|\.$|\.\./.test(n)) return 'Periods can’t come first, last or twice in a row.';
+  if (RESERVED_NAMES.has(n.toLowerCase())) return 'That username is reserved.';
+  return '';
+}
+function usernameFieldHtml(id, value, label){
+  return `<label class="f">${esc(label || 'Username')}<input type="text" id="${id}" value="${esc(value || '')}" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" data-field="un-check"></label>
+    <p class="hint un-hint" id="${id}Hint" style="margin:4px 0 12px">3 to 20 letters, numbers, periods or underscores.</p>`;
+}
+const unTimers = {};
+function checkUsernameField(el){
+  const hint = $('#' + el.id + 'Hint'); if (!hint) return;
+  const v = el.value.trim().replace(/^@/, '');
+  clearTimeout(unTimers[el.id]);
+  if (!v) { hint.textContent = '3 to 20 letters, numbers, periods or underscores.'; hint.className = 'hint un-hint'; return; }
+  const bad = usernameProblem(v);
+  if (bad) { hint.textContent = bad; hint.className = 'hint un-hint bad'; return; }
+  if (S.profile && S.profile.username && S.profile.username.toLowerCase() === v.toLowerCase()) { hint.textContent = 'That’s your current username.'; hint.className = 'hint un-hint'; return; }
+  hint.textContent = 'Checking…'; hint.className = 'hint un-hint';
+  unTimers[el.id] = setTimeout(async () => {
+    const r = await sbq(SB.rpc('username_available', {name:v}));
+    if (el.value.trim().replace(/^@/, '') !== v) return;
+    if (r.error) { hint.textContent = '3 to 20 letters, numbers, periods or underscores.'; hint.className = 'hint un-hint'; return; }
+    hint.textContent = r.data ? `@${v} is available` : `@${v} is taken`;
+    hint.className = 'hint un-hint ' + (r.data ? 'good' : 'bad');
+  }, 400);
+}
+async function saveUsername(v){
+  v = String(v || '').trim().replace(/^@/, '');
+  const bad = usernameProblem(v); if (bad) { toast(bad); return false; }
+  const r = await sbq(SB.rpc('set_username', {new_name:v}));
+  if (r.error) { toast(/taken/i.test(r.error.message) ? `@${v} is taken. Try another.` : 'Couldn’t save it: ' + r.error.message); return false; }
+  S.profile = {...(S.profile || {}), username:r.data || v};
+  toast(`You’re now @${S.profile.username}`);
+  return true;
+}
+function promptUsername(){
+  return new Promise(res => {
+    const host = document.createElement('div');
+    host.innerHTML = `<div class="scrim" style="z-index:60"></div><div class="modal" role="dialog" aria-modal="true" aria-labelledby="unH"><h2 id="unH">Choose a username</h2>
+      <p>Friends find you by your username. You can change it later in settings.</p>${usernameFieldHtml('unPrompt', '')}
+      <div class="row"><button class="btn" data-c="0">Later</button><button class="btn primary" data-c="1">Save</button></div></div>`;
+    document.body.appendChild(host);
+    const inp = host.querySelector('#unPrompt'); setTimeout(() => inp.focus(), 30);
+    const done = v => { host.remove(); res(v); };
+    host.addEventListener('click', async e => { const b = e.target.closest('[data-c]'); if (!b) return; if (b.dataset.c === '0') return done(false); b.disabled = true; if (await saveUsername(inp.value)) done(true); else b.disabled = false; });
+    host.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); done(false); } if (e.key === 'Enter') { e.preventDefault(); host.querySelector('[data-c="1"]').click(); } });
+  });
+}
+
+/* ---------- friends, messages, notifications ---------- */
+const socialOn = () => S.where === 'cloud' && !!SB;
+function newSocial(){ return {friends:[], incoming:[], outgoing:[], people:new Map(), unread:{}, last:{}, notes:[], chat:null, msgs:[], tab:'chats', loaded:false, missing:false}; }
+function who(id){ const p = S.social && S.social.people.get(id); return p ? (p.display_name || '@' + p.username) : 'Someone'; }
+function handleOf(id){ const p = S.social && S.social.people.get(id); return p && p.username ? '@' + p.username : ''; }
+function idHue(id){ let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+function friendAvatar(id){ const p = (S.social && S.social.people.get(id)) || {}; return `<img class="avatar" src="${esc(genAvatar({name:p.display_name || p.username || '?', hue:idHue(id)}))}" alt="">`; }
+async function ensurePeople(ids){
+  const so = S.social; ids = [...new Set(ids)].filter(id => id && !so.people.has(id));
+  if (!ids.length) return;
+  const r = await sbq(SB.rpc('profiles_for', {ids}));
+  (r.data || []).forEach(p => so.people.set(p.id, p));
+}
+async function loadSocial(){
+  try { await loadSocialInner(); } catch (e) { console.warn('Friends couldn’t be loaded', e); }
+}
+async function loadSocialInner(){
+  if (!socialOn() || navigator.onLine === false) return;
+  const me = S.uid, so = S.social;
+  const [fr, un, lm, nt] = await Promise.all([
+    sbq(SB.from('friendships').select('user_a,user_b,requested_by,status,created_at')),
+    sbq(SB.from('messages').select('sender').eq('recipient', me).is('read_at', null).limit(1000)),
+    sbq(SB.from('messages').select('sender,recipient,kind,body,created_at').or(`sender.eq.${me},recipient.eq.${me}`).order('created_at', {ascending:false}).limit(300)),
+    sbq(SB.from('notifications').select('id,kind,actor,created_at').eq('user_id', me).is('read_at', null).order('created_at', {ascending:false}).limit(50))
+  ]);
+  if (fr.error) { so.missing = /friendships|relation|schema cache|does not exist/i.test(String(fr.error.message)); if (S.layer === 'social') refreshSocialDrawer(); return; }
+  const other = r => r.user_a === me ? r.user_b : r.user_a;
+  so.friends = fr.data.filter(r => r.status === 'accepted').map(other);
+  so.incoming = fr.data.filter(r => r.status === 'pending' && r.requested_by !== me).map(other);
+  so.outgoing = fr.data.filter(r => r.status === 'pending' && r.requested_by === me).map(other);
+  so.unread = {}; (un.data || []).forEach(m => { so.unread[m.sender] = (so.unread[m.sender] || 0) + 1; });
+  so.last = {}; (lm.data || []).forEach(m => { const o = m.sender === me ? m.recipient : m.sender; if (!so.last[o]) so.last[o] = m; });
+  so.notes = nt.data || [];
+  await ensurePeople([...so.friends, ...so.incoming, ...so.outgoing, ...so.notes.map(n => n.actor)]);
+  so.loaded = true; so.missing = false;
+  updateBell();
+  if (S.layer === 'social' && !so.chat) refreshSocialDrawer();
+}
+function bellCount(){ const so = S.social; if (!so) return 0; return so.incoming.length + Object.values(so.unread).reduce((a, b) => a + b, 0) + so.notes.filter(n => n.kind === 'friend_accepted').length; }
+function updateBell(){
+  const b = $('#bellBtn'); if (!b) return;
+  const n = bellCount(), badge = b.querySelector('.badge');
+  badge.hidden = !n; badge.textContent = n > 99 ? '99+' : String(n);
+  b.setAttribute('aria-label', n ? `Friends and messages, ${n} new` : 'Friends and messages');
+  try { if (navigator.setAppBadge) { if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (e) {}
+}
+function systemAlert(text){
+  try { if (document.hidden && 'Notification' in window && Notification.permission === 'granted') new Notification('Bridgework', {body:text, icon:'icons/icon-192.png'}); } catch (e) {}
+}
+function subscribeSocial(){
+  try {
+    SB.channel('inbox-' + S.uid)
+      .on('postgres_changes', {event:'INSERT', schema:'public', table:'messages', filter:'recipient=eq.' + S.uid}, p => onIncomingMessage(p.new))
+      .on('postgres_changes', {event:'INSERT', schema:'public', table:'notifications', filter:'user_id=eq.' + S.uid}, p => onNotification(p.new))
+      .subscribe();
+  } catch (e) { console.warn('Live updates unavailable', e); }
+  setInterval(() => { if (document.visibilityState === 'visible') loadSocial(); }, 45000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') loadSocial(); });
+}
+async function onIncomingMessage(m){
+  const so = S.social; if (!m || m.recipient !== S.uid) return;
+  so.last[m.sender] = m;
+  await ensurePeople([m.sender]);
+  if (so.chat === m.sender && S.layer === 'social') { so.msgs.push(m); sbq(SB.rpc('mark_read', {other:m.sender})); refreshSocialDrawer(true); return; }
+  so.unread[m.sender] = (so.unread[m.sender] || 0) + 1; updateBell();
+  if (S.layer === 'social') refreshSocialDrawer();
+  toast(`New message from ${who(m.sender)}`, 'Open', () => openChat(m.sender));
+  systemAlert(`New message from ${who(m.sender)}`);
+}
+async function onNotification(n){
+  await loadSocial();
+  const t = n.kind === 'friend_request' ? `${who(n.actor)} sent you a friend request` : `${who(n.actor)} accepted your friend request`;
+  toast(t, 'View', () => openSocial(n.kind === 'friend_request' ? 'requests' : 'friends'));
+  systemAlert(t);
+}
+function openSocial(tab){
+  const so = S.social; if (!so) return;
+  if (tab) so.tab = tab; so.chat = null;
+  openDrawer('social', 'Friends and messages', socialHtml());
+  loadSocial();
+  if (so.notes.length) { so.notes = []; sbq(SB.rpc('mark_notifications_read')); updateBell(); }
+}
+function refreshSocialDrawer(toBottom){
+  if (S.layer !== 'social') return;
+  const ta = $('#chatInput'), draft = ta ? ta.value : null, hadFocus = ta && document.activeElement === ta;
+  refreshDrawer(socialHtml());
+  const ta2 = $('#chatInput'); if (ta2 && draft !== null) { ta2.value = draft; if (hadFocus) ta2.focus(); }
+  if (toBottom) { const c = $('#chatList'); if (c) c.scrollTop = c.scrollHeight; }
+}
+function timeShort(ts){ const t = new Date(ts).getTime(); return new Date(t).toDateString() === new Date().toDateString() ? fmtTime(t) : fmtDate(t, new Date(t).getFullYear() !== new Date().getFullYear()); }
+function socialHtml(){
+  const so = S.social, me = S.profile || {};
+  if (navigator.onLine === false) return '<p class="hint" style="margin-top:0">You’re offline. Friends and messages need an internet connection.</p>';
+  if (so.missing) return '<p class="hint" style="margin-top:0">Friends and messages aren’t switched on for this app yet. The app’s owner needs to run supabase-update-2.sql in Supabase.</p>';
+  if (!me.username) return `<section><h3>Choose a username first</h3><p class="hint" style="margin-top:0">Friends find you by your username.</p>${usernameFieldHtml('unNew', '')}<button class="btn primary" data-act="un-save" data-src="unNew">Save username</button></section>`;
+  if (so.chat) return chatHtml(so.chat);
+  const unreadTotal = Object.values(so.unread).reduce((a, b) => a + b, 0);
+  const tabs = [['chats', 'Chats', unreadTotal], ['friends', 'Friends', 0], ['requests', 'Requests', so.incoming.length]];
+  const alertsBtn = ('Notification' in window && Notification.permission === 'default' && !isTouch()) ? `<button class="linkish" data-act="alerts-on">Show alerts on this computer</button>` : '';
+  return `<div class="seg" role="group" aria-label="Sections" style="margin-bottom:14px">${tabs.map(([k, n, c]) => `<button data-act="soc-tab" data-v="${k}" aria-pressed="${so.tab === k}">${n}${c ? ` <span class="pill">${c}</span>` : ''}</button>`).join('')}</div>
+    ${so.tab === 'friends' ? friendsHtml() : so.tab === 'requests' ? requestsHtml() : chatsHtml()}
+    <p class="hint" style="margin-top:18px">You’re <b>@${esc(me.username)}</b>. Only friends can message you. ${alertsBtn}</p>`;
+}
+function chatsHtml(){
+  const so = S.social;
+  if (!so.friends.length) return `<div class="empty" style="padding:24px 16px"><h2 style="font-size:17px">No chats yet</h2><p>Add a friend by their username to start one.</p><div class="row"><button class="btn primary" data-act="soc-tab" data-v="friends">Add a friend</button></div></div>`;
+  const list = so.friends.slice().sort((a, b) => (so.last[b] ? Date.parse(so.last[b].created_at) : 0) - (so.last[a] ? Date.parse(so.last[a].created_at) : 0));
+  return `<div>${list.map(id => { const m = so.last[id], u = so.unread[id];
+    const prev = m ? (m.sender === S.uid ? 'You: ' : '') + (m.kind === 'lyrics' ? `Shared lyrics: ${m.body}` : m.body) : 'Say hi';
+    return `<button class="soc-row soc-open" data-act="open-chat" data-id="${esc(id)}">${friendAvatar(id)}<span class="who"><b>${esc(who(id))}</b><small>${esc(prev)}</small></span>${m ? `<small class="when">${esc(timeShort(m.created_at))}</small>` : ''}${u ? `<span class="pill">${u}</span>` : ''}</button>`; }).join('')}</div>`;
+}
+function friendsHtml(){
+  const so = S.social;
+  return `<section><h3>Add a friend</h3><div class="add-row"><input type="text" id="addFriend" placeholder="Their username" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Friend’s username"><button class="btn primary" data-act="friend-add">Send request</button></div></section>
+    <section><h3>Friends${so.friends.length ? ` (${so.friends.length})` : ''}</h3>${so.friends.length ? so.friends.map(id => `<div class="soc-row">${friendAvatar(id)}<span class="who"><b>${esc(who(id))}</b><small>${esc(handleOf(id))}</small></span><button class="btn" data-act="open-chat" data-id="${esc(id)}">Message</button><button class="icon-btn" data-act="friend-remove" data-id="${esc(id)}" aria-label="Remove ${esc(who(id))}">${ICON.close}</button></div>`).join('') : '<p class="hint" style="margin-top:0">No friends yet.</p>'}</section>
+    ${so.outgoing.length ? `<section><h3>Waiting for an answer</h3>${so.outgoing.map(id => `<div class="soc-row">${friendAvatar(id)}<span class="who"><b>${esc(who(id))}</b><small>${esc(handleOf(id))}</small></span><button class="btn ghost" data-act="friend-cancel" data-id="${esc(id)}">Cancel</button></div>`).join('')}</section>` : ''}`;
+}
+function requestsHtml(){
+  const so = S.social;
+  if (!so.incoming.length) return '<p class="hint" style="margin-top:0">No friend requests right now.</p>';
+  return so.incoming.map(id => `<div class="soc-row">${friendAvatar(id)}<span class="who"><b>${esc(who(id))}</b><small>${esc(handleOf(id))} wants to be friends</small></span><button class="btn ghost" data-act="friend-decline" data-id="${esc(id)}">Decline</button><button class="btn primary" data-act="friend-accept" data-id="${esc(id)}">Accept</button></div>`).join('');
+}
+function chatHtml(id){
+  const so = S.social;
+  const bubbles = so.msgs.map((m, i) => {
+    const mine = m.sender === S.uid;
+    if (m.kind === 'lyrics' && m.payload) {
+      const first = (m.payload.sections || []).map(s => s.text).join('\n').split('\n').slice(0, 4).join('\n');
+      return `<div class="bub card ${mine ? 'mine-card' : ''}"><b>${esc(m.payload.title || 'Lyrics')}</b><p>${esc(first)}</p>${mine ? '' : `<button class="btn" data-act="msg-save-lyrics" data-i="${i}">Save a copy to my songs</button>`}<small>${mine ? 'You shared lyrics' : 'Shared lyrics'}, ${esc(timeShort(m.created_at))}</small></div>`;
+    }
+    return `<div class="bub ${mine ? 'mine' : ''}">${esc(m.body)}<small>${esc(timeShort(m.created_at))}</small></div>`;
+  }).join('');
+  return `<div class="chat-head"><button class="icon-btn" data-act="soc-back" aria-label="Back">${ICON.back}</button>${friendAvatar(id)}<span class="who"><b>${esc(who(id))}</b><small>${esc(handleOf(id))}</small></span></div>
+    <div class="chat" id="chatList" aria-live="polite">${bubbles || '<p class="hint" style="text-align:center">No messages yet. Say hi.</p>'}</div>
+    <div class="composer"><button class="icon-btn" data-act="share-lyrics-pick" aria-label="Share lyrics" title="Share lyrics">${ICON.file}</button><textarea class="field" id="chatInput" rows="1" placeholder="Message" maxlength="4000" aria-label="Message"></textarea><button class="btn primary" data-act="chat-send">Send</button></div>
+    <p class="hint">${isTouch() ? '' : 'Press Enter to send, Shift + Enter for a new line. '}The page icon shares a song’s lyrics.</p>`;
+}
+async function openChat(id){
+  const so = S.social; so.chat = id; so.msgs = [];
+  if (S.layer !== 'social') openDrawer('social', 'Friends and messages', '<p class="hint">Loading…</p>'); else refreshSocialDrawer();
+  const me = S.uid;
+  const r = await sbq(SB.from('messages').select('id,sender,recipient,kind,body,payload,created_at').or(`and(sender.eq.${me},recipient.eq.${id}),and(sender.eq.${id},recipient.eq.${me})`).order('created_at', {ascending:false}).limit(200));
+  if (so.chat !== id) return;
+  so.msgs = (r.data || []).reverse();
+  if (so.unread[id]) { delete so.unread[id]; sbq(SB.rpc('mark_read', {other:id})); updateBell(); }
+  refreshSocialDrawer(true);
+  setTimeout(() => { const t = $('#chatInput'); if (t && !isTouch()) t.focus(); }, 30);
+}
+async function sendChat(kind, body, payload){
+  const so = S.social, to = so.chat; if (!to) return false;
+  const r = await sbq(SB.rpc('send_message', {to_id:to, body, kind, payload:payload || null}));
+  if (r.error) { toast('Couldn’t send: ' + r.error.message); return false; }
+  const m = Array.isArray(r.data) ? r.data[0] : r.data;
+  if (m) { so.msgs.push(m); so.last[to] = m; }
+  refreshSocialDrawer(true); return true;
+}
+
+function openSocialPopover(anchor, songs){
+  const old = document.querySelector('.share-pop'); if (old) { old.remove(); return; }
+  const pop = document.createElement('div'); pop.className = 'popover share-pop'; pop.setAttribute('role', 'menu');
+  pop.innerHTML = `<p class="note">Share the lyrics of</p>${songs.map(x => `<button class="mi" data-act="share-lyrics" data-id="${esc(x.id)}">${esc(x.title)}</button>`).join('')}`;
+  document.body.appendChild(pop);
+  const r = anchor.getBoundingClientRect(), ph = Math.min(pop.offsetHeight, 320);
+  pop.style.maxHeight = '320px'; pop.style.overflow = 'auto'; pop.style.zIndex = 62;
+  pop.style.left = Math.max(10, Math.min(window.innerWidth - pop.offsetWidth - 10, r.left)) + 'px';
+  pop.style.top = Math.max(10, r.top - ph - 8) + 'px';
+  setTimeout(() => document.addEventListener('click', function off(e){ if (!e.target.closest('.share-pop') && !e.target.closest('[data-act="share-lyrics-pick"]')) { pop.remove(); document.removeEventListener('click', off, true); } }, true), 0);
+}
+/* ---------- quick tour ---------- */
+const TOUR = [
+  {title:'Welcome to Bridgework', text:'Here’s a quick look around. It takes about a minute, and you can skip it anytime.'},
+  {sel:'[data-act="new-song"]', title:'Start a song', text:'Every song gets its own page for lyrics, demos, credits and a checklist.'},
+  {sel:'[data-act="bulk"]', title:'Bring in what you already have', text:'Upload lyrics, demos and voice memos all at once. They’re sorted into songs by name, and you’re asked whenever it isn’t clear.'},
+  {title:'Inside a song', text:'Lyrics are split into color-coded sections, and every change is kept in History. Each song keeps its 3 newest demos, and you can export anything.'},
+  {sel:'.lists', title:'Track your progress', text:'Checklists keep track of what’s left, like finishing verse 2 or recording a demo.'},
+  {sel:'#bellBtn', title:'Friends and messages', text:'Add friends by username, chat, and send lyrics back and forth.', cloud:true},
+  {sel:'#asBtn', title:'Your settings', text:'Your profile, backups and installing the app on your phone are in this menu.'},
+  {title:'You’re all set', text:'Make your first song, or drop in some files to get going.', final:true}
+];
+function maybeTour(){ if (!S.home.toured && !S.songs.size && S.acting === 'you') setTimeout(startTour, 500); }
+function startTour(){
+  closeLayer(); if (S.view.name !== 'home') go({name:'home'});
+  const steps = TOUR.filter(t => !t.cloud || S.where === 'cloud');
+  let i = 0;
+  const host = document.createElement('div'); host.className = 'tour'; document.body.appendChild(host);
+  const end = make => { host.remove(); window.removeEventListener('resize', draw); S.home.toured = true; saveHome(); if (make) createSong(); };
+  function draw(){
+    const st = steps[i];
+    let el = st.sel ? document.querySelector(st.sel) : null;
+    if (el && (el.hidden || !el.getClientRects().length)) el = null;
+    let r = null;
+    if (el) { try { el.scrollIntoView({block:'center'}); } catch (e) {} r = el.getBoundingClientRect(); }
+    host.innerHTML = `<div class="tour-dim${r ? ' clear' : ''}"></div>${r ? `<div class="tour-hole" style="left:${r.left - 6}px;top:${r.top - 6}px;width:${r.width + 12}px;height:${r.height + 12}px"></div>` : ''}
+      <div class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tourH">
+        <p class="tour-step">${i + 1} of ${steps.length}</p><h2 id="tourH">${esc(st.title)}</h2><p>${esc(st.text)}</p>
+        <div class="row">${st.final
+          ? '<button class="btn" data-t="done">Finish</button><button class="btn primary" data-t="make">Make a song</button>'
+          : `<button class="btn ghost" data-t="skip">Skip</button>${i ? '<button class="btn" data-t="back">Back</button>' : ''}<button class="btn primary" data-t="next">${i ? 'Next' : 'Show me'}</button>`}</div></div>`;
+    const card = host.querySelector('.tour-card');
+    if (r && window.innerWidth > 600) {
+      const ch = card.offsetHeight, cw = card.offsetWidth;
+      let top = r.bottom + 16; if (top + ch > window.innerHeight - 12) top = Math.max(12, r.top - ch - 16);
+      const left = Math.min(window.innerWidth - cw - 12, Math.max(12, r.left + r.width / 2 - cw / 2));
+      card.style.top = top + 'px'; card.style.left = left + 'px';
+    } else card.classList.add(r ? 'sheet' : 'center');
+    const f = card.querySelector('.btn.primary'); f && f.focus();
+  }
+  host.addEventListener('click', e => {
+    const b = e.target.closest('[data-t]'); if (!b) return;
+    const t = b.dataset.t;
+    if (t === 'next') { i++; draw(); } else if (t === 'back') { i--; draw(); }
+    else end(t === 'make');
+  });
+  host.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); end(false); } });
+  window.addEventListener('resize', draw);
+  draw();
 }
 
 /* ---------- bulk upload: reading files ---------- */
@@ -2713,6 +3032,59 @@ document.addEventListener('click', async e => {
     case 'close-layer': closeLayer(); return;
     case 'go-home': go({name:'home'}); return;
     case 'new-song': createSong(); return;
+    case 'tour': closeLayer(); startTour(); return;
+    case 'social': openSocial(); return;
+    case 'soc-tab': S.social.tab = b.dataset.v; S.social.chat = null; refreshSocialDrawer(); return;
+    case 'soc-back': S.social.chat = null; refreshSocialDrawer(); loadSocial(); return;
+    case 'open-chat': if (S.layer !== 'social') closeLayer(); openChat(b.dataset.id); return;
+    case 'alerts-on': try { await Notification.requestPermission(); } catch (err) {} refreshSocialDrawer(); return;
+    case 'un-save': {
+      const inp = $('#' + b.dataset.src); if (!inp) return; b.disabled = true;
+      const ok = await saveUsername(inp.value); b.disabled = false;
+      if (ok) { if (S.layer === 'acct') refreshDrawer(accountHtml()); else if (S.layer === 'social') { refreshSocialDrawer(); loadSocial(); } }
+      return;
+    }
+    case 'friend-add': {
+      const inp = $('#addFriend'); const name = inp.value.trim().replace(/^@/, ''); if (!name) { inp.focus(); return; }
+      b.disabled = true; const r = await sbq(SB.rpc('send_friend_request', {target_username:name})); b.disabled = false;
+      if (r.error) { toast(r.error.message); return; }
+      inp.value = '';
+      toast(r.data === 'accepted' ? `You and @${name} are now friends` : r.data === 'already_sent' ? `You already sent @${name} a request` : `Friend request sent to @${name}`);
+      loadSocial(); return;
+    }
+    case 'friend-accept': case 'friend-decline': {
+      const id = b.dataset.id, accept = act === 'friend-accept';
+      const r = await sbq(SB.rpc('respond_friend_request', {other:id, accept})); if (r.error) { toast(r.error.message); return; }
+      toast(accept ? `You and ${who(id)} are now friends` : 'Request declined'); loadSocial(); return;
+    }
+    case 'friend-remove': case 'friend-cancel': {
+      const id = b.dataset.id;
+      if (act === 'friend-remove' && !await confirmBox(`Remove ${who(id)}?`, 'You won’t be able to message each other until one of you sends a new request. Your past messages stay.', 'Remove friend', true)) return;
+      const r = await sbq(SB.rpc('remove_friend', {other:id})); if (r.error) { toast(r.error.message); return; }
+      toast(act === 'friend-remove' ? 'Friend removed' : 'Request canceled'); loadSocial(); return;
+    }
+    case 'chat-send': {
+      const ta = $('#chatInput'); const v = ta.value.trim(); if (!v) { ta.focus(); return; }
+      b.disabled = true; if (await sendChat('text', v)) { const t2 = $('#chatInput'); if (t2) { t2.value = ''; t2.focus(); } } else b.disabled = false; return;
+    }
+    case 'share-lyrics-pick': {
+      const songs = [...S.songs.values()].filter(x => !x.deletedAt && x.sections.some(y => y.text.trim())).sort((x, y) => x.title.localeCompare(y.title));
+      if (!songs.length) { toast('None of your songs have lyrics yet.'); return; }
+      openSocialPopover(b, songs); return;
+    }
+    case 'share-lyrics': {
+      const so2 = S.songs.get(b.dataset.id); document.querySelector('.share-pop') && document.querySelector('.share-pop').remove(); if (!so2) return;
+      sendChat('lyrics', so2.title, {title:so2.title, sections:so2.sections.filter(x => x.text.trim()).map(x => ({type:x.type, text:x.text}))}).then(ok => { if (ok) toast(`Shared the lyrics for “${so2.title}”`); });
+      return;
+    }
+    case 'msg-save-lyrics': {
+      const m = S.social.msgs[+b.dataset.i]; if (!m || !m.payload) return;
+      const ns = newSong(m.payload.title || 'Shared lyrics');
+      ns.sections = (m.payload.sections || []).map(x => ({id:newId('s_'), type:TYPE_INFO[x.type] ? x.type : 'Other', text:String(x.text || '')}));
+      ns.info.notes = `Shared by ${who(m.sender)} ${handleOf(m.sender)}`.trim();
+      S.songs.set(ns.id, ns); recordVersion(ns, {note:'Saved from a message'}); saveSong(ns, true);
+      toast(`Saved “${ns.title}” to your songs`, 'Open', () => go({name:'song', id:ns.id, tab:'lyrics'})); return;
+    }
     case 'au-mode': renderAuth(b.dataset.m); return;
     case 'au-device': lsSet('bw-mode', 'device'); showChrome(true); $('#app').innerHTML = '<div class="loading">Opening…</div>'; startDevice(); return;
     case 'go-signin': lsSet('bw-mode', null); location.reload(); return;
@@ -2723,9 +3095,11 @@ document.addEventListener('click', async e => {
       if (error) { authErr(error); return; } startCloud(data.session); return;
     }
     case 'au-signup': {
-      const name = $('#auName').value.trim(), email = $('#auEmail').value.trim(), pass = $('#auPass').value;
+      const name = $('#auName').value.trim(), uname = $('#auUser').value.trim().replace(/^@/, ''), email = $('#auEmail').value.trim(), pass = $('#auPass').value;
+      if (usernameProblem(uname)) { authErr('Username: ' + usernameProblem(uname)); return; }
+      { const av = await sbq(SB.rpc('username_available', {name:uname})); if (!av.error && av.data === false) { authErr(`@${uname} is taken. Try another username.`); return; } }
       if (!email) { authErr('Enter your email.'); return; } if (pass.length < 8) { authErr('Use a password with at least 8 characters.'); return; }
-      authBusy(b); const {data, error} = await SB.auth.signUp({email, password:pass, options:{data:{display_name:name}, emailRedirectTo:appUrl()}}).catch(err => ({error:err}));
+      authBusy(b); const {data, error} = await SB.auth.signUp({email, password:pass, options:{data:{display_name:name, username:uname}, emailRedirectTo:appUrl()}}).catch(err => ({error:err}));
       if (error) { authErr(error); return; }
       if (data.session) { startCloud(data.session); return; }
       renderAuth('sent', `We sent a link to ${email}. Open it to confirm your account, then sign in.`); return;
@@ -2822,6 +3196,7 @@ document.addEventListener('click', async e => {
       const all = [person('you'), ...S.home.people];
       openPopover(b, `${all.map(p => `<button class="mi" data-act="as" data-pid="${esc(p.id)}">${avatarImg(p)}<span>${esc(p.name)}${p.id === 'you' ? ' (owner)' : ''}<small>${p.id === 'you' ? 'Everything' : esc(p.email)}</small></span></button>`).join('')}
         <hr><button class="mi" data-act="profile">Edit your name and photo</button>
+        <button class="mi" data-act="tour">Take the quick tour</button>
         ${S.where === 'cloud' ? `<button class="mi" data-act="acct">${ICON.lock}Account and settings</button><button class="mi" data-act="backup">${ICON.export}Back up everything</button>${isStandalone() ? '' : `<button class="mi" data-act="install">${ICON.phone}Install on your phone</button>`}` : ''}
         ${onDevice() && cloudAvailable() ? `<button class="mi" data-act="go-signin">${ICON.lock}Sign in or create an account</button>` : ''}
         ${onDevice() ? `<button class="mi" data-act="backup">${ICON.export}Back up everything</button><button class="mi" data-act="restore">${ICON.upload}Restore a backup</button>${isStandalone() ? '' : `<button class="mi" data-act="install">${ICON.phone}Install on your phone</button>`}` : ''}
@@ -3019,6 +3394,8 @@ document.addEventListener('click', async e => {
 
 document.addEventListener('input', e => {
   const el = e.target, f = el.dataset && el.dataset.field;
+  if (f === 'un-check') { checkUsernameField(el); return; }
+  if (el.id === 'chatInput') { el.style.height = 'auto'; el.style.height = Math.min(140, el.scrollHeight) + 'px'; return; }
   if (el.id === 'search') { S.search = el.value; const pos = el.selectionStart; render(); const n = $('#search'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (el.id === 'pasteBox' && S.importDraft) { S.importDraft.text = el.value; return; }
   if (el.id === 'shareEmail' && S.shareDraft) { S.shareDraft.email = el.value; return; }
@@ -3078,6 +3455,8 @@ document.addEventListener('change', async e => {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   const id = e.target.id;
+  if (id === 'chatInput') { if (!e.shiftKey && !isTouch()) { e.preventDefault(); const sb = $('[data-act="chat-send"]'); if (sb && !sb.disabled) sb.click(); } return; }
+  if (id === 'addFriend') { e.preventDefault(); $('[data-act="friend-add"]').click(); return; }
   if (e.target.closest && e.target.closest('.auth')) { e.preventDefault(); const go2 = $('.auth .au-go'); if (go2 && !go2.disabled) go2.click(); return; }
   if (id === 'addItem') { e.preventDefault(); $('[data-act="item-add"]').click(); }
   else if (id === 'addWf') { e.preventDefault(); $('[data-act="wf-add"]').click(); }
