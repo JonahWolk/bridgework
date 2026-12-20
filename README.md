@@ -47,6 +47,12 @@ When you change the files on GitHub, open `sw.js` and change `bridgework-v1` to 
 
 Sharing and collaboration are previews in this version. Share links and invite emails don't go anywhere, and "Preview as" only shows how a collaborator would see a song. Real accounts, logins and syncing between devices need a backend server.
 
+## License
+
+Bridgework is free for personal use and other noncommercial purposes under the [PolyForm Noncommercial License 1.0.0](LICENSE). You can change it and share your changes for those purposes.
+
+Selling Bridgework, or using it in a paid product or service, needs a separate commercial license. Email jonahwlk@gmail.com to ask about one.
+
 ## Third-party code
 
 These libraries are included in `lib/`, with their licenses in `lib/licenses/`:
