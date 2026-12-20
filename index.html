@@ -30,6 +30,7 @@
   --focus:#4E6A92;
   --shadow:0 1px 2px rgba(20,22,28,.06),0 10px 28px rgba(20,22,28,.08);
   --scrim:rgba(14,16,20,.35);
+  --page-s:30%; --page-l:94.5%;
   --font-ui:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){
@@ -40,7 +41,7 @@
     --pl:25%; --ps:16%; --pl2:17.5%; --rl:60%; --rs:26%; --tl:82%; --ts:24%; --on-rail:#111215;
     --primary-bg:#E9EBEF; --primary-ink:#15171B; --danger:#E0907F;
     --focus:#8FA8CC; --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.4);
-    --scrim:rgba(0,0,0,.55);
+    --scrim:rgba(0,0,0,.55); --page-s:15%; --page-l:11.5%;
   }
 }
 :root[data-theme="dark"]{
@@ -50,10 +51,13 @@
   --pl:25%; --ps:16%; --pl2:17.5%; --rl:60%; --rs:26%; --tl:82%; --ts:24%; --on-rail:#111215;
   --primary-bg:#E9EBEF; --primary-ink:#15171B; --danger:#E0907F;
   --focus:#8FA8CC; --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.4);
-  --scrim:rgba(0,0,0,.55);
+  --scrim:rgba(0,0,0,.55); --page-s:15%; --page-l:11.5%;
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;min-height:100vh}
+body.themed{background:hsl(var(--page-h,220) var(--page-s) var(--page-l));transition:background-color .25s ease}
+body.themed.gray-theme{--page-s:5%}
+@media (prefers-reduced-motion: reduce){body.themed{transition:none}}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
 img{max-width:100%;display:block}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -67,7 +71,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* top bar */
 .topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px clamp(14px,3vw,28px)}
 .brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:20px;letter-spacing:-.02em;background:none;border:none;padding:4px 6px;border-radius:8px;cursor:pointer}
-.brand svg{width:22px;height:22px}
+.brand > svg{width:22px;height:22px}
+.wordmark{white-space:nowrap}
+.note-i{display:inline-block;height:1em;width:.43em;vertical-align:-.2em;fill:currentColor;overflow:visible}
+
 .topbar .grow{flex:1}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);background:var(--surface-2);border-radius:999px;padding:4px 10px;white-space:nowrap}
 .chip .dot{width:7px;height:7px;border-radius:50%;background:#5E9C7A}
@@ -491,6 +498,31 @@ body.dragging::after{content:"Drop to sort these files";position:fixed;left:50%;
 .limits div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 .limits dt{color:var(--ink-2)}
 .limits dd{margin:0;font-weight:600}
+/* bulk review */
+.rv-bar{position:sticky;top:-18px;z-index:2;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;background:var(--surface);padding:8px 0 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.rv-bar .check{margin-right:6px;font-weight:600;color:var(--ink)}
+.rv-list{list-style:none;margin:0;padding:0}
+.rv-row{display:flex;gap:10px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid var(--line)}
+.rv-row.sel{background:var(--surface-2)}
+.rv-row.skip{opacity:.5}
+.rv-pick{width:18px;height:18px;margin-top:8px;flex:none;accent-color:var(--primary-bg)}
+.rv-main{flex:1;min-width:0}
+.rv-top{display:flex;align-items:center;gap:8px}
+.rv-name{flex:1;min-width:0;font-weight:600}
+.rv-check{font-size:11.5px;font-weight:700;color:var(--danger);border:1px solid var(--danger);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.rv-file{display:block;color:var(--ink-2);font-size:12px;margin:4px 0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv-fields{display:flex;flex-wrap:wrap;gap:8px 14px}
+.rv-f{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2)}
+.rv-f select{max-width:240px}
+.rv-f input{width:130px}
+.rv-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.tagchip{display:inline-flex;align-items:center;gap:2px;font-size:12px;font-weight:600;border-radius:99px;padding:2px 4px 2px 10px;background:var(--surface-3);color:var(--ink)}
+.tagchip:not(:has(button)){padding-right:10px}
+.tagx{width:22px;height:22px;border:none;background:none;color:var(--ink-2);cursor:pointer;display:grid;place-items:center;border-radius:50%}
+.tagx svg{width:11px;height:11px}
+.tagmini{font-size:11px;font-weight:500;color:var(--ink-2)}
+.rv-foot{position:sticky;bottom:-18px;display:flex;justify-content:flex-end;gap:8px;background:var(--surface);padding:12px 0 4px;border-top:1px solid var(--line);margin-top:8px}
+
 /* phones */
 @media (max-width:560px){
   .grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:24px 26px;padding-right:12px}
@@ -514,7 +546,7 @@ body.dragging::after{content:"Drop to sort these files";position:fixed;left:50%;
 
 @media print{
   .topbar,.notice,.back,.toolbar,.lyrics-tools,.stanza-actions,.add-section,.role-note,.cover-sm,.toasts,.scrim,.drawer,.popover{display:none!important}
-  body{background:#fff}
+  body,body.themed{background:#fff}
   body::before{display:none}
   .song-head{border:none;background:none;padding:0}
   .stanza{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -526,7 +558,7 @@ body.dragging::after{content:"Drop to sort these files";position:fixed;left:50%;
 <header class="topbar">
   <button class="brand" data-act="go-home" aria-label="bridgework home">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="15" height="3.2" rx="1.6" fill="hsl(145 22% 48%)"/><rect x="3" y="9" width="18" height="3.2" rx="1.6" fill="hsl(230 28% 50%)"/><rect x="3" y="14" width="12" height="3.2" rx="1.6" fill="hsl(18 32% 50%)"/><rect x="3" y="19" width="16" height="3.2" rx="1.6" fill="hsl(200 25% 55%)"/></svg>
-    bridgework
+    <span class="wordmark" aria-hidden="true">br<svg class="note-i" viewBox="0 0 430 1000" focusable="false"><path d="M72 196L72 770Q72 805 102 805C150 805 200 760 250 700C330 610 385 520 380 440C378 410 362 395 345 400C330 405 330 425 333 445C338 520 300 590 255 630C230 652 208 650 200 630L200 230Z"/><ellipse cx="222" cy="168" rx="155" ry="105" transform="rotate(-20 222 168)"/></svg>dgework</span><span class="sr">bridgework</span>
   </button>
   <div class="grow"></div>
   <span id="saveChip" class="chip busy"><span class="dot"></span><span>Opening</span></span>
@@ -1113,6 +1145,15 @@ function saveHome(){
 }
 function versionRef(songId, vid){ return songCol().doc(songId).collection('versions').doc(vid); }
 function snapshotSections(song){ return song.sections.map(s => ({type:s.type, text:s.text})); }
+function recordEvent(song, note, extra = {}){
+  const now = Date.now(), vid = newId('v_'), a = S.acting;
+  lockColor(song, a);
+  const data = {at:now, author:a, kind:'event', note, ...extra};
+  const list = S.versions.get(song.id) || [];
+  list.unshift({id:vid, ...data}); list.sort((x, y) => y.at - x.at); S.versions.set(song.id, list);
+  if (S.mode === 'cloud') queueWrite('ver:' + song.id + ':' + vid, versionRef(song.id, vid), () => data);
+  if (S.layer === 'history' && curSong() === song) historyHtml(song).then(h => { if (S.layer === 'history') refreshDrawer(h); });
+}
 function recordVersion(song, opts = {}){
   const now = opts.at || Date.now(), b = bucketOf(now), a = opts.author || S.acting;
   lockColor(song, a);
@@ -1223,6 +1264,7 @@ function createSong(){
 /* ---------- navigation & render ---------- */
 function go(view){ closeLayer(); S.selecting = false; S.selected = new Set(); S.view = view; render(); window.scrollTo(0, 0); }
 function render(){
+  document.body.classList.remove('themed', 'gray-theme');
   renderTop(); updateChip();
   if (S.mode === 'loading') return;
   const v = S.view;
@@ -1325,6 +1367,7 @@ function renderTrash(){
 function typeOptions(sel){ return SECTION_TYPES.map(t => `<option ${t.type === sel ? 'selected' : ''}>${t.type}</option>`).join(''); }
 function renderSong(s){
   const P = perms(s), t = themeOf(s), f = fontOf(s);
+  document.body.style.setProperty('--page-h', t.h); document.body.classList.add('themed'); document.body.classList.toggle('gray-theme', !!t.gray);
   let tab = S.view.tab || 'lyrics';
   if (P.lyricsOnly) tab = 'lyrics';
   if (tab === 'demos' && !P.demos) tab = 'lyrics';
@@ -1429,6 +1472,7 @@ function renderDemos(s, P){
         </div>
         ${vm[sel.id] && vm[sel.id].conflict ? `<p class="warnv">The file name says v${sel.explicitV}, but it was added here as v${vm[sel.id].n}.</p>` : ''}
         <input type="text" class="name" data-field="demo-name" value="${esc(sel.name)}" aria-label="Demo name" ${P.edit ? '' : 'readonly'}>
+        ${P.edit ? `<label class="check" style="margin:0 0 8px">Tags<input type="text" class="label-in" style="width:220px" data-field="demo-tags" value="${esc((sel.tags || []).join(', '))}" placeholder="Acoustic, Live" aria-label="Tags, separated by commas"></label>` : ((sel.tags || []).length ? `<div class="rv-tags" style="margin-bottom:8px">${sel.tags.map(t => `<span class="tagchip">${esc(t)}</span>`).join('')}</div>` : '')}
         <p class="info">Dated ${esc(fmtStamp(demoDate(sel)))}, ${esc(DATE_SRC[sel.dateSource || 'upload'])}. Uploaded ${esc(fmtStamp(sel.at))} by ${esc(person(sel.by || 'you').name)}${sel.size ? ', ' + fmtBytes(sel.size) : ''}${sel.duration ? ', ' + fmtDur(sel.duration) : ''}.</p>
         ${detectDemoLine(s, sel, P, !!(url || cloudId))}
         ${P.edit ? `<label class="check" style="margin:-4px 0 12px">Change date<input type="datetime-local" data-field="demo-date" value="${toLocalInput(demoDate(sel))}"></label>` : ''}
@@ -1440,7 +1484,7 @@ function renderDemos(s, P){
       </div>
       <div>
         <h3 class="side-h">All demos, newest first</h3>
-        <ol class="timeline">${live.map(d => `<li class="${d.id === sel.id ? 'on' : ''}"><button data-act="demo-sel" data-id="${esc(d.id)}"><b>${esc(demoTag(s, d, vm))}</b><small>${esc(d.name)}, ${esc(fmtStamp(demoDate(d)))}${d.duration ? ', ' + fmtDur(d.duration) : ''}</small></button></li>`).join('')}</ol>
+        <ol class="timeline">${live.map(d => `<li class="${d.id === sel.id ? 'on' : ''}"><button data-act="demo-sel" data-id="${esc(d.id)}"><b>${esc(demoTag(s, d, vm))}${(d.tags || []).length ? ` <span class="tagmini">${esc(d.tags.join(', '))}</span>` : ''}</b><small>${esc(d.name)}, ${esc(fmtStamp(demoDate(d)))}${d.duration ? ', ' + fmtDur(d.duration) : ''}</small></button></li>`).join('')}</ol>
         ${deleted}
       </div>
     </div>` : deleted}`;
@@ -1482,7 +1526,7 @@ window.addEventListener('resize', () => { if (S.view.name === 'song') autosizeAl
 document.fonts && document.fonts.ready.then(() => { if (S.view.name === 'song') autosizeAll(); });
 
 /* ---------- layers: drawers, popovers, modals, toasts ---------- */
-function closeLayer(){ $('#layer').innerHTML = ''; S.layer = null; }
+function closeLayer(){ const wasReview = S.layer === 'review' && S.review; $('#layer').innerHTML = ''; S.layer = null; if (wasReview) { const res = S.review.resolve; S.review = null; res(null); } }
 function openDrawer(kind, title, html, wide){
   S.layer = kind;
   $('#layer').innerHTML = `<div class="scrim" data-act="close-layer"></div><aside class="drawer ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
@@ -1921,7 +1965,7 @@ function nextVersion(song, label){
 }
 const asIncoming = it => ({id:it.id, date:it.date, at:it.at || Date.now(), label:it.label || 'Demo', _incoming:true});
 function demoOverflow(song, incoming, exclude){ return overflowDemos(song.demos.filter(d => !d.deletedAt && d !== exclude), incoming, perLabelMode(), demoCap()); }
-function removeDemoForGood(song, d){ song.demos = song.demos.filter(x => x !== d); dropBlob(d.id); if (S.view.demoId === d.id) S.view.demoId = null; if (d.fileId && !fileStillUsed(d.fileId)) cloudDelete(d.fileId); }
+function removeDemoForGood(song, d){ recordEvent(song, `Removed ${demoTag(song, d)}: ${d.name}`, {demoId:d.id, file:d.file || ''}); song.demos = song.demos.filter(x => x !== d); dropBlob(d.id); if (S.view.demoId === d.id) S.view.demoId = null; if (d.fileId && !fileStillUsed(d.fileId)) cloudDelete(d.fileId); }
 function confirmDemoRemoval(entries, opts = {}){
   return new Promise(res => {
     const multi = new Set(entries.map(e => e.song.id)).size > 1;
@@ -2161,6 +2205,10 @@ async function startCloud(session){
   try { await loadFromDb(); }
   catch (e) { console.error(e); return startLocal('Your songs couldn’t be loaded. Check your connection and reload the page.'); }
   if ((!S.home.you.name || S.home.you.name === 'You') && S.profile && S.profile.display_name) { S.home.you.name = S.profile.display_name; saveHome(); }
+  { const used = new Set(); S.songs.forEach(x => (x.share || []).forEach(y => used.add(y.pid)));
+    const before = (S.home.people || []).length;
+    S.home.people = (S.home.people || []).filter(pp => !['p_maya', 'p_jordan'].includes(pp.id) || used.has(pp.id));
+    if (S.home.people.length !== before) saveHome(); }
   S.unsynced = (await outboxAll()).length;
   render(); flushOutbox(); fetchMissingImages(); offerDeviceImport();
   subscribeSocial();
@@ -2221,13 +2269,18 @@ async function flushOutbox(){
           if (isNetErr(res)) { S.offline = true; throw new Error('offline'); }
           console.error(res.error);
           const m = String(res.error.message || '');
-          toast(/demos/.test(m) ? 'Your account only keeps 3 demos per song, so a change wasn’t saved. Reload to see what’s on the server.' : 'A change couldn’t be saved to your account: ' + m.slice(0, 120));
+          if (/at most \d+ (demos|songs|WAV)/i.test(m)) {
+            toast(m.replace(/^.*?(Each song|Your account)/, '$1') + ', so a change wasn’t saved.');
+          } else {
+            if (!S.syncErrShown) { S.syncErrShown = true; toast('Some changes are waiting to sync because the server refused them: ' + m.slice(0, 120) + '. They’re kept on this device and will try again.'); }
+            S.syncBlocked = true; throw new Error('blocked');
+          }
         }
         await outboxRemoveIf(it.key, it.at);
         S.offline = false;
       }
     } while (flushAgain);
-  } catch (e) { if (e.message !== 'offline') console.error(e); }
+  } catch (e) { if (e.message !== 'offline' && e.message !== 'blocked') console.error(e); }
   finally { flushing = false; S.unsynced = (await outboxAll()).length; updateChip(); }
 }
 let flushTimer = 0;
@@ -2963,6 +3016,129 @@ function limitsHtml(){
     <div><dt>Cloud storage</dt><dd>${u ? '1.5 GB' : '1 GB'}</dd></div></dl>`;
 }
 
+/* ---------- reviewing a bulk upload before anything is added ---------- */
+const TAG_SUGGESTIONS = ['Acoustic', 'Live', 'Rough', 'Final', 'Alt take', 'Remix', 'Stripped', 'Clean', 'Explicit'];
+const normTag = t => String(t || '').trim().replace(/\s+/g, ' ').slice(0, 30);
+function reviewUpload(items){
+  return new Promise(resolve => {
+    const songs = [...S.songs.values()].filter(x => !x.deletedAt).sort((a, b) => a.title.localeCompare(b.title));
+    const rows = items.map(it => {
+      let dest = 'purg', check = false;
+      if (it.match.kind === 'auto') dest = 'song:' + it.match.id;
+      else if (it.match.kind === 'ask' && it.match.cands[0]) { dest = 'song:' + it.match.cands[0].id; check = true; }
+      const low = ' ' + String(it.title).toLowerCase().replace(/[_\-.]+/g, ' ') + ' ';
+      const tags = ['Acoustic', 'Live', 'Stripped', 'Remix', 'Clean', 'Explicit'].filter(t => low.includes(' ' + t.toLowerCase() + ' '));
+      return {it, dest, check, name:it.title, label:it.label || 'Demo', tags, sel:false};
+    });
+    S.review = {rows, songs, resolve, last:-1};
+    openDrawer('review', `Review ${rows.length} file${rows.length === 1 ? '' : 's'}`, reviewHtml(), true);
+  });
+}
+function reviewDestOptions(r){
+  const R = S.review, nt = guessTitle(r.it);
+  const opts = R.songs.map(x => `<option value="song:${esc(x.id)}" ${r.dest === 'song:' + x.id ? 'selected' : ''}>${esc(x.title)}</option>`).join('');
+  return `<option value="purg" ${r.dest === 'purg' ? 'selected' : ''}>Song purgatory</option>
+    <option value="new:${esc(nt)}" ${r.dest === 'new:' + nt ? 'selected' : ''}>New song “${esc(nt)}”</option>
+    ${opts ? `<optgroup label="Your songs">${opts}</optgroup>` : ''}
+    <option value="skip" ${r.dest === 'skip' ? 'selected' : ''}>Don’t add</option>`;
+}
+function reviewHtml(){
+  const R = S.review, n = R.rows.filter(r => r.sel).length, adding = R.rows.filter(r => r.dest !== 'skip').length, checks = R.rows.filter(r => r.check && r.dest.startsWith('song:')).length;
+  const labels = [...new Set([...LABEL_NAMES, ...R.rows.map(r => r.label)])];
+  return `<p class="hint" style="margin:0 0 12px">Check where each file goes and fix names. Select several to tag, label or move them together. Words like “acoustic” or “live” in a file name are tagged for you.${checks ? ` <b>${checks} ${checks === 1 ? 'file is a guess' : 'files are guesses'}</b>, marked “Check.”` : ''}</p>
+    <div class="rv-bar" role="toolbar" aria-label="Selected files">
+      <label class="check"><input type="checkbox" data-field="rv-all" ${n && n === R.rows.length ? 'checked' : ''} aria-label="Select all">${n ? `${n} selected` : 'Select all'}</label>
+      <button class="btn ghost" data-act="rv-tag" ${n ? '' : 'disabled'}>Add tag</button>
+      <button class="btn ghost" data-act="rv-label" ${n ? '' : 'disabled'}>Set label</button>
+      <button class="btn ghost" data-act="rv-move" ${n ? '' : 'disabled'}>Move to</button>
+      <button class="btn ghost" data-act="rv-rename" ${n ? '' : 'disabled'}>Rename</button>
+      <button class="btn ghost" data-act="rv-untag" ${n ? '' : 'disabled'}>Clear tags</button>
+    </div>
+    <datalist id="rvLabels">${labels.map(l => `<option value="${esc(l)}">`).join('')}</datalist>
+    <ul class="rv-list">${R.rows.map((r, i) => {
+      const audio = r.it.kind === 'audio';
+      return `<li class="rv-row${r.sel ? ' sel' : ''}${r.dest === 'skip' ? ' skip' : ''}" data-i="${i}">
+        <input type="checkbox" class="rv-pick" data-field="rv-sel" ${r.sel ? 'checked' : ''} aria-label="Select ${esc(r.it.name)}">
+        <div class="rv-main">
+          <div class="rv-top"><span class="kind">${esc(extOf(r.it.name))}</span><input type="text" class="rv-name" data-field="rv-name" value="${esc(r.name)}" aria-label="Name for ${esc(r.it.name)}">${r.check && r.dest.startsWith('song:') ? '<span class="rv-check">Check</span>' : ''}</div>
+          <small class="rv-file">${esc(r.it.name)}, ${esc(fmtStamp(r.it.date))}</small>
+          <div class="rv-fields">
+            <label class="rv-f">Goes to<select data-field="rv-dest">${reviewDestOptions(r)}</select></label>
+            ${audio ? `<label class="rv-f">Label<input type="text" list="rvLabels" data-field="rv-label-one" value="${esc(r.label)}"></label>` : ''}
+          </div>
+          <div class="rv-tags">${r.tags.map((t, k) => `<span class="tagchip">${esc(t)}<button class="tagx" data-act="rv-tag-x" data-k="${k}" aria-label="Remove tag ${esc(t)}">${ICON.close}</button></span>`).join('')}<button class="linkish" data-act="rv-tag-one">+ Tag</button></div>
+        </div>
+      </li>`; }).join('')}</ul>
+    <div class="rv-foot"><button class="btn" data-act="rv-cancel">Cancel</button><button class="btn primary" data-act="rv-commit" ${adding ? '' : 'disabled'}>Add ${adding} file${adding === 1 ? '' : 's'}</button></div>`;
+}
+function refreshReview(){ if (S.layer !== 'review') return; const b = $('#drawerBody'); const st = b ? b.scrollTop : 0; refreshDrawer(reviewHtml()); const b2 = $('#drawerBody'); if (b2) b2.scrollTop = st; }
+function reviewSelected(){ return S.review.rows.filter(r => r.sel); }
+function reviewPick(anchor, title, choices, onPick, custom){
+  const pop = document.createElement('div'); pop.className = 'popover share-pop rv-pop'; pop.setAttribute('role', 'menu');
+  pop.innerHTML = `<p class="note"><b>${esc(title)}</b></p>${custom ? `<div class="add-row" style="padding:0 8px 6px"><input type="text" data-rv-custom placeholder="${esc(custom)}" aria-label="${esc(custom)}"><button class="btn" data-rv-ok>Add</button></div>` : ''}${choices.map((c, k) => `<button class="mi" data-rv-c="${k}">${esc(c.label)}</button>`).join('')}`;
+  document.body.appendChild(pop);
+  const r = anchor.getBoundingClientRect();
+  pop.style.zIndex = 62; pop.style.maxHeight = '340px'; pop.style.overflow = 'auto';
+  pop.style.left = Math.max(10, Math.min(window.innerWidth - pop.offsetWidth - 10, r.left)) + 'px';
+  const below = r.bottom + 6; pop.style.top = (below + pop.offsetHeight > window.innerHeight - 10 ? Math.max(10, r.top - pop.offsetHeight - 6) : below) + 'px';
+  const close = () => { pop.remove(); document.removeEventListener('click', off, true); };
+  const off = e => { if (!e.target.closest('.rv-pop') && e.target !== anchor) close(); };
+  setTimeout(() => document.addEventListener('click', off, true), 0);
+  pop.addEventListener('click', e => {
+    const c = e.target.closest('[data-rv-c]'); if (c) { close(); onPick(choices[+c.dataset.rvC].value); return; }
+    if (e.target.closest('[data-rv-ok]')) { const v = pop.querySelector('[data-rv-custom]').value; if (normTag(v)) { close(); onPick(v); } }
+  });
+  pop.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-rv-custom]')) { e.preventDefault(); e.stopPropagation(); pop.querySelector('[data-rv-ok]').click(); } if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+  const f = pop.querySelector('[data-rv-custom]') || pop.querySelector('button'); f && f.focus();
+}
+function addTagTo(rows, t){ t = normTag(t); if (!t) return; rows.forEach(r => { if (!r.tags.some(x => x.toLowerCase() === t.toLowerCase())) r.tags.push(t); }); refreshReview(); }
+function renameSelected(anchor){
+  const rows = reviewSelected(); if (!rows.length) return;
+  const host = document.createElement('div');
+  host.innerHTML = `<div class="scrim" style="z-index:63"></div><div class="modal" style="z-index:64" role="dialog" aria-modal="true" aria-labelledby="rnH"><h2 id="rnH">Rename ${rows.length} file${rows.length > 1 ? 's' : ''}</h2>
+    <label class="f" style="margin-bottom:10px">Name<input type="text" data-n value="${esc(rows[0].name)}"></label>
+    ${rows.length > 1 ? '<label class="check" style="margin-bottom:16px"><input type="checkbox" data-num checked>Number them (1, 2, 3…)</label>' : ''}
+    <div class="row"><button class="btn" data-c="0">Cancel</button><button class="btn primary" data-c="1">Rename</button></div></div>`;
+  document.body.appendChild(host);
+  const n = host.querySelector('[data-n]'); setTimeout(() => { n.focus(); n.select(); }, 20);
+  const done = ok => {
+    if (ok && n.value.trim()) { const num = host.querySelector('[data-num]'); rows.forEach((r, k) => { r.name = (num && num.checked) ? `${n.value.trim()} ${k + 1}` : n.value.trim(); }); refreshReview(); }
+    host.remove();
+  };
+  host.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) done(b.dataset.c === '1'); else if (e.target.classList.contains('scrim')) done(false); });
+  host.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); done(false); } if (e.key === 'Enter') { e.preventDefault(); done(true); } });
+}
+function reviewClick(act, b){
+  const R = S.review; if (!R) return false;
+  const row = () => R.rows[+b.closest('.rv-row').dataset.i];
+  switch (act) {
+    case 'rv-tag': reviewPick(b, 'Add a tag', TAG_SUGGESTIONS.map(t => ({label:t, value:t})), v => addTagTo(reviewSelected(), v), 'Your own tag'); return true;
+    case 'rv-tag-one': { const r = row(); reviewPick(b, 'Add a tag', TAG_SUGGESTIONS.map(t => ({label:t, value:t})), v => addTagTo([r], v), 'Your own tag'); return true; }
+    case 'rv-tag-x': { const r = row(); r.tags.splice(+b.dataset.k, 1); refreshReview(); return true; }
+    case 'rv-untag': reviewSelected().forEach(r => { r.tags = []; }); refreshReview(); return true;
+    case 'rv-label': reviewPick(b, 'Set label', LABEL_NAMES.map(t => ({label:t, value:t})), v => { reviewSelected().forEach(r => { if (r.it.kind === 'audio') r.label = normTag(v) || 'Demo'; }); refreshReview(); }, 'Your own label'); return true;
+    case 'rv-move': {
+      const nt = guessTitle(reviewSelected()[0].it);
+      const ch = [{label:'Song purgatory', value:'purg'}, {label:`New song “${nt}”`, value:'new:' + nt}, ...R.songs.map(x => ({label:x.title, value:'song:' + x.id})), {label:'Don’t add', value:'skip'}];
+      reviewPick(b, 'Move selected to', ch, v => { reviewSelected().forEach(r => { r.dest = v; r.check = false; }); refreshReview(); });
+      return true;
+    }
+    case 'rv-rename': renameSelected(b); return true;
+    case 'rv-cancel': { const res = R.resolve; S.review = null; closeLayer(); res(null); return true; }
+    case 'rv-commit': { const res = R.resolve, rows = R.rows; S.review = null; closeLayer(); res(rows); return true; }
+  }
+  return false;
+}
+function reviewChange(f, el){
+  const R = S.review; if (!R) return false;
+  const li = el.closest('.rv-row'), r = li ? R.rows[+li.dataset.i] : null;
+  if (f === 'rv-all') { R.rows.forEach(x => { x.sel = el.checked; }); refreshReview(); return true; }
+  if (f === 'rv-sel' && r) { r.sel = el.checked; refreshReview(); return true; }
+  if (f === 'rv-dest' && r) { r.dest = el.value; r.check = false; refreshReview(); return true; }
+  if (f === 'rv-label-one' && r) { r.label = normTag(el.value) || 'Demo'; return true; }
+  return false;
+}
+
 /* ---------- quick tour ---------- */
 const TOUR = [
   {title:'Welcome to bridgework', text:'Here’s a quick look around. It takes about a minute, and you can skip it anytime.'},
@@ -3220,10 +3396,11 @@ function applyLyricsDoc(song, it){
 async function placeItem(song, it){
   const blob = it.blob || S.blobs.get(it.id);
   if (it.kind === 'audio') {
-    const d = {id:it.id, name:it.title, file:it.name, type:it.type, size:it.size, at:Date.now(), date:it.date, dateSource:it.dateSource, by:S.acting, duration:0, label:it.label || 'Demo', explicitV:it.explicitV || null};
+    const d = {id:it.id, name:it.title, file:it.name, type:it.type, size:it.size, at:Date.now(), date:it.date, dateSource:it.dateSource, by:S.acting, duration:0, label:it.label || 'Demo', explicitV:it.explicitV || null, tags:(it.tags || []).slice()};
     if (blob) { putBlob(d.id, blob); d.duration = await audioDuration(blob); }
     d.v = nextVersion(song, d.label);
     song.demos.push(d); saveSong(song);
+    recordEvent(song, `Added ${demoTag(song, d)}: ${d.name}`, {demoId:d.id, file:d.file || ''});
     if (S.where === 'cloud') setTimeout(enqueueDemoUploads, 300);
     if (blob) setTimeout(() => queueAnalysis(song.id, d.id), 600);
     return 'Demos, ' + demoTag(song, d);
@@ -3238,7 +3415,7 @@ async function placeItem(song, it){
 }
 function purgRecord(it){
   return {id:it.id, name:it.name, title:it.title, type:it.type, size:it.size, kind:it.kind, at:it.at, date:it.date, dateSource:it.dateSource, metaTitle:it.metaTitle || null,
-    label:it.label || null, explicitV:it.explicitV || null, core:it.core || '',
+    label:it.label || null, explicitV:it.explicitV || null, core:it.core || '', tags:(it.tags || []).slice(),
     sections:it.sections ? it.sections.slice(0, 40).map(s => ({type:s.type, text:s.text.slice(0, 4000), guessed:!!s.guessed})) : null};
 }
 function askWhich(it, left, same){
@@ -3275,22 +3452,20 @@ async function bulkUpload(files){
   for (let i = 0; i < files.length; i++) { const p = $('#bulkProg'); if (p) p.textContent = `Reading ${i + 1} of ${files.length}: ${files[i].name}`; items.push(await analyzeFile(files[i])); }
   const songs = [...S.songs.values()].filter(s => !s.deletedAt && s.title.trim() && s.title !== 'Untitled song');
   items.forEach(it => { it.match = classifyTok(it.tok, it.metaTitle ? tokenize(it.metaTitle) : null, songs); });
-  const asks = items.filter(it => it.match.kind === 'ask');
-  for (const it of asks) {
-    if (it.decision) continue;
-    const left = asks.filter(x => !x.decision).length;
-    const same = it.core ? asks.filter(x => !x.decision && x !== it && x.core === it.core).length : 0;
-    it.decision = await askWhich(it, left, same);
-    if (it.decision.applyAll && it.core) asks.forEach(x => { if (!x.decision && x.core === it.core) x.decision = {...it.decision}; });
-  }
+  const plan = await reviewUpload(items);
+  if (!plan) { toast('Nothing was added.'); return; }
+  openDrawer('bulk', 'Adding files', '<p class="hint" id="bulkProg">Adding files…</p>');
   const created = new Map(), results = [];
-  items.sort((a, b) => a.date - b.date);
-  for (const it of items) {
-    if (it.match.kind === 'auto') it.target = S.songs.get(it.match.id) || null;
-    else if (it.decision && it.decision.to === 'song') it.target = S.songs.get(it.decision.id) || null;
-    else if (it.decision && it.decision.to === 'new') { const k = it.decision.title.toLowerCase(); it.target = created.get(k) || createSongNamed(it.decision.title); if (it.target) created.set(k, it.target); }
+  for (const r of plan) {
+    const it = r.it; it.title = r.name.trim() || it.title; it.tags = r.tags.slice(); if (it.kind === 'audio') it.label = r.label || 'Demo';
+    if (r.dest === 'skip') { it.skip = true; continue; }
+    if (r.dest.startsWith('song:')) it.target = S.songs.get(r.dest.slice(5)) || null;
+    else if (r.dest.startsWith('new:')) { const t = r.dest.slice(4), k = t.toLowerCase(); it.target = created.get(k) || createSongNamed(t); if (it.target) created.set(k, it.target); }
     else it.target = null;
   }
+  for (let k = items.length - 1; k >= 0; k--) if (items[k].skip) items.splice(k, 1);
+  if (!items.length) { closeLayer(); toast('Nothing was added.'); return; }
+  items.sort((a, b) => a.date - b.date);
   { const fit = await fitWavLimit(items.filter(it => it.target && it.kind === 'audio'), it => it.target); fit.skipped.forEach(it => { it.target = null; }); }
   const bySong = new Map();
   items.filter(it => it.target && it.kind === 'audio').forEach(it => { if (!bySong.has(it.target)) bySong.set(it.target, []); bySong.get(it.target).push(it); });
@@ -3440,7 +3615,7 @@ function shareHtml(s){
         <select id="shareLevel" aria-label="Access level">${Object.entries(LEVELS).map(([k, v]) => `<option value="${k}" ${k === ex.level ? 'selected' : ''}>${v.name}</option>`).join('')}</select>
         <div class="full"><label class="check"><input type="checkbox" id="shareSend" ${ex.send ? 'checked' : ''}>Email them an invite</label><button class="btn primary" data-act="share-add">Add person</button></div>
       </div>
-      <p class="hint">Try maya@example.com or jordan@example.com, then use the button at the top right to preview the song as them.</p>
+      ${S.where === 'cloud' ? '' : '<p class="hint">Try maya@example.com or jordan@example.com, then use the button at the top right to preview the song as them.</p>'}
       <ul class="levels">${Object.values(LEVELS).map(v => `<li><b>${esc(v.name)}:</b> ${esc(v.desc)}</li>`).join('')}</ul>
     </section>
     <section><h3>Share links</h3>
@@ -3469,33 +3644,44 @@ function importHtml(){
       ${pv.length ? `<div class="export-row" style="margin-top:14px"><button class="btn primary" data-act="imp-apply" data-mode="replace">Replace lyrics</button><button class="btn" data-act="imp-apply" data-mode="append">Add to the end</button></div><p class="hint">Replacing is safe: the current lyrics stay in History.</p>` : '<p class="hint">Nothing to import. Check that the file has text in it.</p>'}` : ''}`;
 }
 async function historyHtml(s){
-  const list = await loadVersions(s);
-  if (!list.length) return '<p class="hint">No versions yet. Versions are saved as you write.</p>';
+  const all = await loadVersions(s);
+  if (!all.length) return '<p class="hint">No versions yet. Versions are saved as you write.</p>';
+  const filt = S.histFilter || 'all';
+  const list = all.filter(x => filt === 'all' || (filt === 'demos' ? x.kind === 'event' : x.kind !== 'event'));
+  const lyricList = all.filter(x => x.kind !== 'event');
+  const seg = `<div class="seg" role="group" aria-label="Show" style="margin:0 0 12px">${[['all', 'Everything'], ['lyrics', 'Lyrics'], ['demos', 'Demos']].map(([k, n]) => `<button data-act="hist-filter" data-v="${k}" aria-pressed="${filt === k}">${n}</button>`).join('')}</div>`;
+  if (!list.length) return seg + `<p class="hint">${filt === 'demos' ? 'No demo changes yet. Adding, replacing or deleting a demo shows up here.' : 'No lyric versions yet.'}</p>`;
   if (!S.histSel || !list.find(v => v.id === S.histSel)) S.histSel = list[0].id;
-  const idx = list.findIndex(v => v.id === S.histSel), v = list[idx], prev = list[idx + 1];
-  const flags = changedLineFlags(prev ? prev.sections : [], v.sections || []);
-  const ah = colorFor(s, v.author);
-  const authors = [...new Set(list.map(x => x.author))];
+  const v = list.find(x => x.id === S.histSel);
+  const authors = [...new Set(all.map(x => x.author))];
   let lastDay = '';
   const items = list.map(x => {
     const dl = dayLabel(x.at); const head = dl !== lastDay ? `<li class="hist-day">${esc(dl)}</li>` : ''; lastDay = dl;
-    const p = person(x.author);
-    return head + `<li><button data-act="hist-sel" data-id="${esc(x.id)}" aria-pressed="${x.id === v.id}" style="--h:${colorFor(s, x.author)}"><span class="swatch"></span>${avatarImg(p, 'sm')}<span><b>${esc(fmtTime(x.at))}</b><small>${esc(p.name)}${x.note ? '. ' + esc(x.note) : ''}</small></span></button></li>`;
+    const p = person(x.author), ev = x.kind === 'event';
+    return head + `<li><button data-act="hist-sel" data-id="${esc(x.id)}" aria-pressed="${x.id === v.id}" style="--h:${colorFor(s, x.author)}"><span class="swatch"></span>${avatarImg(p, 'sm')}<span><b>${esc(fmtTime(x.at))}${ev ? ' <span class="kind">Demo</span>' : ''}</b><small>${esc(p.name)}${x.note ? '. ' + esc(x.note) : ''}</small></span></button></li>`;
   }).join('');
-  const counts = {};
-  const body = (v.sections || []).map((sec, si) => {
-    counts[sec.type] = (counts[sec.type] || 0) + 1;
-    return `<div class="vsec" style="${typeStyle(sec.type)}"><span class="lab">${esc(sec.type)}</span>${String(sec.text || '').split('\n').map((l, li) => `<div class="vline ${flags[si] && flags[si][li] ? 'changed' : ''}" style="--ah:${ah}">${esc(l)}</div>`).join('')}</div>`;
-  }).join('') || '<p class="hint">This version had no lyrics.</p>';
   const P = perms(s);
-  return `<div class="who-legend">${authors.map(a => `<span style="--h:${colorFor(s, a)}"><i></i>${esc(person(a).name)}</span>`).join('')}</div>
-    <div class="hist"><ol class="hist-list">${items}</ol>
-    <div class="hist-view"><div class="vh">${avatarImg(person(v.author))}<div class="t"><b>${esc(person(v.author).name)}</b><small>${esc(fmtStamp(v.at))}. Highlighted lines are new in this version.</small></div>
-      ${P.edit && idx > 0 ? `<button class="btn" data-act="hist-restore" data-id="${esc(v.id)}">Restore this version</button>` : idx === 0 ? '<span class="chip">Current</span>' : ''}</div>
+  let view;
+  if (v.kind === 'event') {
+    const d = v.demoId && s.demos.find(x => x.id === v.demoId && !x.deletedAt);
+    view = `<div class="vh">${avatarImg(person(v.author))}<div class="t"><b>${esc(person(v.author).name)}</b><small>${esc(fmtStamp(v.at))}</small></div></div>
+      <p style="margin:0 0 12px">${esc(v.note || 'Demo change')}</p>
+      ${v.file ? `<p class="hint" style="margin:0 0 12px">File: ${esc(v.file)}</p>` : ''}
+      ${d ? `<button class="btn" data-act="hist-open-demo" data-d="${esc(d.id)}">Open it on the Demos tab</button>` : v.demoId ? '<p class="hint" style="margin:0">That demo isn’t in the song anymore.</p>' : ''}`;
+  } else {
+    const li = lyricList.indexOf(v), prev = lyricList[li + 1];
+    const flags = changedLineFlags(prev ? prev.sections : [], v.sections || []), ah = colorFor(s, v.author);
+    const body = (v.sections || []).map((sec, si) => `<div class="vsec" style="${typeStyle(sec.type)}"><span class="lab">${esc(sec.type)}</span>${String(sec.text || '').split('\n').map((l, k) => `<div class="vline ${flags[si] && flags[si][k] ? 'changed' : ''}" style="--ah:${ah}">${esc(l)}</div>`).join('')}</div>`).join('') || '<p class="hint">This version had no lyrics.</p>';
+    view = `<div class="vh">${avatarImg(person(v.author))}<div class="t"><b>${esc(person(v.author).name)}</b><small>${esc(fmtStamp(v.at))}. Highlighted lines are new in this version.</small></div>
+      ${P.edit && li > 0 ? `<button class="btn" data-act="hist-restore" data-id="${esc(v.id)}">Restore this version</button>` : li === 0 ? '<span class="chip">Current</span>' : ''}</div>
       ${v.title && v.title !== s.title ? `<p class="hint" style="margin:0 0 10px">Title then: “${esc(v.title)}”</p>` : ''}
-      ${body}</div></div>
-    <p class="hint">A version is saved at most every 15 minutes per person, and only when something changed. Restoring adds a new version, so nothing is lost.</p>`;
+      ${body}`;
+  }
+  return `${seg}<div class="who-legend">${authors.map(a => `<span style="--h:${colorFor(s, a)}"><i></i>${esc(person(a).name)}</span>`).join('')}</div>
+    <div class="hist"><ol class="hist-list">${items}</ol><div class="hist-view">${view}</div></div>
+    <p class="hint">Lyrics are saved at most every 15 minutes per person, and only when something changed. Demo changes are listed as they happen. Restoring lyrics adds a new version, so nothing is lost.</p>`;
 }
+
 async function openHistory(s){
   openDrawer('history', 'Version history', '<p class="hint">Loading versions…</p>', true);
   flushAll();
@@ -3520,6 +3706,7 @@ function rerenderKeepScroll(){ const y = window.scrollY; render(); window.scroll
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const act = b.dataset.act; const s = curSong();
+  if (act.startsWith('rv-') && reviewClick(act, b)) return;
   switch (act) {
     case 'noop': return;
     case 'close-layer': closeLayer(); return;
@@ -3868,10 +4055,12 @@ document.addEventListener('click', async e => {
       if (over.some(x => x._incoming)) { toast(`This demo is older than the ${demoCap()} this song keeps, so it can’t come back.`); return; }
       if (isWavName(d.file, d.type) && wavCount(s) + 1 > wavCap()) { toast(`This song already has ${wavCap()} WAV demos, so this one can’t come back.`); return; }
       if (existing.length && !await confirmDemoRemoval(existing.map(x => ({song:s, demo:x})), {newCount:1})) return;
-      existing.forEach(x => removeDemoForGood(s, x)); d.deletedAt = null; S.view.demoId = d.id; saveSong(s); rerenderKeepScroll(); return;
+      existing.forEach(x => removeDemoForGood(s, x)); d.deletedAt = null; S.view.demoId = d.id; saveSong(s); recordEvent(s, `Restored ${demoTag(s, d)}: ${d.name}`, {demoId:d.id}); rerenderKeepScroll(); return;
     }
     /* drawers */
     case 'history': S.histSel = null; openHistory(s); return;
+    case 'hist-filter': S.histFilter = b.dataset.v; S.histSel = null; refreshDrawer(await historyHtml(s)); return;
+    case 'hist-open-demo': closeLayer(); S.view.tab = 'demos'; S.view.demoId = b.dataset.d; rerenderKeepScroll(); return;
     case 'hist-sel': S.histSel = b.dataset.id; refreshDrawer(await historyHtml(s)); return;
     case 'hist-restore': {
       const v = (S.versions.get(s.id) || []).find(x => x.id === b.dataset.id); if (!v) return;
@@ -3934,6 +4123,7 @@ document.addEventListener('click', async e => {
 document.addEventListener('input', e => {
   const el = e.target, f = el.dataset && el.dataset.field;
   if (f === 'un-check') { checkUsernameField(el); return; }
+  if (f === 'rv-name' && S.review) { const li = el.closest('.rv-row'); if (li) S.review.rows[+li.dataset.i].name = el.value; return; }
   if (el.id === 'chatInput') { el.style.height = 'auto'; el.style.height = Math.min(140, el.scrollHeight) + 'px'; return; }
   if (el.id === 'search') { S.search = el.value; const pos = el.selectionStart; render(); const n = $('#search'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } return; }
   if (el.id === 'pasteBox' && S.importDraft) { S.importDraft.text = el.value; return; }
@@ -3951,6 +4141,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', async e => {
   const el = e.target, f = el.dataset && el.dataset.field; if (!f) return;
   const s = curSong();
+  if (f.startsWith('rv-') && reviewChange(f, el)) return;
   if (f === 'acct-perlabel') {
     const on = el.checked; const {error} = await sbq(SB.rpc('set_per_label', {turn_on:on}));
     if (error) { el.checked = !on; toast('Couldn’t change it. Check your connection and try again.'); return; }
@@ -3968,6 +4159,7 @@ document.addEventListener('change', async e => {
   if (f === 'li-done' || f === 'wf-done') { const ctx = listCtx(f.slice(0, 2)); const i = +el.closest('.item').dataset.i; ctx.arr[i].done = el.checked; ctx.save(); rerenderKeepScroll(); return; }
   if (f === 'info' && s && el.tagName === 'SELECT') { s.info[el.dataset.k] = el.value; saveSong(s); return; }
   if (f === 'demo-pick') { S.view.demoId = el.value; rerenderKeepScroll(); return; }
+  if (f === 'demo-tags' && s) { const d = s.demos.find(x => x.id === S.view.demoId); if (d) { d.tags = [...new Set(el.value.split(',').map(normTag).filter(Boolean))]; saveSong(s); rerenderKeepScroll(); } return; }
   if (f === 'demo-label' && s) {
     const d = s.demos.find(x => x.id === S.view.demoId); if (!d) return;
     const nl = el.value.trim() || 'Demo';
@@ -3979,7 +4171,7 @@ document.addEventListener('change', async e => {
       if (ex.length && !await confirmDemoRemoval(ex.map(x => ({song:s, demo:x})), {intro:`Each label keeps its ${demoCap()} newest demos. Moving this one to “${nl}” removes this demo for good:`})) { el.value = d.label; return; }
       ex.forEach(x => removeDemoForGood(s, x));
     }
-    const v = nextVersion(s, nl); d.label = nl; d.v = v; saveSong(s); rerenderKeepScroll(); return;
+    const before = demoTag(s, d); const v = nextVersion(s, nl); d.label = nl; d.v = v; saveSong(s); recordEvent(s, `Relabeled ${before} as ${demoTag(s, d)}`, {demoId:d.id}); rerenderKeepScroll(); return;
   }
   if (f === 'demo-date' && s) { const d = s.demos.find(x => x.id === S.view.demoId); const t = Date.parse(el.value); if (d && t) { d.date = t; d.dateSource = 'edited'; saveSong(s); rerenderKeepScroll(); toast('Date changed'); } return; }
   if (f === 'exp-demo') { S.exportOpts.demo = el.value; return; }
