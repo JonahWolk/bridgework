@@ -32,7 +32,7 @@ Back up often. Tap your name in the top right corner and choose **Back up everyt
 
 ## Updating
 
-When you change the files on GitHub, open `sw.js` and raise the number in `bridgework-v7` (to v8, v9 and so on). That tells installed copies to download the new version. Your songs aren't affected.
+When you change the files on GitHub, open `sw.js` and raise the number in `bridgework-v9` (to v10, v11 and so on). That tells installed copies to download the new version. Your songs aren't affected.
 
 ## What's included
 
@@ -52,7 +52,7 @@ bridgework can use free accounts so songs sync between devices. Setup is describ
 - Add friends by username, accept or decline requests, chat, and send each other lyrics. The bell at the top shows new requests and messages, live. Only friends can message you.
 - With cloud storage set up (see `SETUP-STORAGE.md`), demos sync between devices, friends can play demos and clips you send, and zipped DAW projects are backed up in each song's Projects tab.
 - bridgework suggests each demo's key and tempo by listening to it on your device. You can use or ignore the suggestion.
-- Each song keeps its 3 newest demos. Accounts with the unlock code can switch to 3 per label instead.
+- Account limits: 20 songs, 5 demos per song (newest kept), 2 WAV demos and 1 GB of storage. An unlock code raises these to 40 songs, 10 demos per song, 4 WAV demos and 1.5 GB. Extra WAV files can be converted to MP3 when they're added.
 - New accounts get a short, skippable tour. Anyone can replay it from the menu under their name.
 - You can still choose "Use bridgework without an account" to keep everything on one device.
 

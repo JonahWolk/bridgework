@@ -58,3 +58,7 @@ In Supabase, go to **Authentication**, then **Users**. Everyone who has signed u
 ## Cloud storage for demos and projects
 
 After accounts work, follow `SETUP-STORAGE.md` to add Backblaze storage.
+
+## Account limits
+
+Run `supabase-update-4.sql` in the SQL Editor (after the storage update). It sets the limits: 20 songs, 5 demos per song, 2 WAV demos and 1 GB for regular accounts; 40 songs, 10 demos per song, 4 WAV demos and 1.5 GB for accounts that enter the unlock code.

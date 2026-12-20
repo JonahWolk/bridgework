@@ -487,6 +487,10 @@ body.dragging::after{content:"Drop to sort these files";position:fixed;left:50%;
 .tour-card .tour-step{font-size:12px;color:var(--ink-3);margin:0 0 4px}
 .tour-card .row{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 
+.limits{margin:0;display:grid;gap:0}
+.limits div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.limits dt{color:var(--ink-2)}
+.limits dd{margin:0;font-weight:600}
 /* phones */
 @media (max-width:560px){
   .grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:24px 26px;padding-right:12px}
@@ -1209,6 +1213,7 @@ function newSong(title = 'Untitled song'){
   });
 }
 function createSong(){
+  if (!songRoom()) { songCapToast(); return; }
   const s = newSong(); S.songs.set(s.id, s);
   recordVersion(s, {note:'Created'}); saveSong(s, true);
   go({name:'song', id:s.id, tab:'lyrics'});
@@ -1412,9 +1417,9 @@ function renderDemos(s, P){
   const labels = [...new Set([...LABEL_NAMES, ...s.demos.map(d => d.label).filter(Boolean)])];
   const deleted = del.length ? `<details class="deleted"><summary>Deleted demos (${del.length})</summary><ul>${del.map(d => `<li><span>${esc(d.name)}</span><button class="btn ghost" data-act="demo-restore" data-id="${esc(d.id)}">Restore</button></li>`).join('')}</ul></details>` : '';
   return `<div class="dropzone" id="dropzone">
-      <p>${isTouch() ? 'Add audio files.' : 'Drop audio here, or choose files.'} Labels like vocals, instrumental or mixed are read from the file name, and each label numbers its own versions as they’re added. Each song keeps its ${DEMO_CAP} newest demos${perLabelMode() ? ' per label' : ''}.</p>
+      <p>${isTouch() ? 'Add audio files.' : 'Drop audio here, or choose files.'} Labels like vocals, instrumental or mixed are read from the file name, and each label numbers its own versions as they’re added. Each song keeps its ${demoCap()} newest demos${perLabelMode() ? ' per label' : ''}.</p>
       <button class="btn primary" data-act="demo-add">${ICON.plus}Add demos</button>
-      <p class="hint" style="margin-top:10px">MP3, WAV, M4A, AIFF and other common formats. ${onDevice() ? 'Audio is saved on this device.' : 'In this preview, audio stays for this visit only; names, labels and dates are saved.'}</p>
+      <p class="hint" style="margin-top:10px">MP3, WAV, M4A, AIFF and other common formats. ${onDevice() ? 'Audio is saved on this device.' : filesOn() ? 'Demos upload to cloud storage, so they play on all your devices.' : S.where === 'cloud' ? 'Audio stays on the device you add it on.' : 'In this preview, audio stays for this visit only; names, labels and dates are saved.'}</p>
     </div>
     ${live.length ? `<div class="demo-grid">
       <div class="player">
@@ -1427,7 +1432,7 @@ function renderDemos(s, P){
         <p class="info">Dated ${esc(fmtStamp(demoDate(sel)))}, ${esc(DATE_SRC[sel.dateSource || 'upload'])}. Uploaded ${esc(fmtStamp(sel.at))} by ${esc(person(sel.by || 'you').name)}${sel.size ? ', ' + fmtBytes(sel.size) : ''}${sel.duration ? ', ' + fmtDur(sel.duration) : ''}.</p>
         ${detectDemoLine(s, sel, P, !!(url || cloudId))}
         ${P.edit ? `<label class="check" style="margin:-4px 0 12px">Change date<input type="datetime-local" data-field="demo-date" value="${toLocalInput(demoDate(sel))}"></label>` : ''}
-        ${url ? `<audio controls preload="metadata" src="${esc(url)}"></audio>` : cloudId ? `<audio controls preload="metadata" data-cloud="${esc(cloudId)}"></audio>` : `<div class="missing">The audio for this demo isn’t in this visit. ${P.demos ? '<button class="linkish" data-act="demo-relink">Choose the file again</button> to play it.' : ''}</div>`}
+        ${url ? `<audio controls preload="metadata" src="${esc(url)}"></audio>` : cloudId ? `<audio controls preload="metadata" data-cloud="${esc(cloudId)}"></audio>` : `<div class="missing">${S.where === 'cloud' ? 'This demo’s audio is only on the device it was added on. Open bridgework there and it uploads by itself, or' : 'The audio for this demo isn’t in this visit.'} ${P.demos ? `<button class="linkish" data-act="demo-relink">${S.where === 'cloud' ? 'choose the file again here' : 'Choose the file again'}</button> to play it.` : ''}</div>`}
         <div class="row">
           ${P.exp && (url || cloudId) ? `<button class="btn" data-act="export" data-demo="${esc(sel.id)}">${ICON.export}Export this demo</button>` : ''}
           ${P.edit ? `<button class="btn ghost danger" data-act="demo-del">${ICON.trash}Delete</button>` : ''}
@@ -1567,6 +1572,7 @@ async function addDemoFiles(song, files){
   const items = [];
   for (const f of ok) items.push(await analyzeFile(f));
   items.sort((a, b) => a.date - b.date);
+  { const fit = await fitWavLimit(items); const keep = fit.keep.slice(); items.length = 0; items.push(...keep); if (!items.length) return; }
   const over = demoOverflow(song, items.map(asIncoming)), drop = new Set(over.filter(d => d._incoming).map(d => d.id)), existing = over.filter(d => !d._incoming);
   if (existing.length && !await confirmDemoRemoval(existing.map(d => ({song, demo:d})), {newCount:items.length, skipped:items.filter(it => drop.has(it.id)).map(item => ({song, item}))})) return;
   existing.forEach(d => removeDemoForGood(song, d));
@@ -1577,7 +1583,7 @@ async function addDemoFiles(song, files){
   saveSong(song); render();
   toast(place.length
     ? (place.length === 1 ? 'Added ' + demoTag(song, song.demos.find(d => d.id === place[0].id)) : place.length + ' demos added') + (drop.size ? `. ${drop.size} older file${drop.size > 1 ? 's' : ''} went to song purgatory.` : '')
-    : `${drop.size > 1 ? 'These files are' : 'This file is'} older than the ${DEMO_CAP} demos this song keeps, so ${drop.size > 1 ? 'they went' : 'it went'} to song purgatory.`);
+    : `${drop.size > 1 ? 'These files are' : 'This file is'} older than the ${demoCap()} demos this song keeps, so ${drop.size > 1 ? 'they went' : 'it went'} to song purgatory.`);
 }
 async function getDownloads(){ return S.downloads; }
 async function saveFile(filename, data){
@@ -1896,8 +1902,7 @@ async function readCoverPalette(song){
 }
 
 /* ---------- demo limit & stable version numbers ---------- */
-const DEMO_CAP = 3;
-const perLabelMode = () => !!(S.profile && S.profile.per_label_unlocked && S.profile.per_label_on);
+const perLabelMode = () => false;
 const labelKey = l => String(l || 'Demo').trim().toLowerCase();
 function assignVersions(song){
   song.vmax = song.vmax || {};
@@ -1915,7 +1920,7 @@ function nextVersion(song, label){
   song.vmax[k] = max + 1; return max + 1;
 }
 const asIncoming = it => ({id:it.id, date:it.date, at:it.at || Date.now(), label:it.label || 'Demo', _incoming:true});
-function demoOverflow(song, incoming, exclude){ return overflowDemos(song.demos.filter(d => !d.deletedAt && d !== exclude), incoming, perLabelMode(), DEMO_CAP); }
+function demoOverflow(song, incoming, exclude){ return overflowDemos(song.demos.filter(d => !d.deletedAt && d !== exclude), incoming, perLabelMode(), demoCap()); }
 function removeDemoForGood(song, d){ song.demos = song.demos.filter(x => x !== d); dropBlob(d.id); if (S.view.demoId === d.id) S.view.demoId = null; if (d.fileId && !fileStillUsed(d.fileId)) cloudDelete(d.fileId); }
 function confirmDemoRemoval(entries, opts = {}){
   return new Promise(res => {
@@ -1923,7 +1928,7 @@ function confirmDemoRemoval(entries, opts = {}){
     const host = document.createElement('div');
     host.innerHTML = `<div class="scrim" style="z-index:60"></div><div class="modal ask" role="alertdialog" aria-modal="true" aria-labelledby="rmH">
       <h2 id="rmH">${esc(opts.title || (entries.length === 1 ? 'Replace an older demo?' : `Replace ${entries.length} older demos?`))}</h2>
-      <p class="why">${esc(opts.intro || `Each song keeps its ${DEMO_CAP} newest demos${perLabelMode() ? ' per label' : ''}. Adding the new ${opts.newCount > 1 ? 'ones' : 'one'} removes ${entries.length === 1 ? 'this demo' : 'these demos'} for good:`)}</p>
+      <p class="why">${esc(opts.intro || `Each song keeps its ${demoCap()} newest demos${perLabelMode() ? ' per label' : ''}. Adding the new ${opts.newCount > 1 ? 'ones' : 'one'} removes ${entries.length === 1 ? 'this demo' : 'these demos'} for good:`)}</p>
       <ul class="results">${entries.map((e, i) => `<li><span class="fn">${esc(demoTag(e.song, e.demo))}: ${esc(e.demo.name)}<small>${multi ? esc(e.song.title) + ', ' : ''}${esc(fmtStamp(demoDate(e.demo)))}</small></span>${(S.blobs.get(e.demo.id) || (e.demo.fileId && filesOn())) ? `<button class="btn ghost" data-dl="${i}">${ICON.export}Download</button>` : '<small class="hint" style="margin:0">Not on this device</small>'}</li>`).join('')}</ul>
       ${opts.skipped && opts.skipped.length ? `<p class="hint">${opts.skipped.length === 1 ? 'One new file is' : opts.skipped.length + ' new files are'} older than the demos being kept, so ${opts.skipped.length === 1 ? 'it goes' : 'they go'} to song purgatory instead: ${opts.skipped.map(x => esc(x.item.name)).join(', ')}.</p>` : ''}
       <div class="row" style="margin-top:14px"><button class="btn" data-c="0">${esc(opts.cancelLabel || 'Cancel')}</button><button class="btn ${opts.danger ? 'danger' : 'primary'}" data-c="1">${esc(opts.okLabel || 'Replace')}</button></div></div>`;
@@ -2308,16 +2313,19 @@ async function offerDeviceImport(){
 async function importDeviceSongs(){
   const pre = 'data/users/local/';
   const rows = await idbEach('docs', IDBKeyRange.bound(pre, pre + '\uffff'));
-  const hadSongs = S.songs.size > 0; let n = 0, trimmed = 0, devHome = null;
+  const hadSongs = S.songs.size > 0; let n = 0, trimmed = 0, devHome = null, wavBudget = Math.max(0, wavCap() - wavCount()); const skippedSongs = new Set();
   for (const [k, v] of rows) {
     const rel = k.slice(pre.length);
     if (rel === 'home') { devHome = v; continue; }
     if (!rel.includes('/') && S.songs.has(rel)) continue;
+    if (!rel.includes('/') && v && v.kind === 'song' && !v.deletedAt && !songRoom()) { skippedSongs.add(rel); continue; }
+    if (rel.includes('/') && skippedSongs.has(rel.split('/')[0])) continue;
     let doc = v;
     if (!rel.includes('/') && v && v.kind === 'song') {
       doc = clone(v);
-      const over = overflowDemos((doc.demos || []).filter(d => !d.deletedAt), [], perLabelMode(), DEMO_CAP);
+      const over = overflowDemos((doc.demos || []).filter(d => !d.deletedAt), [], perLabelMode(), demoCap());
       if (over.length) { const ids = new Set(over.map(d => d.id)); doc.demos.forEach(d => { if (ids.has(d.id)) d.deletedAt = Date.now(); }); trimmed += over.length; }
+      (doc.demos || []).forEach(d => { if (!d.deletedAt && isWavName(d.file, d.type)) { if (wavBudget > 0) wavBudget--; else { d.deletedAt = Date.now(); trimmed++; } } });
     }
     await cloudWrite(rel, doc);
     if (!rel.includes('/') && doc && doc.kind === 'song') { S.songs.set(rel, normalizeSong({...clone(doc), id:rel})); n++; }
@@ -2332,7 +2340,7 @@ async function importDeviceSongs(){
   for (const id of imgs) await outboxPut({path:'img:' + id, img:id, at:Date.now() + Math.random()});
   lsSet('bw-imported-' + S.uid, '1'); $('#notice').innerHTML = '';
   render(); scheduleFlush();
-  toast(`Added ${n} song${n === 1 ? '' : 's'} to your account` + (trimmed ? `. ${trimmed} older demo${trimmed > 1 ? 's were' : ' was'} moved to “Deleted demos” to fit the ${DEMO_CAP}-demo limit.` : ''));
+  toast(`Added ${n} song${n === 1 ? '' : 's'} to your account` + (trimmed ? `. ${trimmed} older demo${trimmed > 1 ? 's were' : ' was'} moved to “Deleted demos” to fit your account’s limits.` : '') + (skippedSongs.size ? ` ${skippedSongs.size} song${skippedSongs.size > 1 ? 's' : ''} stayed on this device because your account is at its ${songCap()}-song limit.` : ''));
 }
 function accountHtml(){
   const p = S.profile || {};
@@ -2341,9 +2349,9 @@ function accountHtml(){
       ${usernameFieldHtml('unEdit', p.username || '', p.username ? 'Change username' : 'Choose a username')}<button class="btn" data-act="un-save" data-src="unEdit" style="margin:-4px 0 14px">Save username</button>
       <label class="f">Display name<input type="text" data-field="acct-name" value="${esc(p.display_name || (S.home.you.name !== 'You' ? S.home.you.name : ''))}" maxlength="80"></label>
       <p class="hint">Shown to people you share songs with.</p></section>
-    <section><h3>Demo limit</h3>${p.per_label_unlocked
-      ? `<label class="check"><input type="checkbox" data-field="acct-perlabel" ${p.per_label_on ? 'checked' : ''}>Keep 3 demos per label instead of 3 per song</label><p class="hint">With this on, each label (vocals, instrumental, mixed and so on) keeps its own 3 newest demos.</p>`
-      : `<p class="hint" style="margin-top:0">Each song keeps its 3 newest demos.</p><div class="add-row"><input type="password" id="unlockCode" placeholder="Unlock code" autocomplete="off" aria-label="Unlock code"><button class="btn" data-act="acct-unlock">Unlock</button></div>`}</section>
+    <section><h3>Your limits</h3>${limitsHtml()}${p.per_label_unlocked
+      ? '<p class="hint">Unlocked with a code.</p>'
+      : `<div class="add-row" style="margin-top:12px"><input type="password" id="unlockCode" placeholder="Unlock code" autocomplete="off" aria-label="Unlock code"><button class="btn" data-act="acct-unlock">Unlock</button></div><p class="hint">An unlock code raises these to 40 songs, 10 demos per song, 4 WAV demos and 1.5 GB.</p>`}</section>
     ${S.recovery ? '' : `<section><h3>Password</h3><div class="add-row"><input type="password" id="newPass" placeholder="New password (8+ characters)" autocomplete="new-password" aria-label="New password"><button class="btn" data-act="acct-password">Change</button></div></section>`}
     ${S.where === 'cloud' ? `<section><h3>Cloud storage</h3><div id="storageUse"><p class="hint" style="margin:0">Checking…</p></div>${isOwnerEmail() ? '<button class="btn" data-act="storage-setup" style="margin-top:10px">Set up storage permissions</button><p class="hint">Only needed once, after adding the Backblaze secrets in Supabase. Only you see this button.</p>' : ''}</section>` : ''}
     <section><h3>Syncing</h3><p class="hint" style="margin-top:0">${S.unsynced ? `${S.unsynced} change${S.unsynced > 1 ? 's are' : ' is'} waiting to sync${S.offline ? ' until you’re back online' : ''}.` : 'Everything is synced.'} Songs, lyrics, versions, checklists, folders and cover photos sync to your account. ${filesOn() ? 'Demos and project zips upload to cloud storage.' : 'Demo audio stays on the device you added it on.'}</p>
@@ -2895,12 +2903,61 @@ function detectDemoLine(s, sel, P, hasAudio){
   return hasAudio && P.edit ? `<p class="info" style="margin-top:-6px"><button class="linkish" data-act="detect-demo">Detect key and tempo</button></p>` : '';
 }
 
+/* ---------- account limits: songs, demos per song, WAV demos ---------- */
+const unlockedTier = () => !!(S.where === 'cloud' && S.profile && S.profile.per_label_unlocked);
+const demoCap = () => unlockedTier() ? 10 : 5;
+const songCap = () => S.where === 'cloud' ? (unlockedTier() ? 40 : 20) : Infinity;
+const wavCap = () => S.where === 'cloud' ? (unlockedTier() ? 4 : 2) : Infinity;
+const isWavName = (name, type) => /\.wave?$/i.test(String(name || '')) || /wav/i.test(String(type || ''));
+const liveSongCount = () => [...S.songs.values()].filter(s => !s.deletedAt).length;
+function wavCount(){ let n = 0; S.songs.forEach(s => s.demos.forEach(d => { if (!d.deletedAt && isWavName(d.file, d.type)) n++; })); return n; }
+const songRoom = (n = 1) => liveSongCount() + n <= songCap();
+function songCapToast(){ toast(`Your account can have ${songCap()} songs. Delete one to make room${unlockedTier() ? '' : ', or enter an unlock code in Account and settings'}.`); }
+async function wavToMp3(blob){
+  const ab = await decodeAudio(blob); let ch = [];
+  for (let c = 0; c < Math.min(2, ab.numberOfChannels); c++) ch.push(ab.getChannelData(c));
+  if (!window.lamejs) throw new Error('mp3lib');
+  let sr = ab.sampleRate; if (![32000, 44100, 48000].includes(sr)) { ch = ch.map(x => resample(x, sr, 44100)); sr = 44100; }
+  const enc = new lamejs.Mp3Encoder(ch.length, sr, 192), out = [];
+  const ints = ch.map(f => { const o = new Int16Array(f.length); for (let i = 0; i < f.length; i++) { const v = Math.max(-1, Math.min(1, f[i])); o[i] = v < 0 ? v * 0x8000 : v * 0x7FFF; } return o; });
+  for (let i = 0, k = 0; i < ints[0].length; i += 1152, k++) {
+    const b = ints.length === 1 ? enc.encodeBuffer(ints[0].subarray(i, i + 1152)) : enc.encodeBuffer(ints[0].subarray(i, i + 1152), ints[1].subarray(i, i + 1152));
+    if (b.length) out.push(b); if (k % 400 === 0) await sleep(0);
+  }
+  const fl = enc.flush(); if (fl.length) out.push(fl);
+  return new Blob(out, {type:'audio/mpeg'});
+}
+async function fitWavLimit(items){
+  const wavs = items.filter(it => it.kind === 'audio' && isWavName(it.name, it.type));
+  const room = Math.max(0, wavCap() - wavCount());
+  if (wavs.length <= room) return {keep:items, skipped:[]};
+  const over = wavs.slice(room), have = wavCount();
+  const ok = await confirmBox(`Your account keeps ${wavCap()} WAV demos`, `You have ${have} already, so ${over.length === 1 ? 'one new WAV file doesn’t' : over.length + ' new WAV files don’t'} fit. Convert ${over.length === 1 ? 'it' : 'them'} to high-quality MP3 instead? Choosing Cancel leaves ${over.length === 1 ? 'it' : 'them'} out.`, 'Convert to MP3');
+  if (!ok) return {keep:items.filter(it => !over.includes(it)), skipped:over};
+  const skipped = [];
+  if (over.length > 1) toast(`Converting ${over.length} files to MP3…`);
+  for (const it of over) {
+    try { const mp3 = await wavToMp3(it.blob); it.name = it.title + '.mp3'; it.type = 'audio/mpeg'; it.size = mp3.size; it.blob = new File([mp3], it.name, {type:'audio/mpeg', lastModified:it.date}); }
+    catch (e) { console.error(e); skipped.push(it); }
+  }
+  if (skipped.length) toast(`${skipped.length === 1 ? 'One WAV file' : skipped.length + ' WAV files'} couldn’t be converted, so ${skipped.length === 1 ? 'it was' : 'they were'} left out.`);
+  return {keep:items.filter(it => !skipped.includes(it)), skipped};
+}
+function limitsHtml(){
+  const u = unlockedTier();
+  return `<dl class="limits">
+    <div><dt>Songs</dt><dd>${liveSongCount()} of ${songCap()}</dd></div>
+    <div><dt>Demos per song</dt><dd>Up to ${demoCap()}, newest kept</dd></div>
+    <div><dt>WAV demos</dt><dd>${wavCount()} of ${wavCap()}</dd></div>
+    <div><dt>Cloud storage</dt><dd>${u ? '1.5 GB' : '1 GB'}</dd></div></dl>`;
+}
+
 /* ---------- quick tour ---------- */
 const TOUR = [
   {title:'Welcome to bridgework', text:'Here’s a quick look around. It takes about a minute, and you can skip it anytime.'},
   {sel:'[data-act="new-song"]', title:'Start a song', text:'Every song gets its own page for lyrics, demos, credits and a checklist.'},
   {sel:'[data-act="bulk"]', title:'Bring in what you already have', text:'Upload lyrics, demos and voice memos all at once. They’re sorted into songs by name, and you’re asked whenever it isn’t clear.'},
-  {title:'Inside a song', text:'Lyrics are split into color-coded sections, and every change is kept in History. Each song keeps its 3 newest demos, and you can export anything.'},
+  {title:'Inside a song', text:'Lyrics are split into color-coded sections, and every change is kept in History. Each song keeps its newest demos, and you can export anything.'},
   {sel:'.lists', title:'Track your progress', text:'Checklists keep track of what’s left, like finishing verse 2 or recording a demo.'},
   {sel:'#bellBtn', title:'Friends and messages', text:'Add friends by username, chat, and send lyrics back and forth.', cloud:true},
   {sel:'#asBtn', title:'Your settings', text:'Your profile, backups and installing the app on your phone are in this menu.'},
@@ -3126,7 +3183,7 @@ function demoTag(song, d, vm){ vm = vm || versionMap(song); return `${d.label ||
 function toLocalInput(ms){ const d = new Date(ms), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
 
 /* ---------- placing files into songs ---------- */
-function createSongNamed(title){ const s = newSong(title); S.songs.set(s.id, s); recordVersion(s, {note:'Created'}); saveSong(s, true); return s; }
+function createSongNamed(title){ if (!songRoom()) { songCapToast(); return null; } const s = newSong(title); S.songs.set(s.id, s); recordVersion(s, {note:'Created'}); saveSong(s, true); return s; }
 function applyLyricsDoc(song, it){
   const secs = it.sections.map(x => ({...x}));
   const first = secs[0];
@@ -3220,9 +3277,10 @@ async function bulkUpload(files){
   for (const it of items) {
     if (it.match.kind === 'auto') it.target = S.songs.get(it.match.id) || null;
     else if (it.decision && it.decision.to === 'song') it.target = S.songs.get(it.decision.id) || null;
-    else if (it.decision && it.decision.to === 'new') { const k = it.decision.title.toLowerCase(); it.target = created.get(k) || createSongNamed(it.decision.title); created.set(k, it.target); }
+    else if (it.decision && it.decision.to === 'new') { const k = it.decision.title.toLowerCase(); it.target = created.get(k) || createSongNamed(it.decision.title); if (it.target) created.set(k, it.target); }
     else it.target = null;
   }
+  { const fit = await fitWavLimit(items.filter(it => it.target && it.kind === 'audio')); fit.skipped.forEach(it => { it.target = null; }); }
   const bySong = new Map();
   items.filter(it => it.target && it.kind === 'audio').forEach(it => { if (!bySong.has(it.target)) bySong.set(it.target, []); bySong.get(it.target).push(it); });
   const removals = [], skipped = [];
@@ -3293,6 +3351,7 @@ function pitemHtml(it, opts, grouped){
 }
 async function sendFromPurgatory(ids, song){
   let list = S.home.purgatory.filter(x => ids.includes(x.id)).sort((a, b) => a.date - b.date);
+  { const fit = await fitWavLimit(list.map(x => ({...x, blob:S.blobs.get(x.id)}))); const skip = new Set(fit.skipped.map(x => x.id)); const conv = new Map(fit.keep.map(x => [x.id, x])); list = list.filter(x => !skip.has(x.id)).map(x => conv.get(x.id) || x); conv.forEach(x => { if (x.blob) putBlob(x.id, x.blob); }); if (!list.length) return; }
   const audio = list.filter(x => x.kind === 'audio');
   if (audio.length) {
     const over = demoOverflow(song, audio.map(asIncoming)), drop = new Set(over.filter(d => d._incoming).map(d => d.id)), existing = over.filter(d => !d._incoming);
@@ -3544,6 +3603,7 @@ document.addEventListener('click', async e => {
     }
     case 'msg-save-lyrics': {
       const m = S.social.msgs[+b.dataset.i]; if (!m || !m.payload) return;
+      if (!songRoom()) { songCapToast(); return; }
       const ns = newSong(m.payload.title || 'Shared lyrics');
       ns.sections = (m.payload.sections || []).map(x => ({id:newId('s_'), type:TYPE_INFO[x.type] ? x.type : 'Other', text:String(x.text || '')}));
       ns.info.notes = `Shared by ${who(m.sender)} ${handleOf(m.sender)}`.trim();
@@ -3588,7 +3648,7 @@ document.addEventListener('click', async e => {
       b.disabled = true; const {data, error} = await sbq(SB.rpc('redeem_unlock_code', {code})); b.disabled = false;
       if (error) { toast(/too many/i.test(error.message) ? 'Too many tries. Wait an hour and try again.' : 'Couldn’t check the code: ' + error.message); return; }
       if (!data) { toast('That code didn’t work.'); $('#unlockCode').value = ''; return; }
-      S.profile = {...(S.profile || {}), per_label_unlocked:true}; refreshAcct(); toast('Unlocked. Turn on “Keep 3 demos per label” whenever you like.'); return;
+      S.profile = {...(S.profile || {}), per_label_unlocked:true}; refreshAcct(); toast('Unlocked: 40 songs, 10 demos per song, 4 WAV demos and 1.5 GB of storage.'); return;
     }
     case 'acct-password': {
       const pass = $('#newPass').value; if (pass.length < 8) { toast('Use a password with at least 8 characters.'); return; }
@@ -3691,6 +3751,8 @@ document.addEventListener('click', async e => {
     }
     case 'dup-song': {
       const so = S.songs.get(b.dataset.id); if (!so) return; closeLayer();
+      if (!songRoom()) { songCapToast(); return; }
+      { const w = so.demos.filter(d => !d.deletedAt && isWavName(d.file, d.type)).length; if (w && wavCount() + w > wavCap()) { toast(`Copying “${so.title}” would go over your ${wavCap()} WAV demos.`); return; } }
       const c = normalizeSong(clone(so)); c.id = newId('s_'); c.title = so.title + ' (copy)'; c.createdAt = c.updatedAt = Date.now(); c.lastVersion = null; c.links = [];
       c.sections.forEach(x => x.id = newId('s_')); c.demos.forEach(d => { const nid = newId('d_'); if (S.blobs.get(d.id)) putBlob(nid, S.blobs.get(d.id)); d.id = nid; });
       S.songs.set(c.id, c); recordVersion(c, {note:'Duplicated'}); saveSong(c, true); render(); toast('Duplicated “' + so.title + '”'); return;
@@ -3701,7 +3763,7 @@ document.addEventListener('click', async e => {
       toast('Moved “' + so.title + '” to Recently deleted', 'Undo', () => { so.deletedAt = null; saveSong(so, true); render(); });
       return;
     }
-    case 'restore-song': { const so = S.songs.get(b.dataset.id); so.deletedAt = null; saveSong(so, true); render(); toast('Restored “' + so.title + '”'); return; }
+    case 'restore-song': { const so = S.songs.get(b.dataset.id); if (!songRoom()) { songCapToast(); return; } so.deletedAt = null; saveSong(so, true); render(); toast('Restored “' + so.title + '”'); return; }
     case 'purge-song': {
       const so = S.songs.get(b.dataset.id);
       if (!await confirmBox('Delete for good?', `“${so.title}” and its version history will be removed. This can’t be undone.`, 'Delete for good', true)) return;
@@ -3755,8 +3817,8 @@ document.addEventListener('click', async e => {
     case 'bulk': { const fs = await pickFile('', true); if (fs.length) bulkUpload(fs); return; }
     case 'purg': go({name:'purgatory'}); return;
     case 'pg-assign': { const sel = b.closest('.pitem').querySelector('select').value; if (!sel) { toast('Choose a song first.'); return; } sendFromPurgatory([b.dataset.id], S.songs.get(sel)); return; }
-    case 'pg-new': { const it = S.home.purgatory.find(x => x.id === b.dataset.id); if (!it) return; const so = createSongNamed(guessTitle(it)); sendFromPurgatory([it.id], so); return; }
-    case 'pg-group-new': { const g = S.home.purgatory.filter(x => (x.core || x.id) === b.dataset.key); if (!g.length) return; const so = createSongNamed(guessTitle(g[0])); sendFromPurgatory(g.map(x => x.id), so); return; }
+    case 'pg-new': { const it = S.home.purgatory.find(x => x.id === b.dataset.id); if (!it) return; const so = createSongNamed(guessTitle(it)); if (so) sendFromPurgatory([it.id], so); return; }
+    case 'pg-group-new': { const g = S.home.purgatory.filter(x => (x.core || x.id) === b.dataset.key); if (!g.length) return; const so = createSongNamed(guessTitle(g[0])); if (so) sendFromPurgatory(g.map(x => x.id), so); return; }
     case 'pg-del': { const i = S.home.purgatory.findIndex(x => x.id === b.dataset.id); if (i < 0) return; const [rm] = S.home.purgatory.splice(i, 1); saveHome(); render(); toast('Deleted “' + rm.name + '”', 'Undo', () => { S.home.purgatory.splice(i, 0, rm); saveHome(); render(); }); return; }
     case 'pg-relink': { const f = await pickFile('audio/*'); if (!f) return; putBlob(b.dataset.id, f); render(); return; }
     case 'file-save': { const x = s.files.find(y => y.id === b.dataset.id); const bl = x && S.blobs.get(x.id); if (bl) saveOriginal(x.name, bl); return; }
@@ -3793,7 +3855,8 @@ document.addEventListener('click', async e => {
     case 'demo-restore': {
       const d = s.demos.find(x => x.id === b.dataset.id); if (!d) return;
       const over = demoOverflow(s, [{...d, _incoming:true}], d), existing = over.filter(x => !x._incoming);
-      if (over.some(x => x._incoming)) { toast(`This demo is older than the ${DEMO_CAP} this song keeps, so it can’t come back.`); return; }
+      if (over.some(x => x._incoming)) { toast(`This demo is older than the ${demoCap()} this song keeps, so it can’t come back.`); return; }
+      if (isWavName(d.file, d.type) && wavCount() + 1 > wavCap()) { toast(`Your account keeps ${wavCap()} WAV demos, so this one can’t come back.`); return; }
       if (existing.length && !await confirmDemoRemoval(existing.map(x => ({song:s, demo:x})), {newCount:1})) return;
       existing.forEach(x => removeDemoForGood(s, x)); d.deletedAt = null; S.view.demoId = d.id; saveSong(s); rerenderKeepScroll(); return;
     }
@@ -3901,9 +3964,9 @@ document.addEventListener('change', async e => {
     if (labelKey(nl) === labelKey(d.label)) { d.label = nl; saveSong(s); rerenderKeepScroll(); return; }
     if (perLabelMode()) {
       const over = demoOverflow(s, [{...d, label:nl, _incoming:true}], d);
-      if (over.some(x => x._incoming)) { toast(`“${nl}” already has ${DEMO_CAP} newer demos, so this one can’t move there.`); el.value = d.label; return; }
+      if (over.some(x => x._incoming)) { toast(`“${nl}” already has ${demoCap()} newer demos, so this one can’t move there.`); el.value = d.label; return; }
       const ex = over.filter(x => !x._incoming);
-      if (ex.length && !await confirmDemoRemoval(ex.map(x => ({song:s, demo:x})), {intro:`Each label keeps its ${DEMO_CAP} newest demos. Moving this one to “${nl}” removes this demo for good:`})) { el.value = d.label; return; }
+      if (ex.length && !await confirmDemoRemoval(ex.map(x => ({song:s, demo:x})), {intro:`Each label keeps its ${demoCap()} newest demos. Moving this one to “${nl}” removes this demo for good:`})) { el.value = d.label; return; }
       ex.forEach(x => removeDemoForGood(s, x));
     }
     const v = nextVersion(s, nl); d.label = nl; d.v = v; saveSong(s); rerenderKeepScroll(); return;
