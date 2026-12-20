@@ -62,3 +62,9 @@ After accounts work, follow `SETUP-STORAGE.md` to add Backblaze storage.
 ## Account limits
 
 Run `supabase-update-4.sql` in the SQL Editor (after the storage update). It sets the limits: 20 songs, 5 demos and 2 WAV demos per song, and 1 GB for regular accounts; 40 songs, 10 demos and 4 WAV demos per song, and 1.5 GB for accounts that enter the unlock code. If you ran an earlier version of it, also run `supabase-update-5.sql`.
+
+## Sharing songs with friends
+
+Run `supabase-update-6.sql` in the SQL Editor. It lets you share a song with a friend as Full access, Edit without exports, or View lyrics only, from the song's Share button.
+
+Also paste the newest `supabase/functions/files/index.ts` into the `files` Edge Function and deploy it again. It limits project zips to accounts with the unlock code.

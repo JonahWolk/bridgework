@@ -32,11 +32,13 @@ Back up often. Tap your name in the top right corner and choose **Back up everyt
 
 ## Updating
 
-When you change the files on GitHub, open `sw.js` and raise the number in `bridgework-v18` (to v19, v20 and so on). That tells installed copies to download the new version. Your songs aren't affected.
+When you change the files on GitHub, open `sw.js` and raise the number in `bridgework-v24` (to v25, v26 and so on). That tells installed copies to download the new version. Your songs aren't affected.
 
 ## What's included
 
 - Lyrics with color-coded sections, import from Word (.docx), PDF or pasted text, and version history
+- Share songs with friends (Full access, Edit without exports, or View lyrics only), or send an invite link by text, the share sheet or a copied link. The link signs people up if they need it and adds the song for them.
+- Chords above the lyrics (typed like [G], or pasted from chord sheets), drag to move them, transpose with automatic capo, and chord suggestions from the key and your demos. Show or hide chords per song.
 - Demos with labels (vocals, instrumental, mixed, master and others), automatic version numbers, and export to MP3 or WAV in stereo or mono
 - Bulk upload that sorts a batch of files into songs by name and date, asks when it isn't sure, and keeps unmatched files in song purgatory
 - Folders for EPs, LPs and other projects, track order, and sorting by name, date, recent edits or status

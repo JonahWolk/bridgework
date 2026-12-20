@@ -83,6 +83,10 @@ Deno.serve(async (req) => {
       const kind = String(body.kind), size = Math.max(1, Math.floor(Number(body.size) || 0));
       if (!LIMITS[kind]) return reply({error: 'Unknown file type'}, 400);
       if (size > LIMITS[kind]) return reply({error: `That file is too big. The limit is ${Math.round(LIMITS[kind] / MB)} MB.`}, 400);
+      if (kind === 'project') {
+        const [p] = await rest(`profiles?id=eq.${uid}&select=per_label_unlocked`);
+        if (!p || !p.per_label_unlocked) return reply({error: 'Project files need extended access. Enter an unlock code in Account and settings.', code: 'locked'}, 403);
+      }
       const [u] = await rpc('storage_usage', {uid});
       if (Number(u.used) + size > Number(u.limit_bytes)) return reply({error: 'Your cloud storage is full', code: 'full', used: u.used, limit: u.limit_bytes}, 403);
       const id = crypto.randomUUID();

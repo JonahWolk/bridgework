@@ -30,7 +30,7 @@
   --focus:#4E6A92;
   --shadow:0 1px 2px rgba(20,22,28,.06),0 10px 28px rgba(20,22,28,.08);
   --scrim:rgba(14,16,20,.35);
-  --page-s:30%; --page-l:94.5%;
+  --page-s:34%; --page-l:91%;
   --font-ui:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){
@@ -41,7 +41,7 @@
     --pl:25%; --ps:16%; --pl2:17.5%; --rl:60%; --rs:26%; --tl:82%; --ts:24%; --on-rail:#111215;
     --primary-bg:#E9EBEF; --primary-ink:#15171B; --danger:#E0907F;
     --focus:#8FA8CC; --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.4);
-    --scrim:rgba(0,0,0,.55); --page-s:15%; --page-l:11.5%;
+    --scrim:rgba(0,0,0,.55); --page-s:20%; --page-l:13%;
   }
 }
 :root[data-theme="dark"]{
@@ -51,7 +51,7 @@
   --pl:25%; --ps:16%; --pl2:17.5%; --rl:60%; --rs:26%; --tl:82%; --ts:24%; --on-rail:#111215;
   --primary-bg:#E9EBEF; --primary-ink:#15171B; --danger:#E0907F;
   --focus:#8FA8CC; --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.4);
-  --scrim:rgba(0,0,0,.55); --page-s:15%; --page-l:11.5%;
+  --scrim:rgba(0,0,0,.55); --page-s:20%; --page-l:13%;
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;min-height:100vh}
@@ -73,7 +73,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:20px;letter-spacing:-.02em;background:none;border:none;padding:4px 6px;border-radius:8px;cursor:pointer}
 .brand > svg{width:22px;height:22px}
 .wordmark{white-space:nowrap}
-.note-i{display:inline-block;height:1em;width:.43em;vertical-align:-.2em;fill:currentColor;overflow:visible}
+.note-i{display:inline-block;height:1em;width:.44em;vertical-align:-.2em;fill:currentColor;overflow:visible}
 
 .topbar .grow{flex:1}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2);background:var(--surface-2);border-radius:999px;padding:4px 10px;white-space:nowrap}
@@ -135,10 +135,12 @@ label.f input,label.f select,label.f textarea{font-size:15px;color:var(--ink)}
 .cover img{width:100%;height:100%;object-fit:cover}
 .sleeve:hover .disc,.sleeve:focus-within .disc{transform:translateX(20%) rotate(50deg)}
 @media (prefers-reduced-motion: reduce){.disc{transition:none}}
-.gen-cover{width:100%;height:100%;padding:12% 11%;display:flex;flex-direction:column;justify-content:center;gap:5%;background:hsl(var(--h) var(--ps) var(--pl2))}
-.gen-cover i{display:block;height:8%;border-radius:99px;background:hsl(var(--sh) var(--rs) var(--rl))}
-.gen-cover.empty{align-items:flex-start}
-.gen-cover.empty span{font-size:46px;font-weight:700;color:hsl(var(--h) var(--ts) var(--tl));line-height:1}
+.gen-cover{width:100%;height:100%;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:6% 10%;container-type:inline-size;
+  background:linear-gradient(150deg,hsl(var(--h) var(--gs,30%) 47%),hsl(calc(var(--h) + 22) var(--gs,30%) 29%))}
+.gen-cover::before{content:"";position:absolute;width:120%;aspect-ratio:1;right:-58%;top:-58%;border-radius:50%;
+  background:repeating-radial-gradient(circle,rgba(255,255,255,.07) 0 1.5px,transparent 1.5px 7px);opacity:.9}
+.gen-cover span{position:relative;font-weight:700;font-size:48px;font-size:50cqw;line-height:1;letter-spacing:-.04em;color:rgba(255,255,255,.9);text-transform:lowercase}
+.gen-cover span svg{display:block;height:.9em;width:.4em;fill:currentColor;margin-bottom:.08em}
 .card-btn{position:absolute;top:8px;z-index:3;width:28px;height:28px;border-radius:50%;border:none;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.92);color:#2D2A37;box-shadow:0 1px 4px rgba(0,0,0,.18);opacity:0;transition:opacity .15s}
 .card-btn svg{width:15px;height:15px}
 .card-btn.info{right:8px;font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:15px}
@@ -191,7 +193,6 @@ label.f input,label.f select,label.f textarea{font-size:15px;color:var(--ink)}
 .head-row{display:flex;align-items:flex-start;gap:16px}
 .cover-sm{width:92px;height:92px;flex:none;border-radius:16px;overflow:hidden;border:none;padding:0;cursor:pointer;box-shadow:var(--shadow);background:var(--surface);position:relative}
 .cover-sm img{width:100%;height:100%;object-fit:cover}
-.cover-sm .gen-cover i{height:9%}
 .title-wrap{flex:1;min-width:0;text-align:right}
 .title-input{width:100%;font-size:clamp(26px,4.6vw,46px);font-weight:700;letter-spacing:-.03em;line-height:1.1;text-align:right;background:transparent!important;border:1px solid transparent!important;border-radius:10px!important;padding:2px 6px!important}
 .title-input:hover{background:hsl(var(--h) var(--ps) var(--pl))!important}
@@ -523,6 +524,47 @@ body.dragging::after{content:"Drop to sort these files";position:fixed;left:50%;
 .tagmini{font-size:11px;font-weight:500;color:var(--ink-2)}
 .rv-foot{position:sticky;bottom:-18px;display:flex;justify-content:flex-end;gap:8px;background:var(--surface);padding:12px 0 4px;border-top:1px solid var(--line);margin-top:8px}
 
+/* chords */
+.chordtoggle{font-weight:600;color:var(--ink)}
+.chordtools{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:13.5px;color:var(--ink-2)}
+.chordtools .tp{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:10px;padding:1px 4px;background:var(--surface)}
+.chordtools .tp .icon-btn{font-size:18px;font-weight:600;width:30px;height:30px}
+.capo{font-weight:700;color:var(--ink)}
+.chordview{cursor:text;padding:6px 2px 2px;border-radius:8px;outline-offset:2px}
+.chordview:hover{background:hsl(var(--h) var(--ps) var(--pl))}
+.cl{display:flex;flex-wrap:wrap;align-items:flex-end;margin-bottom:4px}
+.cseg{display:inline-flex;flex-direction:column}
+.cseg .ch{font-family:var(--font-ui);font-size:13.5px;font-weight:700;line-height:1.3;min-height:1.3em;padding-right:.4em;color:hsl(var(--h) calc(var(--ts) + 15%) var(--tl));white-space:pre}
+.cseg .ch.has{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.cseg .ch.has:hover{text-decoration:underline;text-underline-offset:3px}
+.cseg .ch.dragging{opacity:.35}
+.cseg .tx{font-size:17px;line-height:1.55;white-space:pre}
+.cseg.drop .tx{background:hsl(var(--h) var(--ps) var(--pl));border-radius:4px;box-shadow:inset 0 -2px 0 hsl(var(--h) var(--rs) var(--rl))}
+.chghost{position:fixed;z-index:95;pointer-events:none;transform:translate(-50%,-130%);background:var(--primary-bg);color:var(--primary-ink);font-weight:700;font-size:14px;padding:3px 10px;border-radius:8px;box-shadow:var(--shadow);font-family:var(--font-ui)}
+.chordbtns{display:none;flex-wrap:wrap;gap:4px 6px;align-items:center;margin:6px 0 2px;font-family:var(--font-ui)}
+.stanza:focus-within .chordbtns{display:flex}
+.cb-l{font-size:12px;color:var(--ink-2);margin-right:2px}
+.cb-l:not(:first-child){margin-left:8px}
+.chbtn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:3px 9px;font-weight:700;font-size:13px;cursor:pointer;color:var(--ink)}
+.chbtn:hover{background:var(--surface-2)}
+
+.chords-prompt{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:45;width:min(360px,calc(100% - 32px));background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px}
+.chords-prompt b{font-size:16px}
+.chords-prompt p{margin:6px 0 12px;color:var(--ink-2);font-size:14px}
+.chords-prompt .row{display:flex;justify-content:flex-end;gap:8px}
+
+.lyr-scroll{max-height:min(55vh,420px);overflow:auto;white-space:pre-wrap;margin:6px 0;padding:8px 10px;border-radius:8px;background:var(--surface-2);font-size:14px;line-height:1.5;overscroll-behavior:contain}
+.bub.card .linkish{display:block;margin:2px 0 6px;font-size:13px}
+
+.appear{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;font-size:14px}
+.appear .seg{display:inline-flex}
+.appear .seg button{padding:5px 10px;font-size:13px}
+
+.invite-note{margin:0 0 16px;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-weight:600;font-size:14px}
+.invite-note.bad{color:var(--danger)}
+.inv-list{list-style:none;margin:12px 0 0;padding:0}
+.inv-list li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px;color:var(--ink-2)}
+
 /* phones */
 @media (max-width:560px){
   .grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:24px 26px;padding-right:12px}
@@ -558,7 +600,7 @@ body.dragging::after{content:"Drop to sort these files";position:fixed;left:50%;
 <header class="topbar">
   <button class="brand" data-act="go-home" aria-label="bridgework home">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="15" height="3.2" rx="1.6" fill="hsl(145 22% 48%)"/><rect x="3" y="9" width="18" height="3.2" rx="1.6" fill="hsl(230 28% 50%)"/><rect x="3" y="14" width="12" height="3.2" rx="1.6" fill="hsl(18 32% 50%)"/><rect x="3" y="19" width="16" height="3.2" rx="1.6" fill="hsl(200 25% 55%)"/></svg>
-    <span class="wordmark" aria-hidden="true">br<svg class="note-i" viewBox="0 0 430 1000" focusable="false"><path d="M72 196L72 770Q72 805 102 805C150 805 200 760 250 700C330 610 385 520 380 440C378 410 362 395 345 400C330 405 330 425 333 445C338 520 300 590 255 630C230 652 208 650 200 630L200 230Z"/><ellipse cx="222" cy="168" rx="155" ry="105" transform="rotate(-20 222 168)"/></svg>dgework</span><span class="sr">bridgework</span>
+    <span class="wordmark" aria-hidden="true">br<svg class="note-i" viewBox="0 0 440 1000" focusable="false"><g transform="translate(25 34)"><path d="M72 196L72 770Q72 805 102 805C150 805 200 760 250 700C330 610 385 520 380 440C378 410 362 395 345 400C330 405 330 425 333 445C338 520 300 590 255 630C230 652 208 650 200 630L200 230Z"/><ellipse cx="222" cy="168" rx="155" ry="105" transform="rotate(-20 222 168)"/></g></svg>dgework</span><span class="sr">bridgework</span>
   </button>
   <div class="grow"></div>
   <span id="saveChip" class="chip busy"><span class="dot"></span><span>Opening</span></span>
@@ -577,6 +619,8 @@ body.dragging::after{content:"Drop to sort these files";position:fixed;left:50%;
 <script src="lib/mammoth.browser.min.js"></script>
 <script>
 'use strict';
+function applyAppearance(){ let v = 'system'; try { v = localStorage.getItem('bw-appearance') || 'system'; } catch (e) {} if (v === 'light' || v === 'dark') document.documentElement.setAttribute('data-theme', v); else document.documentElement.removeAttribute('data-theme'); return v; }
+applyAppearance();
 /*PURE-START*/
 const SECTION_TYPES = [
   {type:'Intro',h:200},{type:'Verse',h:145},{type:'Pre-Chorus',h:42},{type:'Chorus',h:230},
@@ -600,6 +644,7 @@ function labelType(line){
 }
 const normText = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 function parseLyrics(text){
+  text = chordSheetToChordPro(text);
   const lines = String(text || '').replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').split('\n');
   const out = []; let cur = null;
   const close = () => {
@@ -673,7 +718,7 @@ function encodeWav(chans, sampleRate){
   return new Uint8Array(buf);
 }
 const xmlEsc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
-function docxParts(title, sections, infoLines){
+function docxParts(title, sections, infoLines, mono){
   const run = (t, o = {}) => `<w:r><w:rPr>${o.font ? `<w:rFonts w:ascii="${o.font}" w:hAnsi="${o.font}"/>` : ''}${o.b ? '<w:b/>' : ''}${o.color ? `<w:color w:val="${o.color}"/>` : ''}${o.sz ? `<w:sz w:val="${o.sz}"/>` : ''}</w:rPr><w:t xml:space="preserve">${xmlEsc(t)}</w:t></w:r>`;
   const para = (inner, o = {}) => `<w:p><w:pPr>${o.shd ? `<w:shd w:val="clear" w:color="auto" w:fill="${o.shd}"/>` : ''}<w:spacing w:before="${o.before || 0}" w:after="${o.after || 0}"/>${o.ind ? `<w:ind w:left="${o.ind}"/>` : ''}</w:pPr>${inner}</w:p>`;
   let body = para(run(title || 'Untitled song', {b: true, sz: 44, font: 'Georgia'}), {after: 120});
@@ -686,7 +731,7 @@ function docxParts(title, sections, infoLines){
     const multi = sections.filter(x => x.type === s.type).length > 1;
     const label = s.type + (multi ? ' ' + counts[s.type] : '');
     body += para(run(label, {b: true, sz: 20, color: hslToHex(ti.h, ti.gray ? 10 : 40, 32)}), {shd: hslToHex(ti.h, ti.gray ? 12 : 70, 90), before: 200, after: 60, ind: 0});
-    String(s.text || '').split('\n').forEach(l => { body += para(run(l, {sz: 24, font: 'Georgia'}), {shd: hslToHex(ti.h, ti.gray ? 12 : 70, 96)}); });
+    String(s.text || '').split('\n').forEach(l => { body += para(run(l, {sz: mono ? 21 : 24, font: mono ? 'Courier New' : 'Georgia'}), {shd: hslToHex(ti.h, ti.gray ? 12 : 70, 96)}); });
   });
   const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1260" w:right="1260" w:bottom="1260" w:left="1260" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   return {
@@ -975,7 +1020,125 @@ function estimateKey(x, sr){
 }
 function analyzeSamples(x, sr){
   const t = estimateTempo(x, sr), k = estimateKey(x, sr);
-  return {bpm:t && t.conf >= 1.25 ? t.bpm : null, bpmConf:t ? +t.conf.toFixed(2) : 0, key:k && k.conf >= 0.55 ? k.key : null, keyAlt:k && k.conf >= 0.55 ? k.alt : null, keyConf:k ? +k.conf.toFixed(2) : 0};
+  let chords = []; try { chords = estimateChords(x, sr, k && k.conf >= 0.55 ? k.key : null); } catch (e) { chords = []; }
+  return {bpm:t && t.conf >= 1.25 ? t.bpm : null, bpmConf:t ? +t.conf.toFixed(2) : 0, key:k && k.conf >= 0.55 ? k.key : null, keyAlt:k && k.conf >= 0.55 ? k.alt : null, keyConf:k ? +k.conf.toFixed(2) : 0, chords};
+}
+const NOTE_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const NOTE_FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+const PC = {C:0, D:2, E:4, F:5, G:7, A:9, B:11};
+const CHORD_RE = /^([A-G])([#b]?)((?:maj|min|m|dim|aug|sus|add|M|\+|°|ø)?[0-9]*(?:(?:sus|add|maj|b|#|-)[0-9]+)*)(?:\/([A-G])([#b]?))?$/;
+const isChordName = t => t === 'N.C.' || CHORD_RE.test(String(t).trim());
+const pcOf = (l, acc) => (PC[l] + (acc === '#' ? 1 : acc === 'b' ? 11 : 0)) % 12;
+function parseKey(k){
+  const m = String(k || '').replace(/♭/g, 'b').replace(/♯/g, '#').trim().match(/^([A-Ga-g])([#b]?)\s*(major|maj|minor|min|m)?\b/i);
+  if (!m) return null;
+  const mode = m[3] && /^(minor|min|m)$/i.test(m[3]) && m[3] !== 'M' ? 'minor' : 'major';
+  return {pc:pcOf(m[1].toUpperCase(), m[2]), mode};
+}
+function prefersFlats(pc, mode){ return mode === 'minor' ? [2, 7, 0, 5, 10, 3].includes(pc) : [5, 10, 3, 8, 1, 6].includes(pc); }
+function transposeChord(name, steps, flats){
+  const m = String(name).match(CHORD_RE); if (!m) return name;
+  const N = flats ? NOTE_FLAT : NOTE_SHARP, sh = p => N[((p + steps) % 12 + 12) % 12];
+  return sh(pcOf(m[1], m[2])) + m[3] + (m[4] ? '/' + sh(pcOf(m[4], m[5])) : '');
+}
+function parseChordText(raw){
+  let plain = ''; const chords = []; let last = 0; const re = /\[([^\]\n]{1,14})\]/g; let m;
+  raw = String(raw || '');
+  while ((m = re.exec(raw))) {
+    if (!isChordName(m[1])) continue;
+    plain += raw.slice(last, m.index); chords.push({pos:plain.length, name:m[1].trim()}); last = m.index + m[0].length;
+  }
+  plain += raw.slice(last);
+  return {plain, chords};
+}
+function buildChordText(plain, chords){
+  const sorted = chords.map((c, k) => ({...c, k})).sort((a, b) => a.pos - b.pos || a.k - b.k);
+  let out = '', at = 0;
+  for (const c of sorted) { const p = Math.max(at, Math.min(plain.length, c.pos)); out += plain.slice(at, p) + '[' + c.name + ']'; at = p; }
+  return out + plain.slice(at);
+}
+const stripChords = raw => parseChordText(raw).plain;
+const hasChords = raw => parseChordText(raw).chords.length > 0;
+function mergeChords(oldRaw, newPlain){
+  const {plain:oldPlain, chords} = parseChordText(oldRaw);
+  if (!chords.length) return newPlain;
+  let p = 0; while (p < oldPlain.length && p < newPlain.length && oldPlain[p] === newPlain[p]) p++;
+  let s = 0; while (s < oldPlain.length - p && s < newPlain.length - p && oldPlain[oldPlain.length - 1 - s] === newPlain[newPlain.length - 1 - s]) s++;
+  const delta = newPlain.length - oldPlain.length;
+  return buildChordText(newPlain, chords.map(c => ({...c, pos:c.pos <= p ? c.pos : c.pos >= oldPlain.length - s ? c.pos + delta : p})));
+}
+function transposeText(raw, steps, flats){
+  const {plain, chords} = parseChordText(raw);
+  return buildChordText(plain, chords.map(c => ({...c, name:transposeChord(c.name, steps, flats)})));
+}
+function keyChords(key){
+  const k = parseKey(key); if (!k) return [];
+  const N = prefersFlats(k.pc, k.mode) ? NOTE_FLAT : NOTE_SHARP, n = i => N[(k.pc + i) % 12];
+  return k.mode === 'minor' ? [n(0) + 'm', n(3), n(5) + 'm', n(7) + 'm', n(8), n(10)] : [n(0), n(2) + 'm', n(4) + 'm', n(5), n(7), n(9) + 'm'];
+}
+function shiftKeyName(key, steps){
+  const k = parseKey(key); if (!k) return key;
+  const pc = ((k.pc + steps) % 12 + 12) % 12, N = prefersFlats(pc, k.mode) ? NOTE_FLAT : NOTE_SHARP;
+  return N[pc].replace('b', '♭').replace('#', '♯') + ' ' + k.mode;
+}
+function chordSheetToChordPro(text){
+  const lines = String(text || '').replace(/\r\n?/g, '\n').split('\n'), out = [];
+  const isChordLine = l => { const t = l.trim().split(/\s+/).filter(Boolean); return t.length > 0 && t.every(isChordName); };
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (isChordLine(l)) {
+      const next = lines[i + 1];
+      const toks = []; l.replace(/\S+/g, (t, at) => { toks.push({t, at}); return t; });
+      if (next !== undefined && next.trim() && !isChordLine(next) && !labelType(next)) {
+        let lyric = next; toks.slice().reverse().forEach(({t, at}) => { if (lyric.length < at) lyric = lyric.padEnd(at, ' '); lyric = lyric.slice(0, at) + '[' + t + ']' + lyric.slice(at); });
+        out.push(lyric.replace(/\s+$/, '')); i++; continue;
+      }
+      out.push(toks.map(x => '[' + x.t + ']').join(' ')); continue;
+    }
+    out.push(l);
+  }
+  return out.join('\n');
+}
+function chordLinesForExport(raw){
+  return String(raw || '').split('\n').map(line => {
+    const {plain, chords} = parseChordText(line);
+    if (!chords.length) return plain;
+    let cl = '';
+    chords.forEach(c => { let at = Math.max(c.pos, cl.length ? cl.length + 1 : 0); cl = cl.padEnd(at, ' ') + c.name; });
+    return cl + '\n' + plain;
+  }).join('\n');
+}
+function estimateChords(x, sr, key){
+  const N = 8192, hop = 4096, win = hannWin(N), re = new Float64Array(N), im = new Float64Array(N);
+  const kLo = Math.ceil(70 * N / sr), kHi = Math.min(N / 2 - 1, Math.floor(1800 * N / sr));
+  const k = key ? parseKey(key) : null, diat = k ? keyChords(key).map(c => c) : [];
+  const flats = k ? prefersFlats(k.pc, k.mode) : false, NM = flats ? NOTE_FLAT : NOTE_SHARP;
+  const labels = [];
+  for (let s = 0; s + N <= x.length; s += hop) {
+    for (let i = 0; i < N; i++) { re[i] = x[s + i] * win[i]; im[i] = 0; }
+    fftInPlace(re, im);
+    const ch = new Float64Array(12); let tot = 0;
+    for (let b = kLo; b <= kHi; b++) {
+      const midi = 69 + 12 * Math.log2(b * sr / N / 440), near = Math.round(midi), dev = Math.abs(midi - near);
+      if (dev > 0.35) continue;
+      const v = Math.sqrt(re[b] * re[b] + im[b] * im[b]) * Math.cos(dev * Math.PI); ch[((near % 12) + 12) % 12] += v; tot += v;
+    }
+    if (tot < 1e-6) { labels.push(null); continue; }
+    const norm = Math.sqrt(ch.reduce((a, v) => a + v * v, 0)) || 1;
+    let best = null, bs = 0.55;
+    for (let r = 0; r < 12; r++) for (const [q, iv] of [['', 4], ['m', 3]]) {
+      let sc = (ch[r] + ch[(r + iv) % 12] * 0.85 + ch[(r + 7) % 12] * 0.85) / (norm * Math.sqrt(1 + 0.85 * 0.85 * 2));
+      const name = NM[r] + q; if (diat.includes(name)) sc += 0.06;
+      if (sc > bs) { bs = sc; best = name; }
+    }
+    labels.push(best);
+  }
+  const sm = labels.map((_, i) => { const w = labels.slice(Math.max(0, i - 2), i + 3).filter(Boolean); if (!w.length) return null; const c = {}; w.forEach(v => c[v] = (c[v] || 0) + 1); return Object.entries(c).sort((a, b) => b[1] - a[1])[0][0]; });
+  const runs = []; sm.forEach(v => { if (!v) return; if (runs.length && runs[runs.length - 1].c === v) runs[runs.length - 1].n++; else runs.push({c:v, n:1}); });
+  const dur = {}; runs.filter(r => r.n >= 2).forEach(r => { dur[r.c] = (dur[r.c] || 0) + r.n; });
+  const top = Object.entries(dur).sort((a, b) => b[1] - a[1]).slice(0, 6).map(e => e[0]);
+  const order = []; runs.forEach(r => { if (top.includes(r.c) && !order.includes(r.c)) order.push(r.c); });
+  return order;
 }
 /*PURE-END*/
 
@@ -1038,7 +1201,18 @@ const LEVELS = {
 const themeOf = song => song.theme?.preset === 'photo' ? {id:'photo', name:'From cover photo', h:song.theme.photoGray ? 220 : tame(song.theme.photoH ?? 220), gray:!!song.theme.photoGray} : (THEMES.find(t => t.id === song.theme?.preset) || THEMES[0]);
 const fontOf = song => FONTS.find(f => f.id === song.theme?.font) || FONTS[0];
 const sat = t => t.gray ? '--ps:10%;--rs:10%;' : '';
-const typeStyle = type => { const t = TYPE_INFO[type] || TYPE_INFO.Other; return `--h:${t.h};${t.gray ? '--ps:10%;--rs:10%;' : ''}`; };
+const TYPE_OFFSET = {Verse:0, 'Pre-Chorus':32, Chorus:64, Hook:100, Bridge:-64, Lead:-100, Intro:-32, Outro:140, Other:0};
+function sectionHue(type, song){
+  const t = TYPE_INFO[type] || TYPE_INFO.Other;
+  if (!song) return t.h;
+  const th = themeOf(song);
+  return tame(th.h + (TYPE_OFFSET[type] ?? 0));
+}
+const typeStyle = (type, song) => {
+  const t = TYPE_INFO[type] || TYPE_INFO.Other, so = song === undefined ? (typeof curSong === 'function' ? curSong() : null) : song;
+  const gray = t.gray || (so && themeOf(so).gray);
+  return `--h:${sectionHue(type, so)};${gray ? '--ps:10%;--rs:12%;' : ''}`;
+};
 
 function defaultHome(){
   return {
@@ -1074,7 +1248,8 @@ const S = {
 };
 
 /* ---------- people & colors ---------- */
-function person(id){ if (id === 'you') return {id:'you', name:S.home.you.name || 'You', email:'', hue:S.home.you.hue ?? 255, avatarId:S.home.you.avatarId}; return S.home.people.find(p => p.id === id) || {id, name:'Someone', email:'', hue:0}; }
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function person(id){ if (S.uid && id === S.uid) id = 'you'; if (UUID_RE.test(String(id))) return {id, name:who(id), email:handleOf(id), hue:idHue(id)}; if (id === 'you') return {id:'you', name:S.home.you.name || 'You', email:'', hue:S.home.you.hue ?? 255, avatarId:S.home.you.avatarId}; return S.home.people.find(p => p.id === id) || {id, name:'Someone', email:'', hue:0}; }
 function initials(n){ return String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?'; }
 const tame = h => { h = (((h ?? 215) % 360) + 360) % 360; if (h >= 300) return Math.round(268 + (h - 300) / 60 * 22); if (h < 8) return 18; return h; };
 function genAvatar(p){
@@ -1095,7 +1270,7 @@ function lockColor(song, pid){
 function colorFor(song, pid){ return tame(song.colorLocks?.[pid] ?? person(pid).hue ?? 0); }
 
 /* ---------- permissions ---------- */
-function levelOf(song, pid = S.acting){ if (pid === 'you') return 'owner'; return (song.share || []).find(s => s.pid === pid)?.level || null; }
+function levelOf(song, pid = S.acting){ if (pid === 'you') return song._shared ? song._shared.level : 'owner'; return (song.share || []).find(s => s.pid === pid)?.level || null; }
 function perms(song){
   const l = levelOf(song);
   return {
@@ -1145,8 +1320,9 @@ function saveHome(){
 }
 function versionRef(songId, vid){ return songCol().doc(songId).collection('versions').doc(vid); }
 function snapshotSections(song){ return song.sections.map(s => ({type:s.type, text:s.text})); }
+function authorId(){ return S.acting === 'you' && S.where === 'cloud' && S.uid ? S.uid : S.acting; }
 function recordEvent(song, note, extra = {}){
-  const now = Date.now(), vid = newId('v_'), a = S.acting;
+  const now = Date.now(), vid = newId('v_'), a = authorId();
   lockColor(song, a);
   const data = {at:now, author:a, kind:'event', note, ...extra};
   const list = S.versions.get(song.id) || [];
@@ -1155,7 +1331,7 @@ function recordEvent(song, note, extra = {}){
   if (S.layer === 'history' && curSong() === song) historyHtml(song).then(h => { if (S.layer === 'history') refreshDrawer(h); });
 }
 function recordVersion(song, opts = {}){
-  const now = opts.at || Date.now(), b = bucketOf(now), a = opts.author || S.acting;
+  const now = opts.at || Date.now(), b = bucketOf(now), a = opts.author || authorId();
   lockColor(song, a);
   let vid;
   if (!opts.forceNew && song.lastVersion && song.lastVersion.bucket === b && song.lastVersion.author === a) vid = song.lastVersion.id;
@@ -1176,7 +1352,7 @@ async function loadVersions(song){
   if (S.versionsLoaded.has(song.id) || S.mode !== 'cloud') { S.versionsLoaded.add(song.id); return S.versions.get(song.id) || []; }
   try {
     const snap = await withTimeout(songCol().doc(song.id).collection('versions').orderBy('at', 'desc').limit(400).get(), 12000);
-    const fromDb = snap.docs.filter(d => d.exists).map(d => ({id:d.id, ...clone(d.data())}));
+    const fromDb = snap.docs.filter(d => d.exists).map(d => ({id:d.id, ...clone(d.data())})).map(v => song._shared && v.author === 'you' ? {...v, author:song._shared.owner} : v);
     const local = S.versions.get(song.id) || [];
     const map = new Map(fromDb.map(v => [v.id, v])); local.forEach(v => map.set(v.id, v));
     const list = [...map.values()].sort((a, b) => b.at - a.at);
@@ -1203,7 +1379,8 @@ function updateChip(){
 async function boot(){
   renderTop();
   const c = window.claude;
-  if (!c || typeof c.use !== 'function') return (cloudAvailable() && lsGet('bw-mode') !== 'device') ? startAccounts() : startDevice();
+  const invited = captureInvite() || !!pendingInvite();
+  if (!c || typeof c.use !== 'function') return (cloudAvailable() && (lsGet('bw-mode') !== 'device' || invited)) ? startAccounts() : startDevice();
   const get = n => withTimeout(c.use(n), 15000).catch(() => null);
   const [db, user, assets, downloads] = await Promise.all([get('db'), get('user'), get('assets'), get('downloads')]);
   S.assets = assets; S.downloads = downloads;
@@ -1286,9 +1463,9 @@ function visibleSongs(){
 function coverHtml(s){
   const t = themeOf(s);
   if (s.coverId) { const u = assetUrl(s.coverId); if (u) return `<img src="${esc(u)}" alt="" loading="lazy">`; }
-  const secs = s.sections.filter(x => x.text.trim()).slice(0, 7);
-  if (!secs.length) return `<div class="gen-cover empty" style="--h:${t.h};${sat(t)}"><span>${esc((s.title || '?').trim()[0] || '?')}</span></div>`;
-  return `<div class="gen-cover" style="--h:${t.h};${sat(t)}">${secs.map(x => { const ti = TYPE_INFO[x.type]; const lines = x.text.split('\n').filter(l => l.trim()); const w = Math.min(100, 38 + lines.reduce((a, l) => a + l.length, 0) / Math.max(1, lines.length) * 1.6); return `<i style="--sh:${ti.h};width:${w.toFixed(0)}%;${ti.gray ? '--rs:10%;' : ''}"></i>`; }).join('')}</div>`;
+  const title = (s.title || '').trim(), named = title && title !== 'Untitled song';
+  const mark = named ? esc([...title][0]) : '<svg viewBox="0 0 440 1000" aria-hidden="true"><g transform="translate(25 34)"><path d="M72 196L72 770Q72 805 102 805C150 805 200 760 250 700C330 610 385 520 380 440C378 410 362 395 345 400C330 405 330 425 333 445C338 520 300 590 255 630C230 652 208 650 200 630L200 230Z"/><ellipse cx="222" cy="168" rx="155" ry="105" transform="rotate(-20 222 168)"/></g></svg>';
+  return `<div class="gen-cover" style="--h:${t.h};${t.gray ? '--gs:6%;' : ''}"><span>${mark}</span></div>`;
 }
 function renderHome(){
   const isOwner = S.acting === 'you';
@@ -1420,6 +1597,8 @@ function renderLyrics(s, P){
   const used = [...new Set(s.sections.map(x => x.type))];
   return `<div class="lyrics-tools">
       ${P.edit ? `<button class="btn" data-act="import">${ICON.file}Import .docx or paste</button>` : ''}
+      ${P.edit || s.showChords ? `<label class="check chordtoggle"><input type="checkbox" data-field="show-chords" ${s.showChords ? 'checked' : ''} ${P.edit ? '' : 'disabled'}>Chords</label>` : ''}
+      ${s.showChords ? `<span class="chordtools">${P.edit ? `<span class="tp"><button class="icon-btn" data-act="transpose" data-v="-1" aria-label="Transpose down a half step">−</button><span>Transpose</span><button class="icon-btn" data-act="transpose" data-v="1" aria-label="Transpose up a half step">+</button></span><label class="check"><input type="checkbox" data-field="use-capo" ${s.useCapo !== false ? 'checked' : ''}>Keep the sound with a capo</label>` : ''}${capoHtml(s)}</span>` : ''}
       <span class="spacer"></span>
       <div class="legend" aria-label="Section colors">${used.map(tp => `<span style="${typeStyle(tp)}">${esc(tp)}</span>`).join('')}</div>
     </div>
@@ -1442,11 +1621,14 @@ function renderLyrics(s, P){
               <button class="icon-btn" data-act="sec-del" aria-label="Delete section">${ICON.trash}</button>
             </div>` : ''}
           </div>
-          <textarea data-field="sec-text" rows="2" aria-label="${esc(x.type)} lyrics" placeholder="${P.edit ? 'Write here…' : ''}" ${P.edit ? '' : 'readonly'} spellcheck="true">${esc(x.text)}</textarea>
+          ${s.showChords && hasChords(x.text) && S.editSec !== x.id
+            ? `<div class="chordview" data-act="${P.edit ? 'edit-sec' : 'noop'}" data-i="${i}" ${P.edit ? `tabindex="0" role="button" aria-label="Edit ${esc(x.type)} lyrics and chords"` : ''}>${chordViewHtml(x.text)}</div>`
+            : `${s.showChords && P.edit ? chordButtonsHtml(s) : ''}<textarea data-field="sec-text" rows="2" aria-label="${esc(x.type)} lyrics" placeholder="${P.edit ? (s.showChords ? 'Write here. Put chords in brackets, like [G]Leave the…' : 'Write here…') : ''}" ${P.edit ? '' : 'readonly'} spellcheck="true">${esc(s.showChords ? x.text : stripChords(x.text))}</textarea>`}
         </div>`; }).join('')}
       ${P.edit ? `<div class="add-section"><span class="lbl">Add section</span>${SECTION_TYPES.map(t => `<button data-act="sec-add" data-type="${t.type}" style="${typeStyle(t.type)}">${t.type}</button>`).join('')}</div>` : ''}
       ${!s.sections.length && !P.edit ? '<p class="hint">No lyrics yet.</p>' : ''}
-    </div>`;
+    </div>
+    ${s.showChords && P.edit ? '<p class="hint" style="margin-top:12px">Click a section to add or change chords. Drag a chord onto another word to move it.</p>' : ''}`;
 }
 function renderDemos(s, P){
   const vm = versionMap(s);
@@ -1645,13 +1827,13 @@ async function saveFile(filename, data){
 }
 
 /* ---------- exports ---------- */
-function infoLines(s){ const i = s.info; return [i.artist && 'Artist: ' + i.artist, i.writers && 'Writers: ' + i.writers, i.producers && 'Producers: ' + i.producers, i.performers && 'Performers: ' + i.performers, (i.key || i.bpm) && [i.key, i.bpm && i.bpm + ' BPM'].filter(Boolean).join(', '), i.genre && 'Genre: ' + i.genre].filter(Boolean); }
-function docxBytes(s){ const parts = docxParts(s.title, s.sections, infoLines(s)); const files = {}; for (const k in parts) files[k] = fflate.strToU8(parts[k]); return fflate.zipSync(files); }
+function infoLines(s){ const i = s.info; return [i.artist && 'Artist: ' + i.artist, i.writers && 'Writers: ' + i.writers, i.producers && 'Producers: ' + i.producers, i.performers && 'Performers: ' + i.performers, (i.key || i.bpm) && [i.key, i.bpm && i.bpm + ' BPM'].filter(Boolean).join(', '), i.genre && 'Genre: ' + i.genre].concat(s.showChords && s.capo && s.showCapo !== false ? ['Capo on ' + s.capo] : []).filter(Boolean); }
+function docxBytes(s){ const parts = docxParts(s.title, exportSections(s), infoLines(s), !!s.showChords); const files = {}; for (const k in parts) files[k] = fflate.strToU8(parts[k]); return fflate.zipSync(files); }
 async function exportLyrics(s, fmt){
   const base = slugify(s.title);
   if (fmt === 'docx') { if (!window.fflate) return toast('The Word exporter didn’t load. Check your connection and reload.'); return saveFile(base + '.docx', new Blob([docxBytes(s)])); }
   if (fmt === 'md') return saveFile(base + '.md', '# ' + s.title + '\n\n' + infoLines(s).map(l => '*' + l + '*  ').join('\n') + '\n\n' + lyricsText('', s.sections).replace(/^\[(.+)\]$/gm, '**$1**'));
-  return saveFile(base + '.txt', lyricsText(s.title, s.sections) + (infoLines(s).length ? '\n' + infoLines(s).join('\n') + '\n' : ''));
+  return saveFile(base + '.txt', lyricsText(s.title, exportSections(s)) + (infoLines(s).length ? '\n' + infoLines(s).join('\n') + '\n' : ''));
 }
 async function decodeAudio(blob){
   const buf = await blob.arrayBuffer();
@@ -1704,7 +1886,7 @@ async function exportBundle(s, btn){
   const label = btn.innerHTML; btn.disabled = true; btn.textContent = 'Packing…';
   try {
     const base = slugify(s.title), files = {};
-    files[`${base}/lyrics.txt`] = fflate.strToU8(lyricsText(s.title, s.sections));
+    files[`${base}/lyrics.txt`] = fflate.strToU8(lyricsText(s.title, exportSections(s)));
     files[`${base}/lyrics.docx`] = docxBytes(s);
     const credits = [s.title, '', ...infoLines(s), s.info.status ? 'Status: ' + s.info.status : '', s.info.notes ? '\nNotes:\n' + s.info.notes : '', '', 'Workflow:', ...s.workflow.map(w => (w.done ? '[x] ' : '[ ] ') + w.text)].join('\n');
     files[`${base}/credits-and-info.txt`] = fflate.strToU8(credits);
@@ -1750,6 +1932,7 @@ function promptFolder(init){
   });
 }
 function sleeveHtml(s, isOwner, showTrack){
+  isOwner = isOwner && !s._shared;
   const t = themeOf(s), done = s.workflow.filter(w => w.done).length, all = s.workflow.length, lvl = levelOf(s);
   const sel = S.selecting, picked = sel && S.selected.has(s.id);
   return `<article class="sleeve${sel ? ' selecting' : ''}${picked ? ' picked' : ''}" style="--h:${t.h};${sat(t)}" data-id="${esc(s.id)}">
@@ -1762,7 +1945,7 @@ function sleeveHtml(s, isOwner, showTrack){
     <h3>${showTrack && s.track ? `<span class="trk">${s.track}</span>` : ''}${esc(s.title || 'Untitled song')}</h3>
     <div class="meta"><span class="status">${esc(s.info.status || 'Idea')}</span><span>${esc(ago(s.updatedAt))}</span></div>
     ${all && lvl !== 'view' ? `<div class="bar" title="${done} of ${all} workflow steps done"><span style="width:${Math.round(done / all * 100)}%"></span></div>` : ''}
-    ${!isOwner ? `<div class="shared-tag">${ICON.lock}${esc(LEVELS[lvl]?.name || '')}</div>` : ''}
+    ${!isOwner ? `<div class="shared-tag">${ICON.lock}${s._shared ? `${esc(who(s._shared.owner))}, ` : ''}${esc(LEVELS[lvl]?.name || '')}</div>` : ''}
   </article>`;
 }
 function folderBarHtml(base, isOwner){
@@ -2151,7 +2334,7 @@ async function startAccounts(){
   try { session = (await withTimeout(SB.auth.getSession(), 10000)).data.session; } catch (e) {}
   if (recovering) { S.recovery = true; return renderAuth('newpass'); }
   if (session) return startCloud(session);
-  renderAuth('signin');
+  renderAuth(pendingInvite() ? 'signup' : 'signin');
 }
 function renderAuth(mode, info){
   showChrome(false);
@@ -2173,11 +2356,13 @@ function renderAuth(mode, info){
     sent:['Check your email', '', `<p class="au-links"><button class="linkish" data-act="au-mode" data-m="signin">Back to sign in</button></p>`]
   }[mode];
   $('#app').innerHTML = `<section class="auth"><div class="panel au-card">
+      ${pendingInvite() && mode !== 'newpass' ? '<p class="invite-note" id="invNote">You were invited to a song on bridgework. Create an account or sign in to open it.</p>' : ''}
       <h1>${T[0]}</h1>${T[1] ? `<p class="hint" style="margin:0 0 16px">${esc(T[1])}</p>` : ''}
       <p class="au-msg ok" id="auMsg" role="alert">${info ? esc(info) : ''}</p>${T[2]}</div>
       ${mode !== 'newpass' ? `<p class="au-alt"><button class="linkish" data-act="au-device">Use bridgework without an account</button><br><small>Songs stay on this device only.</small></p>` : ''}
     </section>`;
   setTimeout(() => { const i = $('.auth input'); i && i.focus(); }, 30);
+  fillInviteNote();
 }
 function authErr(e){
   const m = String(e && e.message || e || '');
@@ -2213,7 +2398,7 @@ async function startCloud(session){
   render(); flushOutbox(); fetchMissingImages(); offerDeviceImport();
   subscribeSocial();
   setTimeout(enqueueDemoUploads, 1500); window.addEventListener('online', () => enqueueDemoUploads());
-  loadSocial().then(async () => { if (!S.social.missing && S.social.loaded && S.profile && !S.profile.username) await promptUsername(); maybeTour(); });
+  loadSocial().then(async () => { if (!S.social.missing && S.social.loaded && S.profile && !S.profile.username) await promptUsername(); if (!pendingInvite()) maybeTour(); await loadSharedSongs(); redeemPendingInvite(); });
   window.addEventListener('online', () => flushOutbox());
   setInterval(() => { if (S.unsynced > 0) flushOutbox(); }, 20000);
 }
@@ -2264,7 +2449,7 @@ async function flushOutbox(){
           res = await SB.storage.from('covers').upload(imgPath(it.img), blob, {upsert:true, contentType:'image/jpeg'});
           if (res.error && /fetch|network|load failed/i.test(String(res.error.message))) res.status = 0;
         } else if (it.data === null) res = await SB.from('user_docs').delete().eq('user_id', S.uid).eq('path', it.path);
-        else res = await SB.from('user_docs').upsert({user_id:S.uid, path:it.path, data:it.data, updated_at:new Date().toISOString()});
+        else res = await SB.from('user_docs').upsert({user_id:sharedOwner(it.path) || S.uid, path:it.path, data:it.data, updated_at:new Date().toISOString()});
         if (res.error) {
           if (isNetErr(res)) { S.offline = true; throw new Error('offline'); }
           console.error(res.error);
@@ -2286,8 +2471,9 @@ async function flushOutbox(){
 let flushTimer = 0;
 function scheduleFlush(){ clearTimeout(flushTimer); flushTimer = setTimeout(flushOutbox, 400); }
 async function cloudWrite(rel, data){
-  const key = S.uid + '|' + rel;
-  if (S.idb) { try { if (data === null) await idbDel('cache', key); else await idbPut('cache', key, data); } catch (e) {} }
+  const key = S.uid + '|' + rel, shared = sharedOwner(rel);
+  if (data && data._shared) { data = {...data}; delete data._shared; }
+  if (S.idb && !shared) { try { if (data === null) await idbDel('cache', key); else await idbPut('cache', key, data); } catch (e) {} }
   await outboxPut({path:rel, data, at:Date.now() + Math.random()});
   S.unsynced = Math.max(1, S.unsynced || 0); updateChip(); scheduleFlush();
 }
@@ -2297,13 +2483,13 @@ async function cloudList(prefix){
   let rows = null;
   if (navigator.onLine !== false) {
     try {
-      let q = SB.from('user_docs').select('path,data').eq('user_id', S.uid);
+      let q = SB.from('user_docs').select('path,data').eq('user_id', sharedOwner(prefix) || S.uid);
       q = prefix ? q.like('path', pre.replace(/[\\%_]/g, '\\$&') + '%') : q.not('path', 'like', '%/%');
       const res = await withTimeout(q.limit(5000), 20000);
       if (res.error) throw res.error;
       rows = res.data.filter(r => isChild(r.path)).map(r => [r.path.slice(pre.length), r.data]);
       S.offline = false;
-      if (S.idb) {
+      if (S.idb && !sharedOwner(prefix)) {
         const old = await idbEach('cache', IDBKeyRange.bound(S.uid + '|' + pre, S.uid + '|' + pre + '\uffff'));
         const keep = new Set(rows.map(r => r[0]));
         await idbTx('cache', 'readwrite', st => { old.forEach(([k]) => { const rel = k.slice(S.uid.length + 1); if (isChild(rel) && !keep.has(rel.slice(pre.length))) st.delete(k); }); rows.forEach(([k, v]) => st.put(v, S.uid + '|' + pre + k)); });
@@ -2402,6 +2588,7 @@ function accountHtml(){
       ${usernameFieldHtml('unEdit', p.username || '', p.username ? 'Change username' : 'Choose a username')}<button class="btn" data-act="un-save" data-src="unEdit" style="margin:-4px 0 14px">Save username</button>
       <label class="f">Display name<input type="text" data-field="acct-name" value="${esc(p.display_name || (S.home.you.name !== 'You' ? S.home.you.name : ''))}" maxlength="80"></label>
       <p class="hint">Shown to people you share songs with.</p></section>
+    <section><h3>Appearance</h3><div class="appear" role="group" aria-label="Appearance">${appearanceSeg()}</div><p class="hint">System follows your device’s light or dark setting. This is saved on this device.</p></section>
     <section><h3>Your limits</h3>${limitsHtml()}${p.per_label_unlocked
       ? '<p class="hint">Unlocked with a code.</p>'
       : `<div class="add-row" style="margin-top:12px"><input type="password" id="unlockCode" placeholder="Unlock code" autocomplete="off" aria-label="Unlock code"><button class="btn" data-act="acct-unlock">Unlock</button></div><p class="hint">An unlock code raises these to 40 songs, 10 demos and 4 WAV demos per song, and 1.5 GB.</p>`}</section>
@@ -2532,6 +2719,7 @@ function subscribeSocial(){
 }
 async function onIncomingMessage(m){
   const so = S.social; if (!m || m.recipient !== S.uid) return;
+  if (m.kind === 'share') loadSharedSongs();
   so.last[m.sender] = m;
   await ensurePeople([m.sender]);
   if (so.chat === m.sender && S.layer === 'social') { so.msgs.push(m); sbq(SB.rpc('mark_read', {other:m.sender})); refreshSocialDrawer(true); return; }
@@ -2579,7 +2767,7 @@ function chatsHtml(){
   if (!so.friends.length) return `<div class="empty" style="padding:24px 16px"><h2 style="font-size:17px">No chats yet</h2><p>Add a friend by their username to start one.</p><div class="row"><button class="btn primary" data-act="soc-tab" data-v="friends">Add a friend</button></div></div>`;
   const list = so.friends.slice().sort((a, b) => (so.last[b] ? Date.parse(so.last[b].created_at) : 0) - (so.last[a] ? Date.parse(so.last[a].created_at) : 0));
   return `<div>${list.map(id => { const m = so.last[id], u = so.unread[id];
-    const prev = m ? (m.sender === S.uid ? 'You: ' : '') + (m.kind === 'lyrics' ? `Shared lyrics: ${m.body}` : m.kind === 'audio' ? `Sent audio: ${m.body}` : m.body) : 'Say hi';
+    const prev = m ? (m.sender === S.uid ? 'You: ' : '') + (m.kind === 'lyrics' ? `Shared lyrics: ${m.body}` : m.kind === 'audio' ? `Sent audio: ${m.body}` : m.kind === 'share' ? `Shared a song: ${(m.payload && m.payload.title) || m.body}` : m.body) : 'Say hi';
     return `<button class="soc-row soc-open" data-act="open-chat" data-id="${esc(id)}">${friendAvatar(id)}<span class="who"><b>${esc(who(id))}</b><small>${esc(prev)}</small></span>${m ? `<small class="when">${esc(timeShort(m.created_at))}</small>` : ''}${u ? `<span class="pill">${u}</span>` : ''}</button>`; }).join('')}</div>`;
 }
 function friendsHtml(){
@@ -2600,9 +2788,14 @@ function chatHtml(id){
     if (m.kind === 'audio' && m.payload) {
       return `<div class="bub card ${mine ? 'mine-card' : ''}"><b>${esc(m.payload.name || 'Audio')}</b><audio controls preload="none" data-cloud="${esc(m.payload.fileId)}" style="width:100%;margin:6px 0 4px"></audio>${mine ? '' : `<button class="btn ghost" data-act="msg-get-audio" data-i="${i}">${ICON.export}Download</button>`}<small>${m.payload.clip ? 'Clip' : 'Demo'}${m.payload.duration ? ', ' + fmtDur(m.payload.duration) : ''}, ${esc(timeShort(m.created_at))}</small></div>`;
     }
+    if (m.kind === 'share' && m.payload) {
+      return `<div class="bub card ${mine ? 'mine-card' : ''}"><b>${esc(m.payload.title || 'A song')}</b><p>${mine ? 'You shared this song' : 'Shared this song with you'}: ${esc((LEVELS[m.payload.level] || {}).name || '')}</p>${mine ? '' : `<button class="btn" data-act="msg-open-shared" data-id="${esc(m.payload.songId)}">Open song</button>`}<small>${esc(timeShort(m.created_at))}</small></div>`;
+    }
     if (m.kind === 'lyrics' && m.payload) {
-      const first = (m.payload.sections || []).map(s => s.text).join('\n').split('\n').slice(0, 4).join('\n');
-      return `<div class="bub card ${mine ? 'mine-card' : ''}"><b>${esc(m.payload.title || 'Lyrics')}</b><p>${esc(first)}</p>${mine ? '' : `<button class="btn" data-act="msg-save-lyrics" data-i="${i}">Save a copy to my songs</button>`}<small>${mine ? 'You shared lyrics' : 'Shared lyrics'}, ${esc(timeShort(m.created_at))}</small></div>`;
+      const all = (m.payload.sections || []).map(s => stripChords(s.text)).join('\n\n'), lines = all.split('\n');
+      const key = String(m.id || m.created_at), open = S.social.open && S.social.open.has(key), long = lines.length > 4;
+      const first = lines.slice(0, 4).join('\n');
+      return `<div class="bub card ${mine ? 'mine-card' : ''}"><b>${esc(m.payload.title || 'Lyrics')}</b>${open ? `<div class="lyr-scroll" tabindex="0" aria-label="Lyrics">${esc(all)}</div>` : `<p>${esc(first)}${long ? '…' : ''}</p>`}${long ? `<button class="linkish" data-act="msg-expand" data-k="${esc(key)}">${open ? 'Show less' : 'Tap to read all'}</button>` : ''}${mine ? '' : `<button class="btn" data-act="msg-save-lyrics" data-i="${i}">Save a copy to my songs</button>`}<small>${mine ? 'You shared lyrics' : 'Shared lyrics'}, ${esc(timeShort(m.created_at))}</small></div>`;
     }
     return `<div class="bub ${mine ? 'mine' : ''}">${esc(m.body)}<small>${esc(timeShort(m.created_at))}</small></div>`;
   }).join('');
@@ -2759,6 +2952,7 @@ function demoCloudTag(d){
 /* project files (DAW zips) */
 const PROJ = {};
 function renderProjects(s, P){
+  if (S.where === 'cloud' && !unlockedTier()) return `<div class="panel"><h2 style="margin:0 0 6px">Project files</h2><p class="hint" style="margin:0 0 12px">Backing up DAW project zips comes with extended access. Enter an unlock code in Account and settings to turn it on.</p><button class="btn" data-act="acct">Open Account and settings</button></div>`;
   if (!filesOn()) return `<div class="panel"><p class="hint" style="margin:0">${S.where === 'cloud' ? 'Cloud storage isn’t set up for this app yet.' : 'Project files are stored in the cloud, so they need an account.'}</p></div>`;
   const list = (s.projects || []).slice().sort((a, b) => b.at - a.at);
   return `<div class="dropzone" id="projZone"><p>Add zipped DAW projects (Logic, GarageBand, Ableton and others) so they’re backed up and on every device. Large files upload in pieces and pick up again if your connection drops.</p>
@@ -2770,6 +2964,7 @@ function renderProjects(s, P){
       ${P.edit && PROJ[x.id] == null ? `<button class="icon-btn" data-act="proj-del" data-id="${esc(x.id)}" aria-label="Delete ${esc(x.name)}">${ICON.trash}</button>` : ''}</li>`).join('')}</ul>` : '<p class="hint" style="margin:0">No project files yet.</p>'}</div>`;
 }
 async function addProject(s, f){
+  if (!unlockedTier()) { toast('Project files need extended access. Enter an unlock code in Account and settings.'); return; }
   const p = {id:newId('pj_'), name:f.name, size:f.size, at:Date.now(), by:S.acting, fileId:null};
   s.projects = s.projects || []; s.projects.push(p); PROJ[p.id] = 0; saveSong(s); rerenderKeepScroll();
   const show = () => { const el = $('#proj-' + p.id); if (el) el.textContent = `Uploading ${Math.round((PROJ[p.id] || 0) * 100)}%`; };
@@ -2886,7 +3081,7 @@ let anWorker = null; const anJobs = new Map(); let anSeq = 0;
 function detectWorker(){
   if (anWorker !== null) return anWorker;
   try {
-    const src = [fftInPlace, estimateTempo, pearson, chromaOf, estimateKey, analyzeSamples].map(f => f.toString()).join('\n')
+    const src = [fftInPlace, estimateTempo, pearson, chromaOf, estimateKey, analyzeSamples, parseKey, prefersFlats, keyChords, estimateChords].map(f => f.toString()).join('\n') + `\nconst NOTE_SHARP = ${JSON.stringify(NOTE_SHARP)}; const NOTE_FLAT = ${JSON.stringify(NOTE_FLAT)}; const PC = ${JSON.stringify(PC)}; const pcOf = ${pcOf.toString()};`
       + `\nconst hannWin = ${hannWin.toString()};\nconst KEY_PROFILES = ${JSON.stringify(KEY_PROFILES)}; const NOTE_MAJ = ${JSON.stringify(NOTE_MAJ)}; const NOTE_MIN = ${JSON.stringify(NOTE_MIN)};`
       + `\nonmessage = e => { let r = null; try { r = analyzeSamples(e.data.x, e.data.sr); } catch (err) {} postMessage({id:e.data.id, r}); };`;
     anWorker = new Worker(URL.createObjectURL(new Blob([src], {type:'text/javascript'})));
@@ -2909,7 +3104,7 @@ async function analyzeBlob(blob){
   }
   await sleep(30); return analyzeSamples(x, sr);
 }
-const AN = {queue:[], busy:false, cur:null};
+const AN = {queue:[], busy:false, cur:null, quiet:false, batch:null};
 function queueAnalysis(songId, demoId){ if (!AN.queue.some(q => q.demoId === demoId)) AN.queue.push({songId, demoId}); processAnalysis(); }
 async function processAnalysis(){
   if (AN.busy) return; AN.busy = true;
@@ -2923,10 +3118,17 @@ async function processAnalysis(){
       const cur = S.songs.get(job.songId), dd = cur && cur.demos.find(x => x.id === job.demoId);
       AN.cur = null;
       if (!dd) continue;
-      dd.an = r && (r.bpm || r.key) ? {bpm:r.bpm || null, key:r.key || null, alt:r.keyAlt || null, at:Date.now()} : {none:true, at:Date.now()};
+      dd.an = r && (r.bpm || r.key || (r.chords && r.chords.length)) ? {bpm:r.bpm || null, key:r.key || null, alt:r.keyAlt || null, chords:r.chords || [], at:Date.now()} : {none:true, at:Date.now()};
       saveSong(cur); refreshIfShowing(cur); afterAnalysis(cur, dd);
     }
-  } finally { AN.busy = false; AN.cur = null; }
+  } finally {
+    AN.busy = false; AN.cur = null;
+    if (AN.batch) {
+      const found = AN.batch.filter(id => { const so = S.songs.get(id); const d = so && latestAnalyzed(so); return d && d.an.chords && d.an.chords.length; }).length;
+      AN.batch = null; AN.quiet = false;
+      toast(found ? `Found chords for ${found} song${found > 1 ? 's' : ''}. Open a song, turn on Chords, and tap them in from the chord buttons.` : 'No clear chords were found in your demos. You can still type chords yourself.');
+    }
+  }
 }
 function refreshIfShowing(s){ if (S.view.name === 'song' && S.view.id === s.id && (S.view.tab === 'demos' || S.view.tab === 'info') && !document.activeElement.closest('.form-grid')) rerenderKeepScroll(); }
 function detectedText(an){
@@ -2936,7 +3138,7 @@ function detectedText(an){
   return parts.join(', ');
 }
 function afterAnalysis(s, d){
-  const an = d.an; if (!an || an.none || s.detectHide) return;
+  const an = d.an; if (!an || an.none || s.detectHide || AN.quiet) return;
   const needKey = an.key && !String(s.info.key || '').trim(), needBpm = an.bpm && !String(s.info.bpm || '').trim();
   if (!needKey && !needBpm) return;
   toast(`“${s.title}” sounds like ${detectedText(an)}`, 'Use', () => applyDetected(s, d, 'both'));
@@ -2959,7 +3161,7 @@ function detectInfoHtml(s, P){
   return `<p class="hint wide detect" style="margin:-4px 0 0">Detected from ${esc(demoTag(s, d))}: ${esc(detectedText(an))}. ${btns.join(' · ')} · <button class="linkish" data-act="hide-detected" data-d="${esc(d.id)}">Hide</button></p>`;
 }
 function detectDemoLine(s, sel, P, hasAudio){
-  if (sel.an && !sel.an.none) return `<p class="info" style="margin-top:-6px">Sounds like ${esc(detectedText(sel.an))}. <span class="hint">Detected automatically, so double-check it.</span></p>`;
+  if (sel.an && !sel.an.none) return `<p class="info" style="margin-top:-6px">Sounds like ${esc(detectedText(sel.an))}${sel.an.chords && sel.an.chords.length ? `, with chords like ${esc(sel.an.chords.join(', '))}` : ''}. <span class="hint">Detected automatically, so double-check it.</span></p>`;
   if (sel.an && sel.an.none) return `<p class="info" style="margin-top:-6px">The key and tempo couldn’t be detected from this recording.</p>`;
   if (AN.cur === sel.id || AN.queue.some(q => q.demoId === sel.id)) return '<p class="info" style="margin-top:-6px">Detecting key and tempo…</p>';
   return hasAudio && P.edit ? `<p class="info" style="margin-top:-6px"><button class="linkish" data-act="detect-demo">Detect key and tempo</button></p>` : '';
@@ -2971,7 +3173,7 @@ const demoCap = () => unlockedTier() ? 10 : 5;
 const songCap = () => S.where === 'cloud' ? (unlockedTier() ? 40 : 20) : Infinity;
 const wavCap = () => S.where === 'cloud' ? (unlockedTier() ? 4 : 2) : Infinity;
 const isWavName = (name, type) => /\.wave?$/i.test(String(name || '')) || /wav/i.test(String(type || ''));
-const liveSongCount = () => [...S.songs.values()].filter(s => !s.deletedAt).length;
+const liveSongCount = () => [...S.songs.values()].filter(s => !s.deletedAt && !s._shared).length;
 function wavCount(song){ return song ? song.demos.filter(d => !d.deletedAt && isWavName(d.file, d.type)).length : 0; }
 const songRoom = (n = 1) => liveSongCount() + n <= songCap();
 function songCapToast(){ toast(`Your account can have ${songCap()} songs. Delete one to make room${unlockedTier() ? '' : ', or enter an unlock code in Account and settings'}.`); }
@@ -3139,18 +3341,260 @@ function reviewChange(f, el){
   return false;
 }
 
+/* ---------- chords on the lyric sheet ---------- */
+function chordViewHtml(raw){
+  const {plain, chords} = parseChordText(raw);
+  let off = 0;
+  return plain.split('\n').map(line => {
+    const start = off; off += line.length + 1;
+    const here = chords.map((c, ci) => ({...c, ci})).filter(c => c.pos >= start && c.pos <= start + line.length);
+    if (!line.length && !here.length) return '<div class="cl"><span class="cseg" data-w="' + start + '"><span class="ch">&#8203;</span><span class="tx">&#8203;</span></span></div>';
+    const bps = new Set([0]);
+    for (let k = 1; k < line.length; k++) if (/\S/.test(line[k]) && /\s/.test(line[k - 1])) bps.add(k);
+    here.forEach(c => bps.add(c.pos - start));
+    const list = [...bps].sort((a, b) => a - b);
+    return '<div class="cl">' + list.map((bp, k) => {
+      const end = k + 1 < list.length ? list[k + 1] : line.length;
+      const at = here.filter(c => c.pos - start === bp);
+      let ws = bp; while (ws > 0 && /\S/.test(line[ws - 1])) ws--;
+      const ch = at.length ? `<span class="ch has" data-ci="${at[0].ci}">${esc(at.map(c => c.name).join(' '))}</span>` : '<span class="ch">&#8203;</span>';
+      return `<span class="cseg" data-w="${start + ws}">${ch}<span class="tx">${esc(line.slice(bp, end)) || '&#8203;'}</span></span>`;
+    }).join('') + '</div>';
+  }).join('');
+}
+function shapeKeyOf(s){ const k = s.info && s.info.key; return k && s.capo ? shiftKeyName(k, -s.capo) : k; }
+function chordChoices(s){
+  const shapeKey = shapeKeyOf(s), pk = parseKey(shapeKey), flats = pk ? prefersFlats(pk.pc, pk.mode) : false;
+  const d = latestAnalyzed(s);
+  const det = d && d.an.chords ? [...new Set(d.an.chords.map(c => s.capo ? transposeChord(c, -s.capo, flats) : c))] : [];
+  return {det, inKey:keyChords(shapeKey).filter(c => !det.includes(c))};
+}
+function chordButtonsHtml(s){
+  const {det, inKey} = chordChoices(s);
+  const btn = c => `<button class="chbtn" data-act="ins-chord" data-chord="${esc(c)}">${esc(c)}</button>`;
+  if (!det.length && !inKey.length) return '<div class="chordbtns"><span class="cb-l">Type chords in brackets, like [G]. Set the key on Info & credits to get chord buttons here.</span></div>';
+  return `<div class="chordbtns" aria-label="Insert a chord">${det.length ? `<span class="cb-l">From the demo</span>${det.map(btn).join('')}` : ''}${inKey.length ? `<span class="cb-l">In the key</span>${inKey.map(btn).join('')}` : ''}</div>`;
+}
+function capoHtml(s){
+  if (!s.capo) return '';
+  return s.showCapo === false ? `<button class="linkish" data-act="capo-show">Show capo</button>` : `<span class="capo">Capo on ${s.capo}</span><button class="linkish" data-act="capo-hide">Hide</button>`;
+}
+function exportSections(s){ return s.sections.map(x => ({type:x.type, text:s.showChords ? chordLinesForExport(x.text) : stripChords(x.text)})); }
+function focusSection(i){
+  setTimeout(() => { const ta = document.querySelector(`.stanza[data-i="${i}"] textarea`); if (ta) { ta.focus(); try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {} } }, 20);
+}
+let chDrag = null;
+function segAt(x, y, i){ const el = document.elementFromPoint(x, y); const seg = el && el.closest && el.closest('.cseg'); return seg && seg.closest(`.chordview[data-i="${i}"]`) ? seg : null; }
+document.addEventListener('pointerdown', e => {
+  if (e.target.closest && e.target.closest('.chbtn')) { e.preventDefault(); return; }
+  const ch = e.target.closest && e.target.closest('.chordview .ch.has'); if (!ch) return;
+  const s = curSong(); if (!s || !perms(s).edit) return;
+  e.preventDefault();
+  chDrag = {s, i:+ch.closest('.chordview').dataset.i, ci:+ch.dataset.ci, x0:e.clientX, y0:e.clientY, moved:false, ghost:null, src:ch, pid:e.pointerId};
+  try { ch.setPointerCapture(e.pointerId); } catch (err) {}
+});
+document.addEventListener('pointermove', e => {
+  const d = chDrag; if (!d || e.pointerId !== d.pid) return;
+  if (!d.moved && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 6) return;
+  if (!d.moved) { d.moved = true; d.ghost = document.createElement('div'); d.ghost.className = 'chghost'; d.ghost.textContent = d.src.textContent; document.body.appendChild(d.ghost); d.src.classList.add('dragging'); }
+  d.ghost.style.left = e.clientX + 'px'; d.ghost.style.top = e.clientY + 'px';
+  document.querySelectorAll('.cseg.drop').forEach(x => x.classList.remove('drop'));
+  const seg = segAt(e.clientX, e.clientY, d.i); if (seg) { const w = seg.dataset.w; document.querySelectorAll(`.chordview[data-i="${d.i}"] .cseg[data-w="${w}"]`)[0].classList.add('drop'); }
+});
+function endChordDrag(e, cancel){
+  const d = chDrag; if (!d || (e && e.pointerId !== d.pid)) return; chDrag = null;
+  if (d.ghost) d.ghost.remove(); d.src.classList.remove('dragging');
+  document.querySelectorAll('.cseg.drop').forEach(x => x.classList.remove('drop'));
+  S.suppressClick = Date.now();
+  if (cancel) return;
+  if (!d.moved) { S.editSec = d.s.sections[d.i].id; rerenderKeepScroll(); focusSection(d.i); return; }
+  const seg = segAt(e.clientX, e.clientY, d.i); if (!seg) return;
+  const to = +seg.dataset.w, sec = d.s.sections[d.i], {plain, chords} = parseChordText(sec.text), c = chords[d.ci];
+  if (!c || c.pos === to) return;
+  const other = chords.find(x => x !== c && x.pos === to); if (other) other.pos = c.pos;
+  c.pos = to; sec.text = buildChordText(plain, chords);
+  lyricsChanged(d.s); rerenderKeepScroll();
+}
+document.addEventListener('pointerup', e => endChordDrag(e, false));
+document.addEventListener('pointercancel', e => endChordDrag(e, true));
+document.addEventListener('focusout', e => {
+  const t = e.target; if (!t.matches || !t.matches('.stanza textarea')) return;
+  const s = curSong(); if (!s || !s.showChords) return;
+  setTimeout(() => {
+    const a = document.activeElement;
+    if (a && a.closest && a.closest('.stanza')) return;
+    S.editSec = null;
+    if (curSong() === s && s.sections.some(x => hasChords(x.text))) rerenderKeepScroll();
+  }, 150);
+});
+
+/* ---------- songs shared with friends ---------- */
+S.shared = new Map();
+const sharedOwner = path => { const x = S.shared.get(String(path || '').split('/')[0]); return x ? x.owner : null; };
+async function loadSharedSongs(){
+  if (!SB || S.where !== 'cloud' || navigator.onLine === false) return;
+  const r = (await sbq(SB.from('song_shares').select('owner,song_path,level').eq('recipient', S.uid))) || {error:{message:'unavailable'}};
+  if (r.error) { S.sharesMissing = /song_shares|relation|schema cache|does not exist/i.test(String(r.error.message)); return; }
+  S.sharesMissing = false;
+  const rows = r.data || [], keep = new Set();
+  await ensurePeople([...new Set(rows.map(x => x.owner))]);
+  for (const x of rows) {
+    const d = await sbq(SB.from('user_docs').select('data').eq('user_id', x.owner).eq('path', x.song_path).maybeSingle());
+    if (d.error || !d.data || !d.data.data || d.data.data.kind !== 'song') continue;
+    const cur = S.songs.get(x.song_path);
+    if (cur && !cur._shared) continue;
+    const song = normalizeSong({...clone(d.data.data), id:x.song_path});
+    song._shared = {owner:x.owner, level:x.level};
+    if (cur && cur._shared && (cur.updatedAt || 0) > (song.updatedAt || 0)) { cur._shared = song._shared; }
+    else S.songs.set(song.id, song);
+    S.shared.set(song.id, song._shared); keep.add(song.id);
+  }
+  [...S.songs.values()].forEach(s => { if (s._shared && !keep.has(s.id)) { S.songs.delete(s.id); S.shared.delete(s.id); if (S.view.name === 'song' && S.view.id === s.id) S.view = {name:'home'}; } });
+  render();
+}
+async function refreshSharedSong(id){
+  const s = S.songs.get(id); if (!s || !s._shared) return;
+  const d = await sbq(SB.from('user_docs').select('data').eq('user_id', s._shared.owner).eq('path', id).maybeSingle());
+  if (d.error || !d.data || !d.data.data) return;
+  if ((d.data.data.updatedAt || 0) > (s.updatedAt || 0) && !document.activeElement.closest('.stanza, .form-grid')) {
+    const fresh = normalizeSong({...clone(d.data.data), id}); fresh._shared = s._shared; S.songs.set(id, fresh); S.versionsLoaded.delete(id);
+    if (S.view.name === 'song' && S.view.id === id) rerenderKeepScroll();
+  }
+}
+async function loadSongShares(s){
+  const r = (await sbq(SB.from('song_shares').select('recipient,level').eq('owner', S.uid).eq('song_path', s.id))) || {error:{message:'unavailable'}};
+  if (r.error) { S.sharesMissing = /song_shares|relation|schema cache|does not exist/i.test(String(r.error.message)); S.songShares = []; return; }
+  S.songShares = r.data || []; await ensurePeople(S.songShares.map(x => x.recipient));
+}
+function friendShareHtml(s){
+  if (S.sharesMissing) return '<section><h3>Share with friends</h3><p class="hint" style="margin:0">Sharing with friends isn’t set up yet. Run supabase-update-6.sql in Supabase.</p></section>';
+  const so = S.social || {}, list = S.songShares || [], taken = new Set(list.map(x => x.recipient));
+  const free = (so.friends || []).filter(f => !taken.has(f));
+  const lv = Object.entries(LEVELS);
+  return `<section><h3>People with access</h3>
+    <div class="person">${avatarImg(person('you'))}<div class="who"><b>${esc(person('you').name)}</b><small>Owner</small></div></div>
+    ${list.map(x => `<div class="person">${friendAvatar(x.recipient)}<div class="who"><b>${esc(who(x.recipient))}</b><small>${esc(handleOf(x.recipient))}</small></div>
+      <select data-field="fshare-level" data-uid="${esc(x.recipient)}" aria-label="Access for ${esc(who(x.recipient))}">${lv.map(([k, v]) => `<option value="${k}" ${k === x.level ? 'selected' : ''}>${v.name}</option>`).join('')}</select>
+      <button class="icon-btn" data-act="fshare-remove" data-uid="${esc(x.recipient)}" aria-label="Stop sharing with ${esc(who(x.recipient))}">${ICON.close}</button></div>`).join('')}
+    ${free.length ? `<div class="add-person">
+      <select id="fshareWho" aria-label="Friend">${free.map(f => `<option value="${esc(f)}">${esc(who(f))} (${esc(handleOf(f))})</option>`).join('')}</select>
+      <select id="fshareLevel" aria-label="Access level">${lv.map(([k, v]) => `<option value="${k}" ${k === 'edit' ? 'selected' : ''}>${v.name}</option>`).join('')}</select>
+      <div class="full"><span class="hint" style="margin:0">They get a message with a link to the song.</span><button class="btn primary" data-act="fshare-add">Share</button></div></div>`
+      : `<p class="hint">${(so.friends || []).length ? 'This song is shared with all your friends.' : 'Add friends first (the bell at the top right), then you can share songs with them.'}</p>`}
+    <ul class="levels">${Object.values(LEVELS).map(v => `<li><b>${esc(v.name)}:</b> ${esc(v.desc)}</li>`).join('')}</ul>
+    <p class="hint">Edits from people you share with save straight into your song and show under their name in History. If two people edit at the very same moment, the last save wins, so take turns on the same section.</p></section>`;
+}
+async function refreshShareDrawer(s){ await Promise.all([loadSongShares(s), loadInvites(s)]); if (S.layer === 'share') refreshDrawer(shareHtml(s)); }
+async function shareWithFriend(s, uid, level){
+  const r = await sbq(SB.from('song_shares').upsert({owner:S.uid, song_path:s.id, recipient:uid, level}));
+  if (r.error) { toast('Couldn’t share: ' + r.error.message); return; }
+  const m = await sbq(SB.rpc('send_message', {to_id:uid, body:`Shared “${s.title}”`, kind:'share', payload:{songId:s.id, title:s.title, level}}));
+  if (m.error) console.warn(m.error);
+  toast(`Shared with ${who(uid)}`); refreshShareDrawer(s);
+}
+
+/* ---------- invite links ---------- */
+const pendingInvite = () => { const t = lsGet('bw-invite'); return t && /^[0-9a-f]{32}$/i.test(t) ? t : null; };
+function captureInvite(){
+  const m = String(location.hash || '').match(/^#invite-([0-9a-f]{32})$/i);
+  if (!m) return false;
+  lsSet('bw-invite', m[1].toLowerCase());
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  return true;
+}
+async function fillInviteNote(){
+  const el = $('#invNote'), tok = pendingInvite(); if (!el || !tok || !SB) return;
+  const r = await sbq(SB.rpc('invite_preview', {p_token:tok}));
+  const row = r.data && (Array.isArray(r.data) ? r.data[0] : r.data);
+  if (r.error || !row) { el.textContent = 'You were invited to a song on bridgework. Create an account or sign in to open it.'; return; }
+  if (!row.valid) { el.textContent = 'This invite link has expired or was already used. Ask for a new one. You can still create an account.'; el.classList.add('bad'); return; }
+  const what = row.kind === 'lyrics' ? 'lyrics for' : row.kind === 'demo' ? 'a demo of' : '';
+  el.textContent = `${row.inviter} invited you to ${what ? what + ' ' : ''}“${row.song_title || 'a song'}.” Create an account or sign in to open it.`;
+}
+async function redeemPendingInvite(){
+  const tok = pendingInvite(); if (!tok || S.where !== 'cloud') return;
+  const r = await sbq(SB.rpc('redeem_invite', {p_token:tok}));
+  if (r.error) {
+    const m = String(r.error.message || '');
+    if (/fetch|network|load failed/i.test(m)) return;
+    lsSet('bw-invite', null);
+    toast(/already used|expired|canceled|wasn.t found/i.test(m) ? 'That invite link has expired or was already used. Ask for a new one.' : /redeem_invite|function/i.test(m) ? 'Invite links aren’t set up yet on this app.' : 'The invite couldn’t be opened: ' + m.slice(0, 100));
+    return;
+  }
+  lsSet('bw-invite', null);
+  const row = r.data && (Array.isArray(r.data) ? r.data[0] : r.data); if (!row) return;
+  if (row.owner_id === S.uid) { toast('That’s your own invite link.'); return; }
+  await loadSocial(); await loadSharedSongs();
+  if (S.songs.has(row.song_path)) { go({name:'song', id:row.song_path, tab:'lyrics'}); toast(`You can now open “${row.song_title || 'the song'}.” You and ${who(row.owner_id)} are friends now too.`); }
+}
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isPhone = () => isTouch() && /Android|iPhone|iPod|Mobile/i.test(navigator.userAgent);
+async function makeInvite(s){
+  const kind = ($('#invKind') || {}).value || 'song', level = ($('#invLevel') || {}).value || 'edit';
+  const r = await sbq(SB.rpc('create_invite', {p_song:s.id, p_level:level, p_kind:kind, p_title:s.title}));
+  if (r.error) { toast(/create_invite|function/i.test(String(r.error.message)) ? 'Invite links aren’t set up yet. Run supabase-update-7.sql (or the catch-up file) in Supabase.' : 'Couldn’t make a link: ' + r.error.message); return null; }
+  const link = appUrl() + '#invite-' + r.data;
+  const me = S.profile && S.profile.username ? `${person('you').name} (@${S.profile.username})` : person('you').name;
+  const thing = kind === 'lyrics' ? 'lyrics' : kind === 'demo' ? 'a demo' : 'a song';
+  return {link, msg:`${me} shared ${thing} with you on bridgework!\n\nSign up or sign in here: ${link}`};
+}
+async function loadInvites(s){
+  const r = await sbq(SB.from('song_invites').select('id,level,kind,created_at,expires_at,used_by,used_at,canceled').eq('owner', S.uid).eq('song_path', s.id).order('created_at', {ascending:false}).limit(20));
+  S.songInvites = !r || r.error ? null : (r.data || []);
+  if (S.songInvites) await ensurePeople(S.songInvites.map(x => x.used_by).filter(Boolean));
+}
+function inviteHtml(s){
+  if (S.songInvites === null) return '<section><h3>Invite with a link</h3><p class="hint" style="margin:0">Invite links aren’t set up yet. Run supabase-update-7.sql (or the catch-up file) in Supabase.</p></section>';
+  const lv = Object.entries(LEVELS), phone = isPhone(), canShare = !!navigator.share;
+  const now = Date.now(), list = (S.songInvites || []).filter(x => x.used_by || (!x.canceled && Date.parse(x.expires_at) > now));
+  return `<section><h3>Invite with a link</h3>
+    <p class="hint" style="margin-top:0">Works for anyone, even without an account. They sign in or sign up and the song is added for them. Each link is for one person and expires in 7 days.</p>
+    <div class="add-person">
+      <label class="f" style="margin:0">Sharing<select id="invKind" data-field="inv-kind"><option value="song">A song</option><option value="lyrics">Lyrics</option><option value="demo">A demo</option></select></label>
+      <label class="f" style="margin:0">Access<select id="invLevel">${lv.map(([k, v]) => `<option value="${k}" ${k === 'edit' ? 'selected' : ''}>${v.name}</option>`).join('')}</select></label>
+      ${phone ? '<label class="f full" style="margin:0">Phone number<input type="tel" id="invPhone" inputmode="tel" autocomplete="tel" placeholder="(555) 123-4567"></label>' : ''}
+      <div class="full">${phone ? '<button class="btn primary" data-act="inv-text">Text the invite</button>' : ''}${canShare ? `<button class="btn${phone ? '' : ' primary'}" data-act="inv-share">Share…</button>` : ''}<button class="btn" data-act="inv-copy">${ICON.copy}Copy link</button></div>
+    </div>
+    ${list.length ? `<ul class="inv-list">${list.map(x => `<li><span>${x.used_by ? `Used by ${esc(who(x.used_by))}` : `Link for ${esc((LEVELS[x.level] || {}).name || x.level)}, expires ${esc(fmtDate(Date.parse(x.expires_at), true))}`}</span>${x.used_by ? '' : `<button class="linkish" data-act="inv-cancel" data-id="${esc(x.id)}">Cancel</button>`}</li>`).join('')}</ul>` : ''}
+  </section>`;
+}
+
 /* ---------- quick tour ---------- */
 const TOUR = [
   {title:'Welcome to bridgework', text:'Here’s a quick look around. It takes about a minute, and you can skip it anytime.'},
   {sel:'[data-act="new-song"]', title:'Start a song', text:'Every song gets its own page for lyrics, demos, credits and a checklist.'},
-  {sel:'[data-act="bulk"]', title:'Bring in what you already have', text:'Upload lyrics, demos and voice memos all at once. They’re sorted into songs by name, and you’re asked whenever it isn’t clear.'},
-  {title:'Inside a song', text:'Lyrics are split into color-coded sections, and every change is kept in History. Each song keeps its newest demos, and you can export anything.'},
+  {sel:'[data-act="bulk"]', title:'Bring in what you already have', text:'Upload lyrics, demos and voice memos all at once. They’re sorted into songs by name, and you check everything on one screen first, where you can rename, label and tag several files together.'},
+  {title:'Inside a song', text:'Lyrics are split into color-coded sections, and History keeps every lyric and demo change. Each song keeps its newest demos and suggests the key and tempo from them. When you’re signed in, demos play on all your devices.'},
+  {title:'Chords and transposing', text:'Turn on Chords on a song’s Lyrics tab to see chords above the words, and drag a chord onto another word to move it. Transpose shifts every chord up or down, and the capo updates for you.'},
+  {title:'Make it yours', text:'Theme on a song changes its colors, and the sections and background follow along. You can switch between light and dark in your settings.'},
   {sel:'.lists', title:'Track your progress', text:'Checklists keep track of what’s left, like finishing verse 2 or recording a demo.'},
-  {sel:'#bellBtn', title:'Friends and messages', text:'Add friends by username, chat, and send lyrics back and forth.', cloud:true},
-  {sel:'#asBtn', title:'Your settings', text:'Your profile, backups and installing the app on your phone are in this menu.'},
+  {sel:'#bellBtn', title:'Friends and sharing', text:'Add friends by username to chat and send lyrics, demos or clips. Share a song with a friend to write it together, with full access, editing, or view only.', cloud:true},
+  {sel:'#asBtn', title:'Your settings', text:'Your profile, light and dark mode, backups and installing the app on your phone are in this menu.'},
   {title:'You’re all set', text:'Make your first song, or drop in some files to get going.', final:true}
 ];
-function maybeTour(){ if (!S.home.toured && !S.songs.size && S.acting === 'you') setTimeout(startTour, 500); }
+function appearanceSeg(){ let v = 'system'; try { v = localStorage.getItem('bw-appearance') || 'system'; } catch (e) {} return `<span class="seg">${[['system', 'System'], ['light', 'Light'], ['dark', 'Dark']].map(([k, n]) => `<button data-act="appearance" data-v="${k}" aria-pressed="${v === k}">${n}</button>`).join('')}</span>`; }
+function demoForChords(so){
+  const live = so.demos.filter(d => !d.deletedAt && (S.blobs.has(d.id) || (d.fileId && filesOn())));
+  return live.sort((a, b) => demoDate(b) - demoDate(a))[0] || null;
+}
+function chordsPromptSongs(){ return [...S.songs.values()].filter(so => !so.deletedAt && demoForChords(so) && !(latestAnalyzed(so) && (latestAnalyzed(so).an.chords || []).length)); }
+function maybeChordsPrompt(){
+  if (S.acting !== 'you' || S.home.chordsPromptDone || document.querySelector('.tour') || document.querySelector('.chords-prompt')) return;
+  const n = chordsPromptSongs().length; if (!n) return;
+  const host = document.createElement('div'); host.className = 'chords-prompt'; host.setAttribute('role', 'dialog'); host.setAttribute('aria-label', 'Chord suggestions');
+  host.innerHTML = `<b>New: chords</b><p>bridgework can listen to your demos and suggest the chords for ${n === 1 ? 'your song' : `your ${n} songs`}. It takes a little while and runs on this device.</p><div class="row"><button class="btn ghost" data-cp="0">Not now</button><button class="btn primary" data-cp="1">Find chords in my demos</button></div>`;
+  document.body.appendChild(host);
+  host.addEventListener('click', e => {
+    const b = e.target.closest('[data-cp]'); if (!b) return;
+    S.home.chordsPromptDone = true; saveHome(); host.remove();
+    if (b.dataset.cp !== '1') { toast('You can find chords anytime: open a demo and press “Detect key and tempo.”'); return; }
+    const songs = chordsPromptSongs(); AN.quiet = true; AN.batch = songs.map(so => so.id);
+    songs.forEach(so => { const d = demoForChords(so); if (d) { delete d.an; AN.queue.push({songId:so.id, demoId:d.id}); } });
+    toast(`Listening to ${songs.length} demo${songs.length > 1 ? 's' : ''} for chords. Keep bridgework open.`);
+    processAnalysis();
+  });
+}
+function maybeTour(){ if (!S.home.toured && !S.songs.size && S.acting === 'you') setTimeout(startTour, 500); else setTimeout(maybeChordsPrompt, 1500); }
 function startTour(){
   closeLayer(); if (S.view.name !== 'home') go({name:'home'});
   const steps = TOUR.filter(t => !t.cloud || S.where === 'cloud');
@@ -3383,7 +3827,7 @@ function applyLyricsDoc(song, it){
   const toSections = () => secs.map(x => ({id:newId('s_'), type:x.type, text:x.text, guessed:x.guessed}));
   if (!hasLyrics || it.date >= latest) {
     if (hasLyrics) recordVersion(song);
-    song.sections = toSections();
+    song.sections = toSections(); if (secs.some(x => hasChords(x.text))) song.showChords = true;
     recordVersion(song, {forceNew:true, note:'From ' + it.name});
     saveSong(song, true);
     return hasLyrics ? 'Lyrics (newer, so it’s now current; the old lyrics are in History)' : 'Lyrics';
@@ -3603,6 +4047,7 @@ function themeHtml(s){
       <p class="hint">JPG, PNG, WebP, GIF and most other image types your browser can open. Without a photo, the cover shows the song’s sections as colored bars.</p></section>`;
 }
 function shareHtml(s){
+  if (S.where === 'cloud') return friendShareHtml(s) + inviteHtml(s);
   const people = s.share.map(x => ({...x, p:person(x.pid)}));
   const ex = S.shareDraft || (S.shareDraft = {email:'', level:'edit', send:true, linkLevel:'view', exp:'never'});
   return `<section><h3>People with access</h3>
@@ -3713,6 +4158,29 @@ document.addEventListener('click', async e => {
     case 'go-home': go({name:'home'}); return;
     case 'new-song': createSong(); return;
     case 'tour': closeLayer(); startTour(); return;
+    case 'appearance': { try { localStorage.setItem('bw-appearance', b.dataset.v); } catch (e) {} applyAppearance(); document.querySelectorAll('.appear').forEach(g => g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === b.dataset.v)))); return; }
+    case 'edit-sec': { if (Date.now() - (S.suppressClick || 0) < 400) return; const i = +b.dataset.i; S.editSec = s.sections[i].id; rerenderKeepScroll(); focusSection(i); return; }
+    case 'ins-chord': {
+      const ta = document.activeElement && document.activeElement.matches && document.activeElement.matches('.stanza textarea') ? document.activeElement : b.closest('.stanza').querySelector('textarea');
+      if (!ta) return;
+      const st = ta.selectionStart ?? ta.value.length, en = ta.selectionEnd ?? st, ins = '[' + b.dataset.chord + ']';
+      ta.value = ta.value.slice(0, st) + ins + ta.value.slice(en); ta.focus(); ta.setSelectionRange(st + ins.length, st + ins.length);
+      ta.dispatchEvent(new Event('input', {bubbles:true})); return;
+    }
+    case 'transpose': {
+      const steps = +b.dataset.v; let capo = s.capo || 0, keyShift = steps;
+      if (s.useCapo !== false) { let nc = capo - steps; keyShift = 0; if (nc < 0) { keyShift = -nc; nc = 0; } else if (nc > 11) { keyShift = -(nc - 11); nc = 11; } capo = nc; }
+      const soundKey = keyShift && parseKey(s.info.key) ? shiftKeyName(s.info.key, keyShift) : s.info.key;
+      const shapeKey = soundKey && capo ? shiftKeyName(soundKey, -capo) : soundKey, pk = parseKey(shapeKey);
+      const flats = pk ? prefersFlats(pk.pc, pk.mode) : steps < 0;
+      s.sections.forEach(x => { x.text = transposeText(x.text, steps, flats); });
+      s.capo = capo; if (keyShift && parseKey(s.info.key)) s.info.key = soundKey;
+      lyricsChanged(s); rerenderKeepScroll();
+      toast(keyShift ? `Chords moved ${steps > 0 ? 'up' : 'down'}. The song is now in ${s.info.key || 'a new key'}${capo ? `, capo on ${capo}` : ''}.` : (capo ? `Capo on ${capo}. It still sounds the same.` : 'No capo needed now. It still sounds the same.'));
+      return;
+    }
+    case 'capo-hide': s.showCapo = false; saveSong(s); rerenderKeepScroll(); return;
+    case 'capo-show': s.showCapo = true; saveSong(s); rerenderKeepScroll(); return;
     case 'social': openSocial(); return;
     case 'soc-tab': S.social.tab = b.dataset.v; S.social.chat = null; refreshSocialDrawer(); return;
     case 'soc-back': S.social.chat = null; refreshSocialDrawer(); loadSocial(); return;
@@ -3913,13 +4381,14 @@ document.addEventListener('click', async e => {
     case 'install-now': { const pr = S.installPrompt; S.installPrompt = null; closeLayer(); if (pr) { pr.prompt(); pr.userChoice.then(c => { if (c && c.outcome === 'accepted') toast('bridgework is installing'); }).catch(() => {}); } return; }
     case 'restore': closeLayer(); restoreAll(); return;
     case 'trash': go({name:'trash'}); return;
-    case 'open': go({name:'song', id:b.dataset.id, tab:'lyrics'}); return;
+    case 'open': go({name:'song', id:b.dataset.id, tab:'lyrics'}); if (S.shared.has(b.dataset.id)) refreshSharedSong(b.dataset.id); return;
     case 'tab': S.view.tab = b.dataset.tab; rerenderKeepScroll(); return;
     case 'as-menu': {
       const all = S.where === 'cloud' ? [] : [person('you'), ...S.home.people];
       openPopover(b, `${all.map(p => `<button class="mi" data-act="as" data-pid="${esc(p.id)}">${avatarImg(p)}<span>${esc(p.name)}${p.id === 'you' ? ' (owner)' : ''}<small>${p.id === 'you' ? 'Everything' : esc(p.email)}</small></span></button>`).join('')}
         ${all.length ? '<hr>' : ''}<button class="mi" data-act="profile">Edit your name and photo</button>
         <button class="mi" data-act="tour">Take the quick tour</button>
+        <div class="appear" role="group" aria-label="Appearance"><span>Appearance</span>${appearanceSeg()}</div>
         ${S.where === 'cloud' ? `<button class="mi" data-act="acct">${ICON.lock}Account and settings</button><button class="mi" data-act="backup">${ICON.export}Back up everything</button>${isStandalone() ? '' : `<button class="mi" data-act="install">${ICON.phone}Install on your phone</button>`}` : ''}
         ${onDevice() && cloudAvailable() ? `<button class="mi" data-act="go-signin">${ICON.lock}Sign in or create an account</button>` : ''}
         ${onDevice() ? `<button class="mi" data-act="backup">${ICON.export}Back up everything</button><button class="mi" data-act="restore">${ICON.upload}Restore a backup</button>${isStandalone() ? '' : `<button class="mi" data-act="install">${ICON.phone}Install on your phone</button>`}` : ''}
@@ -3949,12 +4418,14 @@ document.addEventListener('click', async e => {
     }
     case 'dup-song': {
       const so = S.songs.get(b.dataset.id); if (!so) return; closeLayer();
+      if (so._shared) { toast('Open the song and use Export to keep your own copy.'); return; }
       if (!songRoom()) { songCapToast(); return; }
       const c = normalizeSong(clone(so)); c.id = newId('s_'); c.title = so.title + ' (copy)'; c.createdAt = c.updatedAt = Date.now(); c.lastVersion = null; c.links = [];
       c.sections.forEach(x => x.id = newId('s_')); c.demos.forEach(d => { const nid = newId('d_'); if (S.blobs.get(d.id)) putBlob(nid, S.blobs.get(d.id)); d.id = nid; });
       S.songs.set(c.id, c); recordVersion(c, {note:'Duplicated'}); saveSong(c, true); render(); toast('Duplicated “' + so.title + '”'); return;
     }
     case 'del-song': {
+      { const so0 = S.songs.get(b.dataset.id) || s; if (so0 && so0._shared) { toast('Only the owner can delete this song.'); return; } }
       const so = S.songs.get(b.dataset.id); if (!so) return; closeLayer();
       so.deletedAt = Date.now(); saveSong(so, true); render();
       toast('Moved “' + so.title + '” to Recently deleted', 'Undo', () => { so.deletedAt = null; saveSong(so, true); render(); });
@@ -4001,9 +4472,13 @@ document.addEventListener('click', async e => {
       else if (act === 'sec-down') moveItem(s.sections, i, 1);
       else if (act === 'sec-dup') s.sections.splice(i + 1, 0, {id:newId('s_'), type:s.sections[i].type, text:s.sections[i].text});
       else if (act === 'sec-split') {
-        const ta = b.closest('.stanza').querySelector('textarea'); const pos = ta.selectionStart ?? 0; const txt = s.sections[i].text;
-        if (pos <= 0 || pos >= txt.length) { toast('Click inside the lyrics where you want to split, then press split.'); return; }
-        s.sections[i].text = txt.slice(0, pos).replace(/\s+$/, ''); s.sections.splice(i + 1, 0, {id:newId('s_'), type:s.sections[i].type, text:txt.slice(pos).replace(/^\s+/, '')});
+        const ta = b.closest('.stanza').querySelector('textarea'); if (!ta) { toast('Click into the section first, then press split.'); return; }
+        const pos = ta.selectionStart ?? 0, raw = s.sections[i].text, shown = ta.value;
+        if (pos <= 0 || pos >= shown.length) { toast('Click inside the lyrics where you want to split, then press split.'); return; }
+        let first, second;
+        if (s.showChords) { first = raw.slice(0, pos); second = raw.slice(pos); }
+        else { const pc = parseChordText(raw); first = buildChordText(pc.plain.slice(0, pos), pc.chords.filter(c => c.pos <= pos)); second = buildChordText(pc.plain.slice(pos), pc.chords.filter(c => c.pos > pos).map(c => ({...c, pos:c.pos - pos}))); }
+        s.sections[i].text = first.replace(/\s+$/, ''); s.sections.splice(i + 1, 0, {id:newId('s_'), type:s.sections[i].type, text:second.replace(/^\s+/, '')});
       } else {
         const [rm] = s.sections.splice(i, 1);
         toast(rm.type + ' deleted', 'Undo', () => { s.sections.splice(i, 0, rm); lyricsChanged(s); rerenderKeepScroll(); });
@@ -4040,6 +4515,7 @@ document.addEventListener('click', async e => {
       const d = S.importDraft; const secs = d.parsed.map(x => ({id:newId('s_'), type:x.type, text:x.text, guessed:x.guessed}));
       flushAll(); recordVersion(s); 
       if (b.dataset.mode === 'replace') s.sections = secs; else s.sections.push(...secs);
+      if (secs.some(x => hasChords(x.text))) s.showChords = true;
       const useT = $('#impTitle'); if (d.title && useT && useT.checked) s.title = d.title;
       s.lastVersion = null; recordVersion(s, {note:'Imported'}); saveSong(s, true);
       closeLayer(); render(); toast(`Imported ${secs.length} section${secs.length === 1 ? '' : 's'}`); return;
@@ -4069,7 +4545,20 @@ document.addEventListener('click', async e => {
       recordVersion(s, {forceNew:true, note:'Restored from ' + fmtStamp(v.at)}); saveSong(s, true);
       S.histSel = null; render(); refreshDrawer(await historyHtml(s)); toast('Version restored'); return;
     }
-    case 'share': S.shareDraft = null; openDrawer('share', 'Share “' + s.title + '”', shareHtml(s)); return;
+    case 'share': S.shareDraft = null; S.songShares = null; openDrawer('share', 'Share “' + s.title + '”', S.where === 'cloud' ? '<p class="hint">Loading…</p>' : shareHtml(s)); if (S.where === 'cloud') refreshShareDrawer(s); return;
+    case 'fshare-add': { const uid = $('#fshareWho').value, lv = $('#fshareLevel').value; if (uid) await shareWithFriend(s, uid, lv); return; }
+    case 'fshare-remove': { const uid = b.dataset.uid; const r = await sbq(SB.from('song_shares').delete().eq('owner', S.uid).eq('song_path', s.id).eq('recipient', uid)); if (r.error) toast('Couldn’t remove: ' + r.error.message); else toast(`Stopped sharing with ${who(uid)}`); refreshShareDrawer(s); return; }
+    case 'msg-open-shared': { const id = b.dataset.id; if (!S.songs.has(id)) await loadSharedSongs(); if (S.songs.has(id)) { closeLayer(); go({name:'song', id, tab:'lyrics'}); refreshSharedSong(id); } else toast('That song isn’t shared with you anymore.'); return; }
+    case 'inv-copy': case 'inv-share': case 'inv-text': {
+      if (act === 'inv-text') { const raw = ($('#invPhone') || {}).value || ''; if (raw.replace(/[^\d]/g, '').length < 7) { toast('Enter a phone number first.'); return; } }
+      b.disabled = true; const inv = await makeInvite(s); b.disabled = false; if (!inv) return;
+      if (act === 'inv-copy') { try { await navigator.clipboard.writeText(inv.msg); toast('Invite copied. Paste it into a message.'); } catch (e) { prompt('Copy this invite:', inv.msg); } }
+      else if (act === 'inv-share') { try { await navigator.share({title:'bridgework', text:inv.msg}); } catch (e) { if (e && e.name !== 'AbortError') toast('Sharing didn’t open. Try Copy link.'); } }
+      else { const num = $('#invPhone').value.replace(/[^\d+]/g, ''); location.href = `sms:${num}${isIOS() ? '&' : '?'}body=${encodeURIComponent(inv.msg)}`; }
+      refreshShareDrawer(s); return;
+    }
+    case 'inv-cancel': { const r = await sbq(SB.from('song_invites').update({canceled:true}).eq('id', b.dataset.id)); toast(r.error ? 'Couldn’t cancel: ' + r.error.message : 'Invite link canceled'); refreshShareDrawer(s); return; }
+    case 'msg-expand': { const k = b.dataset.k; S.social.open = S.social.open || new Set(); if (S.social.open.has(k)) S.social.open.delete(k); else S.social.open.add(k); refreshSocialDrawer(); return; }
     case 'share-add': {
       const email = $('#shareEmail').value.trim().toLowerCase(), level = $('#shareLevel').value, send = $('#shareSend').checked;
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('Enter a full email address, like name@example.com.'); $('#shareEmail').focus(); return; }
@@ -4131,7 +4620,7 @@ document.addEventListener('input', e => {
   if (!f) return;
   const s = curSong();
   if (f === 'title' && s) { s.title = el.value; lyricsChanged(s); return; }
-  if (f === 'sec-text' && s) { const i = sectionIndex(el); s.sections[i].text = el.value; delete s.sections[i].guessed; autosize(el); lyricsChanged(s); return; }
+  if (f === 'sec-text' && s) { const i = sectionIndex(el); s.sections[i].text = s.showChords ? el.value : mergeChords(s.sections[i].text, el.value); delete s.sections[i].guessed; autosize(el); lyricsChanged(s); return; }
   if (f === 'info' && s && el.tagName !== 'SELECT') { s.info[el.dataset.k] = el.value; saveSong(s); return; }
   if (f === 'demo-name' && s) { const d = s.demos.find(x => x.id === S.view.demoId); if (d) { d.name = el.value; saveSong(s); } return; }
   if (f === 'list-name') { const L = S.home.lists.find(l => l.id === S.activeList); if (L) { L.name = el.value; saveHome(); const tb = $(`.list-tabs [data-id="${CSS.escape(L.id)}"]`); if (tb) tb.textContent = el.value || 'Untitled list'; } return; }
@@ -4152,6 +4641,10 @@ document.addEventListener('change', async e => {
     const {error} = await sbq(SB.from('profiles').update({display_name:v}).eq('id', S.uid));
     if (!error) S.profile = {...(S.profile || {}), display_name:v}; return;
   }
+  if (f === 'inv-kind') { const lv = $('#invLevel'); if (lv && el.value === 'lyrics') lv.value = 'view'; return; }
+  if (f === 'fshare-level' && s) { const r = await sbq(SB.from('song_shares').update({level:el.value}).eq('owner', S.uid).eq('song_path', s.id).eq('recipient', el.dataset.uid)); toast(r.error ? 'Couldn’t change access: ' + r.error.message : 'Access changed'); return; }
+  if (f === 'show-chords' && s) { s.showChords = el.checked; S.editSec = null; saveSong(s); rerenderKeepScroll(); return; }
+  if (f === 'use-capo' && s) { s.useCapo = el.checked; saveSong(s); return; }
   if (f === 'sort') { S.home.prefs = {...(S.home.prefs || {}), sort:el.value}; saveHome(); render(); return; }
   if (f === 'group') { S.home.prefs = {...(S.home.prefs || {}), group:el.checked}; if (!el.checked && S.home.prefs.sort === 'track') S.home.prefs.sort = 'recent'; saveHome(); render(); return; }
   if (f === 'song-folder' && s) { setFolder(s, el.value || null); toast(el.value ? `Moved to “${folderOf(el.value).name}”` : 'Took the song out of its folder'); return; }
@@ -4184,6 +4677,7 @@ document.addEventListener('change', async e => {
   }
 });
 document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('chordview')) { e.preventDefault(); e.target.click(); return; }
   if (e.key !== 'Enter') return;
   const id = e.target.id;
   if (id === 'chatInput') { if (!e.shiftKey && !isTouch()) { e.preventDefault(); const sb = $('[data-act="chat-send"]'); if (sb && !sb.disabled) sb.click(); } return; }
