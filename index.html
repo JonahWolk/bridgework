@@ -1946,7 +1946,7 @@ function sleeveHtml(s, isOwner, showTrack){
     <div class="cover-wrap"><div class="disc" aria-hidden="true"></div>
       <button class="sleeve-open" data-act="${sel ? 'sel-pick' : 'open'}" data-id="${esc(s.id)}" ${sel ? `aria-pressed="${picked}" aria-label="Select ${esc(s.title)}"` : `aria-label="Open ${esc(s.title)}"`}><div class="cover">${coverHtml(s)}</div></button>
       ${sel ? '<span class="pick-mark" aria-hidden="true"></span>' : ''}
-      ${isOwner ? `<button class="card-btn more" data-act="card-menu" data-id="${esc(s.id)}" aria-label="More for ${esc(s.title)}">${ICON.more}</button>` : ''}
+      ${isOwner || s._shared ? `<button class="card-btn more" data-act="card-menu" data-id="${esc(s.id)}" aria-label="More for ${esc(s.title)}">${ICON.more}</button>` : ''}
       <button class="card-btn info" data-act="info" data-id="${esc(s.id)}" aria-label="Info and credits for ${esc(s.title)}">i</button>
     </div>
     <h3>${showTrack && s.track ? `<span class="trk">${s.track}</span>` : ''}${esc(s.title || 'Untitled song')}</h3>
@@ -3475,6 +3475,15 @@ async function loadSharedSongs(){
   [...S.songs.values()].forEach(s => { if (s._shared && !keep.has(s.id)) { S.songs.delete(s.id); S.shared.delete(s.id); if (S.view.name === 'song' && S.view.id === s.id) S.view = {name:'home'}; } });
   render();
 }
+async function leaveSharedSong(so){
+  const owner = so._shared.owner;
+  if (!await confirmBox(`Remove “${so.title}”?`, `It’s removed from your songs only. ${who(owner)} keeps it, and you’d need a new invite to get it back.`, 'Remove', true)) return;
+  const r = await sbq(SB.from('song_shares').delete().eq('owner', owner).eq('song_path', so.id).eq('recipient', S.uid));
+  if (r && r.error) { toast('Couldn’t remove it: ' + r.error.message); return; }
+  S.songs.delete(so.id); S.shared.delete(so.id);
+  if (S.view.name === 'song' && S.view.id === so.id) S.view = {name:'home'};
+  render(); toast(`Removed “${so.title}”`);
+}
 async function refreshSharedSong(id){
   const s = S.songs.get(id); if (!s || !s._shared) return;
   const d = await sbq(SB.from('user_docs').select('data').eq('user_id', s._shared.owner).eq('path', id).maybeSingle());
@@ -4541,6 +4550,7 @@ document.addEventListener('click', async e => {
     }
     case 'card-menu': {
       const id = b.dataset.id, so = S.songs.get(id); if (!so) return;
+      if (so._shared) { openPopover(b, `<button class="mi" data-act="open" data-id="${esc(id)}">${ICON.open}Open</button><button class="mi danger" data-act="leave-song" data-id="${esc(id)}">${ICON.trash}Remove from my songs</button>`); return; }
       const trackable = sortKey() === 'track' && folderOf(so.folderId) && (S.folder === so.folderId || (S.folder === 'all' && S.home.prefs?.group));
       openPopover(b, `<button class="mi" data-act="open" data-id="${esc(id)}">${ICON.open}Open</button><button class="mi" data-act="dup-song" data-id="${esc(id)}">${ICON.copy}Duplicate</button><button class="mi" data-act="card-folder" data-id="${esc(id)}">${ICON.folder}Move to folder…</button>${trackable ? `<button class="mi" data-act="track-up" data-id="${esc(id)}">${ICON.up}Move earlier</button><button class="mi" data-act="track-down" data-id="${esc(id)}">${ICON.down}Move later</button>` : ''}<hr><button class="mi danger" data-act="del-song" data-id="${esc(id)}">${ICON.trash}Delete</button>`);
       return;
@@ -4554,7 +4564,7 @@ document.addEventListener('click', async e => {
       S.songs.set(c.id, c); recordVersion(c, {note:'Duplicated'}); saveSong(c, true); render(); toast('Duplicated “' + so.title + '”'); return;
     }
     case 'del-song': {
-      { const so0 = S.songs.get(b.dataset.id) || s; if (so0 && so0._shared) { toast('Only the owner can delete this song.'); return; } }
+      { const so0 = S.songs.get(b.dataset.id) || s; if (so0 && so0._shared) { b.dataset.id = so0.id; await leaveSharedSong(so0); return; } }
       const so = S.songs.get(b.dataset.id); if (!so) return; closeLayer();
       so.deletedAt = Date.now(); saveSong(so, true); render();
       toast('Moved “' + so.title + '” to Recently deleted', 'Undo', () => { so.deletedAt = null; saveSong(so, true); render(); });
@@ -4677,6 +4687,7 @@ document.addEventListener('click', async e => {
     case 'share': S.shareDraft = null; S.songShares = null; openDrawer('share', 'Share “' + s.title + '”', S.where === 'cloud' ? '<p class="hint">Loading…</p>' : shareHtml(s)); if (S.where === 'cloud') refreshShareDrawer(s); return;
     case 'fshare-add': { const uid = $('#fshareWho').value, lv = $('#fshareLevel').value; if (uid) await shareWithFriend(s, uid, lv); return; }
     case 'fshare-remove': { const uid = b.dataset.uid; const r = await sbq(SB.from('song_shares').delete().eq('owner', S.uid).eq('song_path', s.id).eq('recipient', uid)); if (r.error) toast('Couldn’t remove: ' + r.error.message); else toast(`Stopped sharing with ${who(uid)}`); refreshShareDrawer(s); return; }
+    case 'leave-song': { closeLayer(); const so = S.songs.get(b.dataset.id); if (so) await leaveSharedSong(so); return; }
     case 'msg-open-shared': { const id = b.dataset.id; if (!S.songs.has(id)) await loadSharedSongs(); if (S.songs.has(id)) { closeLayer(); go({name:'song', id, tab:'lyrics'}); refreshSharedSong(id); } else toast('That song isn’t shared with you anymore.'); return; }
     case 'inv-copy': case 'inv-share': case 'inv-text': {
       if (act === 'inv-text') { const raw = ($('#invPhone') || {}).value || ''; if (raw.replace(/[^\d]/g, '').length < 7) { toast('Enter a phone number first.'); return; } }
