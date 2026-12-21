@@ -4275,7 +4275,14 @@ function findDuplicates(){
   S.songs.forEach(s => {
     if (s._shared || s.deletedAt) return;
     const live = s.demos.filter(d => !d.deletedAt).sort((a, b) => (a.at || 0) - (b.at || 0)), used = new Set();
-    live.forEach((d, i) => { if (used.has(d.id)) return; const same = live.slice(i + 1).filter(x => !used.has(x.id) && sameAudio(d, x)); if (same.length) { same.forEach(x => used.add(x.id)); groups.push({kind:'demo', song:s, keep:d, extra:same}); } });
+    live.forEach((d, i) => {
+      if (used.has(d.id)) return;
+      const same = live.slice(i + 1).filter(x => !used.has(x.id) && sameAudio(d, x)); if (!same.length) return;
+      same.forEach(x => used.add(x.id));
+      const all = [d, ...same], rank = x => x.fileId ? 0 : S.blobs.has(x.id) ? 1 : 2;
+      const keep = all.slice().sort((a, b) => rank(a) - rank(b) || (a.at || 0) - (b.at || 0))[0];
+      groups.push({kind:'demo', song:s, keep, extra:all.filter(x => x !== keep), why:rank(keep) < Math.max(...all.map(rank)) ? (keep.fileId ? 'in the cloud' : 'on this device') : ''});
+    });
   });
   const pg = S.home.purgatory || [], seenP = new Map();
   pg.forEach(p => { const k = String(p.name).toLowerCase() + '|' + (p.size || 0); if (!p.size) return; if (seenP.has(k)) seenP.get(k).extra.push(p); else seenP.set(k, {kind:'purg', keep:p, extra:[]}); });
@@ -4289,9 +4296,9 @@ function dupesHtml(){
   const groups = findDuplicates(); S.dupes = groups;
   const extra = groups.reduce((a, g) => a + (g.extra ? g.extra.length : 0), 0);
   if (!groups.length) return '<p class="sync-ok"><b>No duplicates found.</b></p><p class="hint">Checked every demo, song purgatory and song names.</p>';
-  return `${extra ? `<p><b>${extra} extra cop${extra === 1 ? 'y' : 'ies'} found.</b> The oldest copy of each is kept.</p><div class="export-row" style="margin:0 0 14px"><button class="btn primary" data-act="dupes-all">Remove all extra copies</button></div>` : ''}
+  return `${extra ? `<p><b>${extra} extra cop${extra === 1 ? 'y' : 'ies'} found.</b> Copies whose audio is only on another device go first; otherwise the oldest is kept.</p><div class="export-row" style="margin:0 0 14px"><button class="btn primary" data-act="dupes-all">Remove all extra copies</button></div>` : ''}
     <ul class="dupes">${groups.map((g, i) => g.kind === 'demo'
-      ? `<li><b>${esc(g.song.title)}</b><small>${esc(demoTag(g.song, g.keep))} is the same as ${g.extra.map(x => esc(demoTag(g.song, x))).join(', ')}</small><span class="row"><button class="linkish" data-act="dupes-open" data-id="${esc(g.song.id)}">Open</button><button class="linkish" data-act="dupes-fix" data-i="${i}">Remove ${g.extra.length === 1 ? 'the copy' : 'the copies'}</button></span></li>`
+      ? `<li><b>${esc(g.song.title)}</b><small>${esc(demoTag(g.song, g.keep))} is the same as ${g.extra.map(x => esc(demoTag(g.song, x))).join(', ')}. Keeps ${esc(demoTag(g.song, g.keep))}${g.why ? `, the copy ${g.why}` : ''}.</small><span class="row"><button class="linkish" data-act="dupes-open" data-id="${esc(g.song.id)}">Open</button><button class="linkish" data-act="dupes-fix" data-i="${i}">Remove ${g.extra.length === 1 ? 'the copy' : 'the copies'}</button></span></li>`
       : g.kind === 'purg'
       ? `<li><b>Song purgatory</b><small>“${esc(g.keep.name)}” is there ${g.extra.length + 1} times</small><span class="row"><button class="linkish" data-act="dupes-fix" data-i="${i}">Remove the extra${g.extra.length === 1 ? '' : 's'}</button></span></li>`
       : `<li><b>${g.songs.length} songs named “${esc(g.songs[0].title)}”</b><small>They might be the same song. Open them to compare, then delete or merge by hand.</small><span class="row">${g.songs.map(x => `<button class="linkish" data-act="dupes-open" data-id="${esc(x.id)}">Open one from ${esc(fmtDate(x.createdAt || Date.now(), true))}</button>`).join('')}</span></li>`).join('')}</ul>`;
@@ -4919,7 +4926,7 @@ document.addEventListener('click', async e => {
     case 'dupes-fix': { const g = (S.dupes || [])[+b.dataset.i]; if (!g) return; const n = fixDupeGroup(g); toast(`Removed ${n} extra cop${n === 1 ? 'y' : 'ies'}`); refreshDrawer(dupesHtml()); render(); return; }
     case 'dupes-all': {
       const gs = (S.dupes || []).filter(g => g.kind !== 'song'), n = gs.reduce((a, g) => a + g.extra.length, 0);
-      if (!n || !await confirmBox(`Remove ${n} extra cop${n === 1 ? 'y' : 'ies'}?`, 'The oldest copy of each is kept. Removed demos are deleted for good.', 'Remove', true)) return;
+      if (!n || !await confirmBox(`Remove ${n} extra cop${n === 1 ? 'y' : 'ies'}?`, 'Copies whose audio is only on another device are removed first; otherwise the oldest is kept. Removed demos are deleted for good.', 'Remove', true)) return;
       gs.forEach(fixDupeGroup); toast(`Removed ${n} extra cop${n === 1 ? 'y' : 'ies'}`); refreshDrawer(dupesHtml()); render(); return;
     }
     case 'dp-toggle': { const box = b.closest('.dplayer'); await plPlay(box.dataset.song, box.dataset.demo); return; }
