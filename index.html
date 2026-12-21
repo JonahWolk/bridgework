@@ -610,6 +610,7 @@ body.has-pbar{padding-bottom:96px}
 @media (max-width:560px){ .pb-time{display:none} .pbar{grid-template-columns:auto minmax(0,1fr) auto auto} }
 @media (prefers-reduced-motion: reduce){ .pbar.playing .pb-disc{animation:none} .pb-disc{transition:none} }
 
+.rv-note{font-size:11.5px;font-weight:700;color:var(--ink-2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}
 /* phones */
 @media (max-width:560px){
   .grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:24px 26px;padding-right:12px}
@@ -1185,6 +1186,82 @@ function estimateChords(x, sr, key){
   const order = []; runs.forEach(r => { if (top.includes(r.c) && !order.includes(r.c)) order.push(r.c); });
   return order;
 }
+function pbVarint(b, p){ let v = 0, m = 1, x; do { x = b[p++]; v += (x & 0x7f) * m; m *= 128; } while (x & 0x80 && p < b.length); return [v, p]; }
+function pbSkip(b, p, w){ if (w === 0) return pbVarint(b, p)[1]; if (w === 1) return p + 8; if (w === 5) return p + 4; if (w === 2) { const [l, q] = pbVarint(b, p); return q + l; } return b.length; }
+function snappyRaw(src){
+  let [len, pos] = pbVarint(src, 0); const out = new Uint8Array(len); let op = 0;
+  while (pos < src.length && op < len) {
+    const tag = src[pos++], t = tag & 3;
+    if (t === 0) {
+      let l = tag >> 2;
+      if (l >= 60) { const nb = l - 59; l = 0; for (let i = 0; i < nb; i++) l |= src[pos++] << (8 * i); }
+      l += 1; out.set(src.subarray(pos, pos + l), op); pos += l; op += l;
+    } else {
+      let l, off;
+      if (t === 1) { l = ((tag >> 2) & 7) + 4; off = ((tag >> 5) << 8) | src[pos++]; }
+      else if (t === 2) { l = (tag >> 2) + 1; off = src[pos] | (src[pos + 1] << 8); pos += 2; }
+      else { l = (tag >> 2) + 1; off = (src[pos] | (src[pos + 1] << 8) | (src[pos + 2] << 16)) + src[pos + 3] * 16777216; pos += 4; }
+      if (!off || off > op) throw new Error('bad snappy offset');
+      for (let i = 0; i < l; i++, op++) out[op] = out[op - off];
+    }
+  }
+  return out.subarray(0, op);
+}
+function iwaInflate(buf){
+  const parts = []; let p = 0, total = 0;
+  while (p + 4 <= buf.length) {
+    const typ = buf[p], n = buf[p + 1] | (buf[p + 2] << 8) | (buf[p + 3] << 16); p += 4;
+    const chunk = buf.subarray(p, p + n); p += n;
+    const part = typ === 0 ? snappyRaw(chunk) : chunk; parts.push(part); total += part.length;
+  }
+  const out = new Uint8Array(total); let o = 0; parts.forEach(x => { out.set(x, o); o += x.length; }); return out;
+}
+function iwaStorages(d){
+  const found = []; let p = 0;
+  const dec = new TextDecoder('utf-8');
+  while (p < d.length) {
+    const [alen, p1] = pbVarint(d, p); p = p1; const end = p + alen; if (end > d.length) break;
+    const infos = []; let q = p;
+    while (q < end) {
+      const [key, q1] = pbVarint(d, q); q = q1; const f = Math.floor(key / 8), w = key % 8;
+      if (f === 2 && w === 2) {
+        const [ml, q2] = pbVarint(d, q); q = q2; const mEnd = q + ml; let type = 0, length = 0, r = q;
+        while (r < mEnd) { const [k, r1] = pbVarint(d, r); r = r1; const ff = Math.floor(k / 8), ww = k % 8; if (ww === 0) { const [v, r2] = pbVarint(d, r); r = r2; if (ff === 1) type = v; else if (ff === 3) length = v; } else r = pbSkip(d, r, ww); }
+        infos.push({type, length}); q = mEnd;
+      } else q = pbSkip(d, q, w);
+    }
+    p = end;
+    for (const mi of infos) {
+      const pay = d.subarray(p, p + mi.length); p += mi.length;
+      if (mi.type !== 2001) continue;
+      let r = 0, kind = 0; const parts = [];
+      while (r < pay.length) { const [k, r1] = pbVarint(pay, r); r = r1; const ff = Math.floor(k / 8), ww = k % 8;
+        if (ff === 1 && ww === 0) { const [v, r2] = pbVarint(pay, r); r = r2; kind = v; }
+        else if (ff === 3 && ww === 2) { const [l, r2] = pbVarint(pay, r); r = r2; parts.push(dec.decode(pay.subarray(r, r + l))); r += l; }
+        else r = pbSkip(pay, r, ww); }
+      if (parts.length) found.push({kind, text:parts.join('')});
+    }
+  }
+  return found;
+}
+function cleanPagesText(t){ return String(t || '').replace(/[\u2028\u2029\r\u000b]/g, '\n').replace(/[\ufffc\u0000-\u0008\u000e-\u001f]/g, '').replace(/\n{3,}/g, '\n\n').trim(); }
+function pagesTextFromZip(files){
+  const names = Object.keys(files);
+  const xml = names.find(n => /(^|\/)index\.xml$/i.test(n));
+  if (xml) {
+    const s = new TextDecoder().decode(files[xml]);
+    const ps = [...s.matchAll(/<sf:p\b[^>]*>([\s\S]*?)<\/sf:p>/g)].map(m => m[1].replace(/<sf:br\s*\/>/g, '\n').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&'));
+    const t = cleanPagesText(ps.join('\n')); if (t) return t;
+  }
+  const doc = names.find(n => /(^|\/)Index\/Document\.iwa$/i.test(n));
+  if (doc) {
+    const st = iwaStorages(iwaInflate(files[doc]));
+    const body = st.filter(x => x.kind === 0), pick = body.length ? body : st.slice().sort((a, b) => b.text.length - a.text.length).slice(0, 1);
+    const t = cleanPagesText(pick.map(x => x.text).join('\n'));
+    if (t) return t;
+  }
+  return '';
+}
 /*PURE-END*/
 
 /* ---------- small helpers ---------- */
@@ -1641,7 +1718,7 @@ function renderLyrics(s, P){
   s.sections.forEach(x => totals[x.type] = (totals[x.type] || 0) + 1);
   const used = [...new Set(s.sections.map(x => x.type))];
   return `<div class="lyrics-tools">
-      ${P.edit ? `<button class="btn" data-act="import">${ICON.file}Import .docx or paste</button>` : ''}
+      ${P.edit ? `<button class="btn" data-act="import">${ICON.file}Import lyrics</button>` : ''}
       ${P.edit || s.showChords ? `<label class="check chordtoggle"><input type="checkbox" data-field="show-chords" ${s.showChords ? 'checked' : ''} ${P.edit ? '' : 'disabled'}>Chords</label>` : ''}
       ${s.showChords ? `<span class="chordtools">${P.edit ? `<span class="tp"><button class="icon-btn" data-act="transpose" data-v="-1" aria-label="Transpose down a half step">−</button><span>Transpose</span><button class="icon-btn" data-act="transpose" data-v="1" aria-label="Transpose up a half step">+</button></span><label class="check"><input type="checkbox" data-field="use-capo" ${s.useCapo !== false ? 'checked' : ''}>Keep the sound with a capo</label>` : ''}${capoHtml(s)}</span>` : ''}
       <span class="spacer"></span>
@@ -1849,7 +1926,7 @@ async function addDemoFiles(song, files){
   existing.forEach(d => removeDemoForGood(song, d));
   const place = items.filter(it => !drop.has(it.id));
   for (const it of place) await placeItem(song, it);
-  if (drop.size) { items.filter(it => drop.has(it.id)).forEach(it => { putBlob(it.id, it.blob); S.home.purgatory.push(purgRecord(it)); }); saveHome(); }
+  if (drop.size) { items.filter(it => drop.has(it.id) && keepsFile(it)).forEach(it => { if (!(it.sections && it.sections.length)) putBlob(it.id, it.blob); S.home.purgatory.push(purgRecord(it)); }); saveHome(); }
   if (place.length) S.view.demoId = place[place.length - 1].id;
   saveSong(song); render();
   toast(place.length
@@ -3288,6 +3365,7 @@ function reviewUpload(items){
       let dest = 'purg', check = false;
       if (it.match.kind === 'auto') dest = 'song:' + it.match.id;
       else if (it.match.kind === 'ask' && it.match.cands[0]) { dest = 'song:' + it.match.cands[0].id; check = true; }
+      if (!keepsFile(it) && it.kind !== 'image') { dest = 'skip'; check = false; }
       const low = ' ' + String(it.title).toLowerCase().replace(/[_\-.]+/g, ' ') + ' ';
       const tags = ['Acoustic', 'Live', 'Stripped', 'Remix', 'Clean', 'Explicit'].filter(t => low.includes(' ' + t.toLowerCase() + ' '));
       return {it, dest, check, name:it.title, label:it.label || 'Demo', tags, sel:false};
@@ -3322,7 +3400,7 @@ function reviewHtml(){
       return `<li class="rv-row${r.sel ? ' sel' : ''}${r.dest === 'skip' ? ' skip' : ''}" data-i="${i}">
         <input type="checkbox" class="rv-pick" data-field="rv-sel" ${r.sel ? 'checked' : ''} aria-label="Select ${esc(r.it.name)}">
         <div class="rv-main">
-          <div class="rv-top"><span class="kind">${esc(extOf(r.it.name))}</span><input type="text" class="rv-name" data-field="rv-name" value="${esc(r.name)}" aria-label="Name for ${esc(r.it.name)}">${r.check && r.dest.startsWith('song:') ? '<span class="rv-check">Check</span>' : ''}</div>
+          <div class="rv-top"><span class="kind">${esc(extOf(r.it.name))}</span><input type="text" class="rv-name" data-field="rv-name" value="${esc(r.name)}" aria-label="Name for ${esc(r.it.name)}">${r.check && r.dest.startsWith('song:') ? '<span class="rv-check">Check</span>' : ''}${!keepsFile(r.it) && r.it.kind !== 'image' ? '<span class="rv-note">Not kept</span>' : ''}</div>
           <small class="rv-file">${esc(r.it.name)}, ${esc(fmtStamp(r.it.date))}</small>
           <div class="rv-fields">
             <label class="rv-f">Goes to<select data-field="rv-dest">${reviewDestOptions(r)}</select></label>
@@ -3903,8 +3981,10 @@ const titleCase = s => String(s || '').replace(/\b\w/g, c => c.toUpperCase());
 function objUrl(blob){ if (!blob._url) blob._url = URL.createObjectURL(blob); return blob._url; }
 function fileKind(f){
   const n = f.name.toLowerCase(), t = f.type || '';
-  if (/\.(mp3|wav|wave|m4a|aac|aif|aiff|flac|ogg|opus|caf)$/.test(n) || t.startsWith('audio/')) return 'audio';
+  if (/\.(mid|midi)$/.test(n) || /midi/.test(t)) return 'midi';
+  if (/\.(mp3|mp4|wav|wave|m4a|aac|aif|aiff|flac|ogg|opus|caf)$/.test(n) || t.startsWith('audio/')) return 'audio';
   if (/\.docx$/.test(n)) return 'docx';
+  if (/\.pages$/.test(n)) return 'pages';
   if (/\.pdf$/.test(n) || t === 'application/pdf') return 'pdf';
   if (/\.(txt|md|markdown)$/.test(n) || t === 'text/plain') return 'text';
   if (/\.(jpe?g|png|gif|webp|heic|heif|bmp|tiff?)$/.test(n) || t.startsWith('image/')) return 'image';
@@ -3938,6 +4018,15 @@ async function docxToText(buf){
   const ps = blocks.map(textOf);
   const hasEmpty = ps.some(t => !t.trim()), hasBreaks = ps.some(t => t.includes('\n'));
   return {text:(!hasEmpty && hasBreaks) ? ps.join('\n\n') : ps.join('\n'), title};
+}
+async function pagesRead(f){
+  if (!window.fflate) throw new Error('fflate');
+  const files = fflate.unzipSync(new Uint8Array(await f.arrayBuffer()));
+  const text = pagesTextFromZip(files);
+  if (text) return {text, title:''};
+  const pv = Object.keys(files).find(n => /QuickLook\/Preview\.pdf$/i.test(n));
+  if (pv) return pdfRead(new File([files[pv]], 'preview.pdf', {type:'application/pdf'}));
+  throw new Error('pages');
 }
 async function docxRead(f){
   const buf = await f.arrayBuffer();
@@ -4056,6 +4145,7 @@ async function analyzeFile(f){
     else if (kind === 'docx') { const r = await docxRead(f); it.sections = parseLyrics(r.text); it.metaTitle = r.title || firstLineTitle(it.sections); if (r.date) { it.date = r.date; it.dateSource = 'doc'; } }
     else if (kind === 'pdf') { const r = await pdfRead(f); it.sections = parseLyrics(r.text); it.metaTitle = cleanDocTitle(r.title) || firstLineTitle(it.sections); if (r.date) { it.date = r.date; it.dateSource = 'pdf'; } }
     else if (kind === 'text') { it.sections = parseLyrics(await f.text()); it.metaTitle = firstLineTitle(it.sections); }
+    else if (kind === 'pages') { const r = await pagesRead(f); it.sections = parseLyrics(r.text); it.metaTitle = firstLineTitle(it.sections); }
   } catch (e) { console.warn('Could not read', f.name, e); it.readError = true; }
   if (!it.date) {
     if (year && new Date(f.lastModified || 0).getFullYear() !== year) { it.date = new Date(year, 0, 1).getTime(); it.dateSource = 'tags'; }
@@ -4096,6 +4186,7 @@ function applyLyricsDoc(song, it){
   song.lastVersion = keep; saveSong(song, true);
   return 'History (older than the current lyrics)';
 }
+const keepsFile = it => it.kind === 'audio' || it.kind === 'midi' || !!(it.sections && it.sections.length);
 async function placeItem(song, it){
   const blob = it.blob || S.blobs.get(it.id);
   if (it.kind === 'audio') {
@@ -4108,13 +4199,14 @@ async function placeItem(song, it){
     if (blob) setTimeout(() => queueAnalysis(song.id, d.id), 600);
     return 'Demos, ' + demoTag(song, d);
   }
-  if (it.sections && it.sections.length) return applyLyricsDoc(song, it);
+  if (it.sections && it.sections.length) { const res = applyLyricsDoc(song, it); dropBlob(it.id); return res; }
   if (it.kind === 'image' && blob && !song.coverId) { const sq = await squareBlob(blob).catch(() => null); const r = sq ? await saveSquareImage(sq) : null; if (r) { song.coverId = r.id; song.coverOwner = S.where === 'cloud' ? S.uid : null; applyPhotoTheme(song, r); saveSong(song, true); return 'Cover photo, with theme colors taken from it'; } }
+  if (it.kind !== 'midi') { dropBlob(it.id); return ['docx', 'pdf', 'text', 'pages'].includes(it.kind) ? 'Not kept: no lyrics found in it' : it.kind === 'image' ? 'Not kept: the song already has a cover' : 'Not kept: only music, lyrics and covers are saved'; }
   song.files = song.files || [];
   song.files.push({id:it.id, name:it.name, type:it.type, size:it.size, at:Date.now(), date:it.date, dateSource:it.dateSource});
   if (blob) putBlob(it.id, blob);
   saveSong(song);
-  return ['docx', 'pdf', 'text'].includes(it.kind) ? 'Other files (no lyrics found in it)' : 'Other files';
+  return 'MIDI files';
 }
 function purgRecord(it){
   return {id:it.id, name:it.name, title:it.title, type:it.type, size:it.size, kind:it.kind, at:it.at, date:it.date, dateSource:it.dateSource, metaTitle:it.metaTitle || null,
@@ -4185,15 +4277,16 @@ async function bulkUpload(files){
   skipped.forEach(x => { x.item.target = null; });
   for (const it of items) {
     if (it.target) results.push({item:it, song:it.target, detail:await placeItem(it.target, it)});
-    else { putBlob(it.id, it.blob); S.home.purgatory.push(purgRecord(it)); results.push({item:it, song:null}); }
+    else if (!keepsFile(it)) results.push({item:it, song:null, dropped:true});
+    else { if (!(it.sections && it.sections.length)) putBlob(it.id, it.blob); S.home.purgatory.push(purgRecord(it)); results.push({item:it, song:null}); }
   }
   saveHome(); render();
   openDrawer('bulk', `Sorted ${items.length} file${items.length === 1 ? '' : 's'}`, bulkResultsHtml(results));
 }
 function bulkResultsHtml(results){
-  const placed = results.filter(r => r.song).length, purg = results.length - placed;
-  return `<p style="margin:0 0 12px"><b>${placed} of ${results.length} went into songs.</b>${purg ? ` ${purg} went to song purgatory.` : ''}</p>
-    <ul class="results">${results.map(r => `<li><span class="kind">${esc(extOf(r.item.name))}</span><span class="fn">${esc(r.item.name)}<small>${r.song ? `${esc(r.song.title)}: ${esc(r.detail)}` : 'Song purgatory'}. Dated ${esc(fmtStamp(r.item.date))}, ${esc(DATE_SRC[r.item.dateSource] || '')}.</small></span>${r.song ? `<button class="btn ghost" data-act="open" data-id="${esc(r.song.id)}">Open</button>` : ''}</li>`).join('')}</ul>
+  const placed = results.filter(r => r.song).length, gone = results.filter(r => r.dropped).length, purg = results.length - placed - gone;
+  return `<p style="margin:0 0 12px"><b>${placed} of ${results.length} went into songs.</b>${purg ? ` ${purg} went to song purgatory.` : ''}${gone ? ` ${gone} weren’t kept, since only music, lyrics and covers are saved.` : ''}</p>
+    <ul class="results">${results.map(r => `<li><span class="kind">${esc(extOf(r.item.name))}</span><span class="fn">${esc(r.item.name)}<small>${r.song ? `${esc(r.song.title)}: ${esc(r.detail)}` : r.dropped ? 'Not kept' : 'Song purgatory'}. Dated ${esc(fmtStamp(r.item.date))}, ${esc(DATE_SRC[r.item.dateSource] || '')}.</small></span>${r.song ? `<button class="btn ghost" data-act="open" data-id="${esc(r.song.id)}">Open</button>` : ''}</li>`).join('')}</ul>
     ${purg ? '<div class="export-row" style="margin-top:14px"><button class="btn primary" data-act="purg">Open song purgatory</button></div>' : ''}
     <p class="hint">Wrong date? Change it on the song’s Demos tab.</p>`;
 }
@@ -4258,7 +4351,7 @@ async function sendFromPurgatory(ids, song){
 function renderFiles(s, P){
   const files = (s.files || []).filter(x => !x.deletedAt);
   if (!files.length) return '';
-  return `<div class="panel" style="margin-top:16px"><div class="panel-head"><h2>Other files</h2></div><ul class="results">${files.map(x => `<li><span class="kind">${esc(extOf(x.name))}</span><span class="fn">${esc(x.name)}<small>${esc(fmtStamp(x.date || x.at))}, ${fmtBytes(x.size)}${S.blobs.get(x.id) ? '' : ', file not in this visit'}</small></span>${P.exp && S.blobs.get(x.id) ? `<button class="btn ghost" data-act="file-save" data-id="${esc(x.id)}">${ICON.export}Save</button>` : ''}${P.edit ? `<button class="icon-btn" data-act="file-del" data-id="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">${ICON.trash}</button>` : ''}</li>`).join('')}</ul></div>`;
+  return `<div class="panel" style="margin-top:16px"><div class="panel-head"><h2>MIDI and other files</h2></div><ul class="results">${files.map(x => `<li><span class="kind">${esc(extOf(x.name))}</span><span class="fn">${esc(x.name)}<small>${esc(fmtStamp(x.date || x.at))}, ${fmtBytes(x.size)}${S.blobs.get(x.id) ? '' : ', file not in this visit'}</small></span>${P.exp && S.blobs.get(x.id) ? `<button class="btn ghost" data-act="file-save" data-id="${esc(x.id)}">${ICON.export}Save</button>` : ''}${P.edit ? `<button class="icon-btn" data-act="file-del" data-id="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">${ICON.trash}</button>` : ''}</li>`).join('')}</ul></div>`;
 }
 async function saveOriginal(name, blob){
   const ext = (name.match(/\.([a-z0-9]+)$/i) || [])[1];
@@ -4336,8 +4429,8 @@ function shareHtml(s){
 function importHtml(){
   const d = S.importDraft || (S.importDraft = {tab:'docx', text:'', parsed:null, title:null, useTitle:true});
   const pv = d.parsed;
-  return `<div class="seg" role="group" aria-label="Import method" style="margin-bottom:14px"><button data-act="imp-tab" data-v="docx" aria-pressed="${d.tab === 'docx'}">Upload .docx or PDF</button><button data-act="imp-tab" data-v="paste" aria-pressed="${d.tab === 'paste'}">Paste text</button></div>
-    ${d.tab === 'docx' ? `<button class="btn primary" data-act="imp-pick">${ICON.file}Choose a .docx or PDF file</button>
+  return `<div class="seg" role="group" aria-label="Import method" style="margin-bottom:14px"><button data-act="imp-tab" data-v="docx" aria-pressed="${d.tab === 'docx'}">Upload a file</button><button data-act="imp-tab" data-v="paste" aria-pressed="${d.tab === 'paste'}">Paste text</button></div>
+    ${d.tab === 'docx' ? `<button class="btn primary" data-act="imp-pick">${ICON.file}Choose a Word, PDF, Pages or text file</button>
       <p class="hint">From Google Docs: File, Download, Microsoft Word (.docx).</p>`
     : `<textarea class="field paste" id="pasteBox" placeholder="[Verse 1]&#10;First line…&#10;&#10;[Chorus]&#10;…" data-autofocus>${esc(d.text)}</textarea>
       <div class="export-row" style="margin-top:8px"><button class="btn primary" data-act="imp-parse">Sort into sections</button></div>`}
@@ -4773,17 +4866,17 @@ document.addEventListener('click', async e => {
     case 'file-del': { const x = s.files.find(y => y.id === b.dataset.id); if (!x) return; x.deletedAt = Date.now(); saveSong(s); rerenderKeepScroll(); toast('Removed “' + x.name + '”', 'Undo', () => { x.deletedAt = null; saveSong(s); rerenderKeepScroll(); }); return; }
     case 'imp-tab': S.importDraft.tab = b.dataset.v; S.importDraft.parsed = null; refreshDrawer(importHtml()); return;
     case 'imp-pick': {
-      const f = await pickFile('.docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document'); if (!f) return;
+      const f = await pickFile('.docx,.pdf,.pages,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain'); if (!f) return;
       const k = fileKind(f);
-      if (k !== 'docx' && k !== 'pdf') { toast('Choose a .docx or PDF. Save older .doc files as .docx first.'); return; }
+      if (!['docx', 'pdf', 'pages', 'text'].includes(k)) { toast('Choose a Word, PDF, Pages or text file. Save older .doc files as .docx first.'); return; }
       try {
-        const r = k === 'pdf' ? await pdfRead(f) : await docxToText(await f.arrayBuffer());
+        const r = k === 'pdf' ? await pdfRead(f) : k === 'pages' ? await pagesRead(f) : k === 'text' ? {text:await f.text(), title:''} : await docxToText(await f.arrayBuffer());
         const parsed = parseLyrics(r.text);
         const title = k === 'pdf' ? (cleanDocTitle(r.title) || firstLineTitle(parsed)) : (r.title || firstLineTitle(parsed));
         if (title && firstLineTitle(parsed) === title) parsed.shift();
         Object.assign(S.importDraft, {parsed, title, useTitle:!!title});
         refreshDrawer(importHtml());
-      } catch (err) { console.error(err); toast(err && err.message === 'mammoth' ? 'The Word reader didn’t load. Paste the text instead, or reload.' : 'That file couldn’t be read. If it’s from Google Docs, download it again as .docx or PDF.'); }
+      } catch (err) { console.error(err); toast(err && err.message === 'mammoth' ? 'The Word reader didn’t load. Paste the text instead, or reload.' : 'That file couldn’t be read. From Pages, try File, Export To, Word. If it’s from Google Docs, download it again as .docx or PDF.'); }
       return;
     }
     case 'imp-parse': { const t = $('#pasteBox').value; S.importDraft.text = t; S.importDraft.parsed = parseLyrics(t); S.importDraft.title = null; refreshDrawer(importHtml()); return; }
