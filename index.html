@@ -214,7 +214,8 @@ label.f input,label.f select,label.f textarea{font-size:15px;color:var(--ink)}
 .legend span{font-size:12px;border-radius:99px;padding:2px 9px;background:hsl(var(--h) var(--rs) var(--rl));color:var(--on-rail)}
 .stanzas{display:flex;flex-direction:column;gap:12px;font-family:var(--font-lyric)}
 .stanza{display:grid;grid-template-columns:5px minmax(0,1fr);column-gap:16px;background:hsl(var(--h) var(--ps) var(--pl2));border-radius:14px;padding:10px 12px 12px 0;border:1px solid hsl(var(--h) var(--ps) var(--pl))}
-.stanza .rail{grid-row:1/3;border-radius:0 5px 5px 0;background:hsl(var(--h) var(--rs) var(--rl))}
+.stanza > :not(.rail){grid-column:2}
+.stanza .rail{grid-column:1;grid-row:1/span 3;border-radius:0 5px 5px 0;background:hsl(var(--h) var(--rs) var(--rl))}
 .stanza-head{display:flex;align-items:center;gap:8px;font-family:var(--font-ui)}
 .type-select{appearance:none;-webkit-appearance:none;border:none!important;border-radius:99px!important;padding:3px 26px 3px 11px!important;font-weight:600;font-size:13px;cursor:pointer;
   background:hsl(var(--h) var(--rs) var(--rl)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%23e9ebef' stroke-opacity='.8' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 8px center/11px;
