@@ -611,6 +611,82 @@ body.has-pbar{padding-bottom:96px}
 @media (prefers-reduced-motion: reduce){ .pbar.playing .pb-disc{animation:none} .pb-disc{transition:none} }
 
 .rv-note{font-size:11.5px;font-weight:700;color:var(--ink-2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;white-space:nowrap}
+/* upload screen */
+body.ups-open{overflow:hidden}
+.ups{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top,0px)) clamp(12px,3vw,32px) calc(12px + env(safe-area-inset-bottom,0px))}
+.ups[hidden]{display:none}
+.ups-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.ups-head h1{margin:0;font-size:24px}
+.ups-head .icon-btn{margin-left:auto}
+.ups-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:6px}
+.ups-tools .seg{flex-wrap:wrap}
+.ups-tools .seg button span{opacity:.6;font-weight:500;margin-left:2px}
+.u-sort{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink-2)}
+.ups-bar{position:static;margin-bottom:8px}
+.u-tip{margin:0 0 0 auto}
+.ups-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.ups-body.has-log{grid-template-columns:minmax(0,1fr) 280px}
+.ups-main{overflow:auto;min-height:0;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.ut{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.ut th{position:sticky;top:0;z-index:1;background:var(--surface);text-align:left;font-size:12px;font-weight:600;color:var(--ink-2);padding:9px 10px;border-bottom:1px solid var(--line)}
+.ut td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.ut td.u-c,.ut th.u-c{width:34px}
+.ut td.u-t{white-space:nowrap}
+.ut td.u-d{white-space:nowrap;color:var(--ink-2);font-size:12.5px}
+.ut select{max-width:200px}
+.u-label{width:110px}
+.ur{cursor:default;user-select:none;-webkit-user-select:none}
+.ur input,.ur select{user-select:text;-webkit-user-select:text}
+.ur.sel td,.ucard.sel{background:hsl(215 60% 50% / .12)}
+.ur.skip{opacity:.55}
+.ur.bad td,.ucard.bad{background:hsl(var(--eh,0) 75% 55% / .12)}
+.ur.bad td:first-child,.ucard.bad{box-shadow:inset 3px 0 0 hsl(var(--eh,0) 70% 50%)}
+.ur.bad.sel td{background:hsl(var(--eh,0) 75% 55% / .22)}
+.u-nrow{display:flex;align-items:center;gap:8px}
+.u-name{flex:1;min-width:120px;font-weight:600}
+.u-file{display:block;color:var(--ink-2);font-size:12px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:340px}
+.u-issue{display:inline-flex;align-items:center;gap:6px;margin-top:5px;font-size:12.5px;font-weight:700;color:hsl(var(--eh,0) 70% 42%)}
+:root[data-theme="dark"] .u-issue{color:hsl(var(--eh,0) 80% 70%)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .u-issue{color:hsl(var(--eh,0) 80% 70%)}}
+.u-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:9px;font-size:11px;font-weight:800;color:#fff;background:hsl(var(--eh,0) 70% 48%)}
+.u-info{width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;background:none;color:inherit;font:700 11px/1 var(--font-ui);font-style:italic;cursor:pointer;padding:0}
+.u-more{display:block;font-size:12.5px;color:var(--ink-2);margin-top:4px;max-width:420px}
+.u-play{width:28px;height:28px;border-radius:50%;border:none;background:var(--surface-3);color:var(--ink);display:inline-grid;place-items:center;cursor:pointer;margin-left:6px;vertical-align:middle}
+.u-play svg{width:14px;height:14px}
+.u-cards{list-style:none;margin:0;padding:6px}
+.ucard{display:flex;gap:10px;align-items:flex-start;padding:12px 10px;border-bottom:1px solid var(--line);border-radius:10px}
+.ucard .u-pick{margin-top:8px}
+.ucard .u-main{flex:1;min-width:0}
+.u-removed{margin:10px;font-size:14px}
+.u-removed ul{list-style:none;padding:0;margin:6px 0 0}
+.u-removed li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line);color:var(--ink-2)}
+.u-log{overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px 14px}
+.u-log h2{font-size:15px;margin:0 0 8px}
+.u-log ol{list-style:none;margin:0;padding:0}
+.u-log li{border-left:3px solid hsl(var(--eh,0) 70% 50%);padding:4px 0 8px 10px;margin-bottom:8px}
+.u-log button{display:flex;align-items:center;gap:8px;width:100%;border:none;background:none;padding:2px 0;cursor:pointer;color:var(--ink);font:inherit;text-align:left}
+.u-log button small{margin-left:auto;color:var(--ink-2)}
+.u-log li .u-badge{background:hsl(var(--eh,0) 70% 48%)}
+.u-log p{margin:4px 0 0;font-size:12.5px;color:var(--ink-2)}
+.ups-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-top:10px}
+.ups-foot .hint{margin:0 auto 0 0}
+.u-sumwrap{position:fixed;inset:0;z-index:55;background:var(--scrim);display:grid;place-items:center;padding:16px}
+.u-sum{background:var(--surface);border-radius:18px;padding:20px 22px;max-width:480px;width:100%;box-shadow:var(--shadow)}
+.u-sum h2{margin:0 0 10px}
+.u-sum p{margin:0 0 8px}
+.u-sum .row{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.ups-work{max-width:620px;width:100%;margin:10px auto 0;overflow:auto}
+.u-steps{list-style:none;padding:0;margin:0 0 16px}
+.u-step{display:flex;align-items:center;gap:12px;padding:10px 0;color:var(--ink-2);font-size:15px}
+.u-step.now{color:var(--ink);font-weight:600}
+.u-step.done{color:var(--ink)}
+.u-dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--surface-3)}
+.u-step.now .u-dot{background:var(--primary-bg);color:var(--primary-ink)}
+.u-step.done .u-dot{background:hsl(145 40% 42%);color:#fff}
+.ups-work .row{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+@media (max-width:820px){ .ups-body.has-log{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto} .u-log{max-height:30vh} .ut th:nth-child(6),.ut td:nth-child(6),.ut th:nth-child(7),.ut td:nth-child(7){display:none} }
+@media (max-width:560px){ .ut th:nth-child(5),.ut td:nth-child(5){display:none} .ut select{max-width:130px} .u-tip{display:none} }
+
 /* phones */
 @media (max-width:560px){
   .grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:24px 26px;padding-right:12px}
@@ -3411,7 +3487,7 @@ function reviewHtml(){
       </li>`; }).join('')}</ul>
     <div class="rv-foot"><button class="btn" data-act="rv-cancel">Cancel</button><button class="btn primary" data-act="rv-commit" ${adding ? '' : 'disabled'}>Add ${adding} file${adding === 1 ? '' : 's'}</button></div>`;
 }
-function refreshReview(){ if (S.layer !== 'review') return; const b = $('#drawerBody'); const st = b ? b.scrollTop : 0; refreshDrawer(reviewHtml()); const b2 = $('#drawerBody'); if (b2) b2.scrollTop = st; }
+function refreshReview(){ if (US.open) { usRender(); return; } if (S.layer !== 'review') return; const b = $('#drawerBody'); const st = b ? b.scrollTop : 0; refreshDrawer(reviewHtml()); const b2 = $('#drawerBody'); if (b2) b2.scrollTop = st; }
 function reviewSelected(){ return S.review.rows.filter(r => r.sel); }
 function reviewPick(anchor, title, choices, onPick, custom){
   const pop = document.createElement('div'); pop.className = 'popover share-pop rv-pop'; pop.setAttribute('role', 'menu');
@@ -3896,6 +3972,281 @@ document.addEventListener('change', async e => {
   if (isFinite(a.duration) && a.duration > 0) go(); else a.addEventListener('loadedmetadata', go, {once:true});
 });
 
+/* ---------- the upload screen ---------- */
+const US = {open:false, rows:[], filter:'all', sort:'name', anchor:-1, order:[], drag:null, audio:null, playing:null, phase:'review', resolve:null, songs:[], reading:0, total:0, longT:null, selMode:false};
+const ISSUE = {
+  unreadable:{short:'Couldn’t be read', long:'The browser couldn’t open this file. On a Mac, files in iCloud Drive may not be downloaded yet: click the cloud icon next to it in Finder, or copy it to Downloads, then add it again.', block:true},
+  type:{short:'Not a supported type', long:'Only audio, MIDI, lyrics (Word, PDF, Pages or text) and images can be used, so this file is skipped.', block:true},
+  nolyrics:{short:'No lyrics found', long:'No text could be read from this document. Scanned PDFs and locked files can’t be read. Paste the lyrics into the song instead.', block:true},
+  big:{short:'Too large', long:'Demos can be up to 250 MB. Export a smaller version, like an MP3, and add that instead.', block:true},
+  noplay:{short:'Can’t play in this browser', long:'It can still be saved and exported, but may not play here. Converting it to MP3 or WAV fixes that.', block:false},
+  dup:{short:'Duplicate', long:'Another file in this upload has the same name and size, so this one is probably a copy.', block:false}
+};
+const ISSUE_ORDER = Object.keys(ISSUE);
+const ISSUE_HUE = {unreadable:0, type:350, nolyrics:12, big:340, noplay:20, dup:5};
+const usExt = it => (extOf(it.name) || 'other').toLowerCase();
+async function usCheck(r, seen){
+  const it = r.it;
+  try { await it.blob.slice(0, 16).arrayBuffer(); } catch (e) { r.issue = 'unreadable'; return; }
+  if (it.readError) { r.issue = ['docx', 'pdf', 'pages', 'text'].includes(it.kind) ? 'nolyrics' : 'unreadable'; return; }
+  if (it.kind === 'other') { r.issue = 'type'; return; }
+  if (['docx', 'pdf', 'pages', 'text'].includes(it.kind) && !(it.sections && it.sections.length)) { r.issue = 'nolyrics'; return; }
+  if (it.kind === 'audio' && S.where === 'cloud' && it.size > 250 * 1048576) { r.issue = 'big'; return; }
+  const key = it.name.toLowerCase() + '|' + it.size;
+  if (seen.has(key)) { r.issue = 'dup'; return; }
+  seen.add(key);
+  if (it.kind === 'audio') {
+    let dur = null; try { dur = await withTimeout(audioDuration(it.blob), 5000); } catch (e) { dur = null; }
+    if (dur) it.duration = dur; else r.issue = 'noplay';
+  }
+}
+function usDefaults(r){
+  const it = r.it;
+  r.dest = 'purg'; r.check = false;
+  if (it.match && it.match.kind === 'auto') r.dest = 'song:' + it.match.id;
+  else if (it.match && it.match.kind === 'ask' && it.match.cands[0]) { r.dest = 'song:' + it.match.cands[0].id; r.check = true; }
+  if (!keepsFile(it) && it.kind !== 'image') r.dest = 'skip';
+  if (r.issue && ISSUE[r.issue].block) { r.dest = 'skip'; r.check = false; }
+  if (r.issue === 'dup') r.dest = 'skip';
+  r.name = it.title; r.label = it.label || 'Demo';
+  const low = ' ' + String(it.title).toLowerCase().replace(/[_\-.]+/g, ' ') + ' ';
+  r.tags = ['Acoustic', 'Live', 'Stripped', 'Remix', 'Clean', 'Explicit'].filter(t => low.includes(' ' + t.toLowerCase() + ' '));
+}
+function uploadScreen(files){
+  return new Promise(async resolve => {
+    US.open = true; US.rows = []; US.filter = 'all'; US.sort = 'name'; US.anchor = -1; US.phase = 'reading'; US.resolve = resolve; US.selMode = false;
+    US.songs = [...S.songs.values()].filter(x => !x.deletedAt && !x._shared).sort((a, b) => a.title.localeCompare(b.title));
+    US.total = files.length; US.reading = 0;
+    let host = $('#ups'); if (!host) { host = document.createElement('div'); host.id = 'ups'; host.className = 'ups'; host.setAttribute('role', 'dialog'); host.setAttribute('aria-modal', 'true'); host.setAttribute('aria-label', 'Upload files'); document.body.appendChild(host); }
+    document.body.classList.add('ups-open'); host.hidden = false;
+    S.review = {rows:US.rows, songs:US.songs, resolve:() => {}};
+    usRender();
+    const songsForMatch = [...S.songs.values()].filter(s => !s.deletedAt && !s._shared && s.title.trim() && s.title !== 'Untitled song');
+    const seen = new Set();
+    for (const f of files) {
+      let it; try { it = await analyzeFile(f); } catch (e) { it = {id:newId('f_'), name:f.name, title:f.name, size:f.size, kind:'other', blob:f, date:f.lastModified || Date.now(), readError:true, tok:tokenize(f.name)}; }
+      it.match = classifyTok(it.tok, it.metaTitle ? tokenize(it.metaTitle) : null, songsForMatch);
+      const r = {it, sel:false, removed:false, issue:null};
+      await usCheck(r, seen); usDefaults(r); US.rows.push(r); US.reading++;
+      if (US.reading % 3 === 0 || US.reading === US.total) usRender();
+    }
+    US.phase = 'review'; usRender();
+  });
+}
+function usVisible(){
+  const rows = US.rows.map((r, i) => ({r, i})).filter(x => !x.r.removed && (US.filter === 'all' || usExt(x.r.it) === US.filter));
+  const by = {name:(a, b) => a.r.name.localeCompare(b.r.name, undefined, {numeric:true, sensitivity:'base'}), rname:(a, b) => b.r.name.localeCompare(a.r.name, undefined, {numeric:true, sensitivity:'base'}),
+    new:(a, b) => (b.r.it.date || 0) - (a.r.it.date || 0), old:(a, b) => (a.r.it.date || 0) - (b.r.it.date || 0)}[US.sort];
+  rows.sort((a, b) => (b.r.issue ? 1 : 0) - (a.r.issue ? 1 : 0) || by(a, b));
+  US.order = rows.map(x => x.i);
+  return rows;
+}
+function usIssueGroups(){
+  const g = new Map(); US.rows.forEach(r => { if (r.issue && !r.removed) g.set(r.issue, (g.get(r.issue) || 0) + 1); });
+  return ISSUE_ORDER.filter(k => g.has(k)).map((k, n) => ({code:k, n:n + 1, count:g.get(k)}));
+}
+function usDestOptions(r){
+  const nt = guessTitle(r.it);
+  const opts = US.songs.map(x => `<option value="song:${esc(x.id)}" ${r.dest === 'song:' + x.id ? 'selected' : ''}>${esc(x.title)}</option>`).join('');
+  return `<option value="purg" ${r.dest === 'purg' ? 'selected' : ''}>Song purgatory</option><option value="new:${esc(nt)}" ${r.dest === 'new:' + nt ? 'selected' : ''}>New song “${esc(nt)}”</option>${opts ? `<optgroup label="Your songs">${opts}</optgroup>` : ''}<option value="skip" ${r.dest === 'skip' ? 'selected' : ''}>Don’t add</option>`;
+}
+function usIssueHtml(r, i, groups){
+  if (!r.issue) return '';
+  const g = groups.find(x => x.code === r.issue), info = ISSUE[r.issue];
+  return `<span class="u-issue"><span class="u-badge" style="--eh:${ISSUE_HUE[r.issue]}">${g ? g.n : '!'}</span>${esc(info.short)}<button class="u-info" data-act="u-info" data-i="${i}" aria-expanded="${!!r.infoOpen}" aria-label="Why: ${esc(info.short)}">i</button></span>${r.infoOpen ? `<span class="u-more">${esc(info.long)}</span>` : ''}`;
+}
+function usPlayBtn(r, i){ return r.it.kind === 'audio' && r.issue !== 'unreadable' ? `<button class="u-play" data-act="u-play" data-i="${i}" aria-label="${US.playing === i ? 'Stop' : 'Listen to'} ${esc(r.it.name)}">${US.playing === i ? PI.pause : PI.play}</button>` : ''; }
+function usTagsHtml(r, i){ return `<span class="rv-tags">${r.tags.map((t, k) => `<span class="tagchip">${esc(t)}<button class="tagx" data-act="u-tag-x" data-i="${i}" data-k="${k}" aria-label="Remove tag ${esc(t)}">${ICON.close}</button></span>`).join('')}<button class="linkish" data-act="u-tag-one" data-i="${i}">+ Tag</button></span>`; }
+function usRowHtml(x, groups, table){
+  const {r, i} = x, it = r.it, audio = it.kind === 'audio';
+  const cls = `ur${r.sel ? ' sel' : ''}${r.issue ? ' bad' : ''}${r.dest === 'skip' ? ' skip' : ''}`, st = r.issue ? `style="--eh:${ISSUE_HUE[r.issue]}"` : '';
+  const name = `<input type="text" class="u-name" data-field="u-name" data-i="${i}" value="${esc(r.name)}" aria-label="Name for ${esc(it.name)}">${r.check && r.dest.startsWith('song:') ? '<span class="rv-check">Check</span>' : ''}`;
+  const file = `<small class="u-file">${esc(it.name)}${it.size ? ', ' + fmtBytes(it.size) : ''}</small>`;
+  const dest = `<select data-field="u-dest" data-i="${i}" aria-label="Where ${esc(it.name)} goes">${usDestOptions(r)}</select>`;
+  const label = audio ? `<input type="text" list="rvLabels" class="u-label" data-field="u-label" data-i="${i}" value="${esc(r.label)}" aria-label="Label">` : '';
+  if (table) return `<tr class="${cls}" ${st} data-i="${i}"><td class="u-c"><input type="checkbox" class="u-pick" data-i="${i}" ${r.sel ? 'checked' : ''} aria-label="Select ${esc(it.name)}"></td>
+    <td class="u-t"><span class="kind">${esc(usExt(it))}</span>${usPlayBtn(r, i)}</td>
+    <td class="u-n"><div class="u-nrow">${name}</div>${file}${usIssueHtml(r, i, groups)}</td>
+    <td>${dest}</td><td>${label}</td><td>${usTagsHtml(r, i)}</td><td class="u-d">${esc(fmtStamp(it.date))}</td></tr>`;
+  return `<li class="${cls} ucard" ${st} data-i="${i}"><input type="checkbox" class="u-pick" data-i="${i}" ${r.sel ? 'checked' : ''} aria-label="Select ${esc(it.name)}">
+    <div class="u-main"><div class="u-nrow"><span class="kind">${esc(usExt(it))}</span>${usPlayBtn(r, i)}${name}</div>${file}${usIssueHtml(r, i, groups)}
+    <div class="rv-fields"><label class="rv-f">Goes to${dest}</label>${audio ? `<label class="rv-f">Label${label}</label>` : ''}</div>${usTagsHtml(r, i)}</div></li>`;
+}
+function usRender(){
+  const host = $('#ups'); if (!host || !US.open) return;
+  const keepScroll = host.querySelector('.ups-main'), st = keepScroll ? keepScroll.scrollTop : 0;
+  if (US.phase === 'working' || US.phase === 'done') { host.innerHTML = usWorkHtml(); return; }
+  const vis = usVisible(), groups = usIssueGroups(), live = US.rows.filter(r => !r.removed), sel = live.filter(r => r.sel).length;
+  const exts = [...new Set(live.map(r => usExt(r.it)))].sort();
+  const table = US.rows.length > 5, removed = US.rows.map((r, i) => ({r, i})).filter(x => x.r.removed);
+  const adding = live.filter(r => r.dest !== 'skip').length;
+  const labels = [...new Set([...LABEL_NAMES, ...US.rows.map(r => r.label)])];
+  host.innerHTML = `<div class="ups-head"><h1>Upload files</h1><span class="hint">${US.phase === 'reading' ? `Reading ${US.reading} of ${US.total}…` : `${live.length} file${live.length === 1 ? '' : 's'}`}</span><button class="icon-btn" data-act="u-close" aria-label="Close">${ICON.close}</button></div>
+    <div class="ups-tools">
+      <div class="seg" role="group" aria-label="Show file type"><button data-act="u-filter" data-v="all" aria-pressed="${US.filter === 'all'}">All <span>${live.length}</span></button>${exts.map(e => `<button data-act="u-filter" data-v="${esc(e)}" aria-pressed="${US.filter === e}">${esc(e)} <span>${live.filter(r => usExt(r.it) === e).length}</span></button>`).join('')}</div>
+      <label class="u-sort">Sort<select data-field="u-sort"><option value="name" ${US.sort === 'name' ? 'selected' : ''}>A to Z</option><option value="rname" ${US.sort === 'rname' ? 'selected' : ''}>Z to A</option><option value="new" ${US.sort === 'new' ? 'selected' : ''}>Newest</option><option value="old" ${US.sort === 'old' ? 'selected' : ''}>Oldest</option></select></label>
+    </div>
+    <div class="rv-bar ups-bar" role="toolbar" aria-label="Selected files">
+      <label class="check"><input type="checkbox" data-field="u-all" ${vis.length && vis.every(x => x.r.sel) ? 'checked' : ''} aria-label="Select all shown">${sel ? `${sel} selected` : 'Select all'}</label>
+      <button class="btn ghost" data-act="rv-tag" ${sel ? '' : 'disabled'}>Add tag</button><button class="btn ghost" data-act="rv-label" ${sel ? '' : 'disabled'}>Set label</button><button class="btn ghost" data-act="rv-move" ${sel ? '' : 'disabled'}>Move to</button><button class="btn ghost" data-act="rv-rename" ${sel ? '' : 'disabled'}>Rename</button><button class="btn ghost" data-act="rv-untag" ${sel ? '' : 'disabled'}>Clear tags</button><button class="btn ghost" data-act="u-remove" ${sel ? '' : 'disabled'}>${ICON.trash}Remove</button>
+      ${isTouch() ? `<button class="btn ghost" data-act="u-selmode" aria-pressed="${US.selMode}">${US.selMode ? 'Done selecting' : 'Select several'}</button>` : '<span class="hint u-tip">Drag across rows to select. Delete removes.</span>'}
+    </div>
+    <datalist id="rvLabels">${labels.map(l => `<option value="${esc(l)}">`).join('')}</datalist>
+    <div class="ups-body${groups.length ? ' has-log' : ''}">
+      <div class="ups-main">${vis.length ? (table ? `<table class="ut"><thead><tr><th class="u-c"></th><th>Type</th><th>Name</th><th>Goes to</th><th>Label</th><th>Tags</th><th>Date</th></tr></thead><tbody>${vis.map(x => usRowHtml(x, groups, true)).join('')}</tbody></table>` : `<ul class="u-cards">${vis.map(x => usRowHtml(x, groups, false)).join('')}</ul>`) : `<p class="hint">${US.phase === 'reading' ? 'Reading files…' : 'No files here.'}</p>`}
+        ${removed.length ? `<details class="u-removed"><summary>Removed (${removed.length})</summary><ul>${removed.map(x => `<li><span>${esc(x.r.it.name)}</span><button class="linkish" data-act="u-restore" data-i="${x.i}">Restore</button></li>`).join('')}</ul></details>` : ''}
+      </div>
+      ${groups.length ? `<aside class="u-log" aria-label="Problems"><h2>Problems</h2><ol>${groups.map(g => `<li style="--eh:${ISSUE_HUE[g.code]}"><button data-act="u-pick-issue" data-v="${g.code}"><span class="u-badge">${g.n}</span><b>${esc(ISSUE[g.code].short)}</b><small>${g.count} file${g.count === 1 ? '' : 's'}</small></button><p>${esc(ISSUE[g.code].long)}</p></li>`).join('')}</ol><p class="hint">Click a problem to select its files.</p></aside>` : ''}
+    </div>
+    <div class="ups-foot"><span class="hint">${adding} of ${live.length} will be added</span><button class="btn" data-act="u-close">Cancel</button><button class="btn primary" data-act="u-review" ${US.phase === 'reading' || !adding ? 'disabled' : ''}>Review and upload</button></div>`;
+  const m = host.querySelector('.ups-main'); if (m) m.scrollTop = st;
+}
+async function usSummaryHtml(){
+  const live = US.rows.filter(r => !r.removed && r.dest !== 'skip'), demos = live.filter(r => r.it.kind === 'audio' && r.dest !== 'purg');
+  const lyr = live.filter(r => r.it.sections && r.it.sections.length && r.dest !== 'purg'), midi = live.filter(r => r.it.kind === 'midi' && r.dest !== 'purg');
+  const covers = live.filter(r => r.it.kind === 'image' && r.dest !== 'purg'), purg = live.filter(r => r.dest === 'purg' && keepsFile(r.it));
+  const newSongs = [...new Set(live.filter(r => r.dest.startsWith('new:')).map(r => r.dest.slice(4).toLowerCase()))];
+  const toSongs = new Set(live.filter(r => r.dest.startsWith('song:')).map(r => r.dest)).size + newSongs.length;
+  const notKept = US.rows.filter(r => r.removed || r.dest === 'skip' || (r.dest !== 'purg' && !keepsFile(r.it) && r.it.kind !== 'image')).length;
+  const lines = [];
+  if (demos.length) lines.push(`${demos.length} demo${demos.length === 1 ? '' : 's'}`);
+  if (lyr.length) lines.push(`${lyr.length} lyric file${lyr.length === 1 ? '' : 's'}`);
+  if (covers.length) lines.push(`${covers.length} cover photo${covers.length === 1 ? '' : 's'}`);
+  if (midi.length) lines.push(`${midi.length} MIDI file${midi.length === 1 ? '' : 's'}`);
+  const warn = [];
+  if (newSongs.length && !songRoom(newSongs.length)) warn.push(`Only ${Math.max(0, songCap() - liveSongCount())} more song${songCap() - liveSongCount() === 1 ? '' : 's'} fit in your account, so some new songs won’t be made.`);
+  const perSong = new Map(); demos.forEach(r => { const k = r.dest; perSong.set(k, (perSong.get(k) || 0) + 1); });
+  let full = 0, wavs = 0;
+  perSong.forEach((n, k) => { const so = k.startsWith('song:') ? S.songs.get(k.slice(5)) : null; const have = so ? so.demos.filter(d => !d.deletedAt).length : 0; if (have + n > demoCap()) full++; });
+  demos.forEach(r => { if (isWavName(r.it.name, r.it.type)) { const so = r.dest.startsWith('song:') ? S.songs.get(r.dest.slice(5)) : null; if ((so ? wavCount(so) : 0) + demos.filter(x => x.dest === r.dest && isWavName(x.it.name, x.it.type)).length > wavCap()) wavs++; } });
+  if (full) warn.push(`${full} song${full === 1 ? ' is' : 's are'} over the ${demoCap()}-demo limit. You’ll choose what to replace.`);
+  if (wavs) warn.push('Some WAV files are over the per-song WAV limit. You’ll be offered to convert them to MP3.');
+  if (filesOn() && demos.length) {
+    try { const u = await filesApi('usage'); const left = Number(u.limit_bytes) - Number(u.used), need = demos.reduce((a, r) => a + (r.it.size || 0), 0); if (need > left) warn.push(`These demos need ${fmtBytes(need)}, but only ${fmtBytes(Math.max(0, left))} of cloud storage is left. Some will stay on this device only.`); } catch (e) {}
+  }
+  return `<div class="u-sum" role="dialog" aria-modal="true" aria-labelledby="usH"><h2 id="usH">Ready to upload</h2>
+    <p><b>${lines.length ? lines.join(', ') : 'Nothing'}</b>${toSongs ? ` into ${toSongs} song${toSongs === 1 ? '' : 's'}` : ''}${newSongs.length ? `, including ${newSongs.length} new song${newSongs.length === 1 ? '' : 's'}` : ''}.</p>
+    ${purg.length ? `<p>${purg.length} file${purg.length === 1 ? '' : 's'} go${purg.length === 1 ? 'es' : ''} to song purgatory.</p>` : ''}
+    ${notKept ? `<p>${notKept} file${notKept === 1 ? '' : 's'} won’t be added.</p>` : ''}
+    ${warn.map(w => `<p class="sync-bad">${esc(w)}</p>`).join('')}
+    ${lyr.length ? '<p class="hint">Lyric documents are read into the songs, then discarded.</p>' : ''}
+    <div class="row"><button class="btn" data-act="u-back">Back</button><button class="btn primary" data-act="u-go">Upload</button></div></div>`;
+}
+function usWorkHtml(){
+  const W = US.work || {}, step = (n, t, st) => `<li class="u-step ${st}"><span class="u-dot">${st === 'done' ? '✓' : n}</span>${t}</li>`;
+  const s1 = W.placed ? 'done' : 'now', s2 = !W.placed ? '' : W.saved ? 'done' : 'now', s3 = !W.saved ? '' : W.uploaded ? 'done' : 'now';
+  return `<div class="ups-head"><h1>${US.phase === 'done' ? 'All done' : 'Uploading'}</h1>${US.phase === 'done' ? `<button class="icon-btn" data-act="u-finish" aria-label="Close">${ICON.close}</button>` : ''}</div>
+    <div class="ups-work"><ol class="u-steps">${step(1, 'Adding files to songs', s1)}${S.where === 'cloud' ? step(2, 'Saving to your account', s2) + step(3, W.demoTotal ? `Uploading demos${W.uploaded ? '' : ` (${W.demoDone || 0} of ${W.demoTotal}${UP.label ? `, ${Math.round(UP.pct * 100)}%` : ''})`}` : 'Uploading demos', W.demoTotal ? s3 : (W.saved ? 'done' : '')) : ''}</ol>
+    ${W.problem ? `<p class="sync-bad">${esc(W.problem)}</p>` : ''}
+    ${US.phase === 'done' ? `<div class="u-results">${W.resultsHtml || ''}</div><div class="row"><button class="btn primary" data-act="u-finish">Back to songs</button></div>` : (W.placed ? '<div class="row"><button class="btn" data-act="u-bg">Continue in the background</button></div>' : '')}</div>`;
+}
+async function usFinishWork(results, placedDemos){
+  US.work.placed = true; usRender();
+  if (S.where === 'cloud') {
+    flushAll(); await flushOutbox(); const left = (await outboxAll()).length;
+    US.work.saved = true; if (left) US.work.problem = `${left} change${left === 1 ? '' : 's'} couldn’t be saved yet. ${S.lastSyncError ? esc(S.lastSyncError) + '. ' : ''}They’ll keep retrying.`;
+    usRender();
+    if (filesOn() && placedDemos.length) {
+      US.work.demoTotal = placedDemos.length;
+      UP.failed.clear(); enqueueDemoUploads();
+      const tick = setInterval(() => { US.work.demoDone = placedDemos.filter(d => d.fileId).length; if (US.phase === 'working') usRender(); }, 700);
+      const end = Date.now() + 15 * 60000;
+      await processUploads(); while ((UP.busy || UP.queue.length) && Date.now() < end && US.open) await sleep(500);
+      clearInterval(tick);
+      US.work.demoDone = placedDemos.filter(d => d.fileId).length;
+      const stuck = placedDemos.length - US.work.demoDone;
+      if (stuck) US.work.problem = (US.work.problem ? US.work.problem + ' ' : '') + `${stuck} demo${stuck === 1 ? '' : 's'} didn’t upload${UP.lastError ? ': ' + UP.lastError : ''}. ${stuck === 1 ? 'It’s' : 'They’re'} saved on this device and will retry.`;
+      flushAll(); await flushOutbox();
+    }
+    US.work.uploaded = true;
+  }
+  US.work.resultsHtml = bulkResultsHtml(results); US.phase = 'done'; usRender();
+}
+function usClose(){
+  const host = $('#ups'); if (host) { host.hidden = true; host.innerHTML = ''; }
+  document.body.classList.remove('ups-open'); US.open = false; S.review = null;
+  if (US.audio) { US.audio.pause(); } US.playing = null;
+}
+function usSelectOnly(i){ US.rows.forEach((r, k) => { r.sel = k === i; }); US.anchor = i; }
+function usRange(a, b, add){ const ia = US.order.indexOf(a), ib = US.order.indexOf(b); if (ia < 0 || ib < 0) return; const [lo, hi] = ia < ib ? [ia, ib] : [ib, ia]; if (!add) US.rows.forEach(r => { r.sel = false; }); US.order.slice(lo, hi + 1).forEach(k => { US.rows[k].sel = true; }); }
+function usRemoveSelected(){
+  const hit = US.rows.filter(r => r.sel && !r.removed); if (!hit.length) return;
+  hit.forEach(r => { r.removed = true; r.sel = false; }); usRender();
+  toast(`Removed ${hit.length} file${hit.length === 1 ? '' : 's'}`, 'Undo', () => { hit.forEach(r => { r.removed = false; }); usRender(); });
+}
+document.addEventListener('click', async e => {
+  if (!US.open) return; const host = $('#ups'); if (!host || !host.contains(e.target)) return;
+  const b = e.target.closest('[data-act]'); const act = b && b.dataset.act;
+  if (act && act.startsWith('rv-')) return;
+  if (act) {
+    e.stopPropagation();
+    const i = b.dataset.i != null ? +b.dataset.i : -1, r = US.rows[i];
+    if (act === 'u-close') { if (US.phase !== 'reading' || await confirmBox('Stop uploading?', 'Nothing has been added yet.', 'Stop', true)) { if (US.phase === 'review' && US.rows.some(x => !x.removed) && !await confirmBox('Cancel this upload?', 'Nothing will be added.', 'Cancel upload', true)) return; const res = US.resolve; usClose(); res && res(null); } return; }
+    if (act === 'u-filter') { US.filter = b.dataset.v; usRender(); return; }
+    if (act === 'u-info' && r) { r.infoOpen = !r.infoOpen; usRender(); return; }
+    if (act === 'u-play' && r) {
+      if (!US.audio) { US.audio = new Audio(); US.audio.addEventListener('ended', () => { US.playing = null; usRender(); }); }
+      if (US.playing === i) { US.audio.pause(); US.playing = null; usRender(); return; }
+      if (PL.el && !PL.el.paused) PL.el.pause();
+      US.audio.src = objUrl(r.it.blob); playSafe(US.audio); US.playing = i; usRender(); return;
+    }
+    if (act === 'u-tag-one' && r) { reviewPick(b, 'Add a tag', TAG_SUGGESTIONS.map(t => ({label:t, value:t})), v => addTagTo([r], v), 'Your own tag'); return; }
+    if (act === 'u-tag-x' && r) { r.tags.splice(+b.dataset.k, 1); usRender(); return; }
+    if (act === 'u-remove') { usRemoveSelected(); return; }
+    if (act === 'u-restore' && r) { r.removed = false; usRender(); return; }
+    if (act === 'u-pick-issue') { US.rows.forEach(x => { x.sel = !x.removed && x.issue === b.dataset.v; }); US.filter = 'all'; usRender(); return; }
+    if (act === 'u-selmode') { US.selMode = !US.selMode; usRender(); return; }
+    if (act === 'u-review') { const box = document.createElement('div'); box.className = 'u-sumwrap'; box.innerHTML = '<div class="u-sum"><p class="hint">Checking…</p></div>'; host.appendChild(box); box.innerHTML = await usSummaryHtml(); return; }
+    if (act === 'u-back') { const w = host.querySelector('.u-sumwrap'); if (w) w.remove(); return; }
+    if (act === 'u-go') { const w = host.querySelector('.u-sumwrap'); if (w) w.remove(); if (US.audio) US.audio.pause(); US.playing = null; US.phase = 'working'; US.work = {}; usRender(); const res = US.resolve; US.resolve = null; res(US.rows.filter(x => !x.removed).map(x => ({it:x.it, dest:x.dest, name:x.name, label:x.label, tags:x.tags}))); return; }
+    if (act === 'u-bg') { usClose(); toast('Uploads continue in the background.'); render(); return; }
+    if (act === 'u-finish') { usClose(); render(); return; }
+    return;
+  }
+  const row = e.target.closest('.ur'); if (!row || e.target.closest('input, select, button, label, a, textarea')) { const pick = e.target.closest('.u-pick'); if (pick) { const k = +pick.dataset.i; if (e.shiftKey && US.anchor >= 0) usRange(US.anchor, k, true); else { US.rows[k].sel = pick.checked; US.anchor = k; } usRender(); } return; }
+  if (US.dragged) { US.dragged = false; return; }
+  const k = +row.dataset.i;
+  if (e.shiftKey && US.anchor >= 0) usRange(US.anchor, k, e.metaKey || e.ctrlKey);
+  else if (e.metaKey || e.ctrlKey || US.selMode) { US.rows[k].sel = !US.rows[k].sel; US.anchor = k; }
+  else usSelectOnly(k);
+  usRender();
+}, true);
+document.addEventListener('change', e => {
+  if (!US.open || !e.target.closest('#ups')) return;
+  const t = e.target, f = t.dataset.field, r = t.dataset.i != null ? US.rows[+t.dataset.i] : null;
+  if (f === 'u-dest' && r) { r.dest = t.value; r.check = false; usRender(); }
+  else if (f === 'u-label' && r) r.label = normTag(t.value) || 'Demo';
+  else if (f === 'u-sort') { US.sort = t.value; usRender(); }
+  else if (f === 'u-all') { const vis = new Set(US.order); US.rows.forEach((x, k) => { if (vis.has(k)) x.sel = t.checked; }); usRender(); }
+  else return;
+  e.stopPropagation();
+}, true);
+document.addEventListener('input', e => { if (!US.open || !e.target.closest('#ups')) return; const t = e.target; if (t.dataset.field === 'u-name') { US.rows[+t.dataset.i].name = t.value; e.stopPropagation(); } }, true);
+document.addEventListener('keydown', e => {
+  if (!US.open || US.phase !== 'review' || $('.modal') || $('.u-sumwrap')) return;
+  const t = e.target, typing = t && (t.matches('input:not([type="checkbox"]), textarea, select') || t.isContentEditable);
+  if ((e.key === 'Delete' || e.key === 'Backspace') && !typing) { e.preventDefault(); usRemoveSelected(); }
+  else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a' && !typing) { e.preventDefault(); const vis = new Set(US.order); US.rows.forEach((x, k) => { x.sel = vis.has(k); }); usRender(); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); const c = $('#ups [data-act="u-close"]'); if (c) c.click(); }
+}, true);
+document.addEventListener('pointerdown', e => {
+  if (!US.open || US.phase !== 'review') return;
+  const row = e.target.closest && e.target.closest('#ups .ur'); if (!row || e.target.closest('input, select, button, label, a, textarea')) return;
+  const k = +row.dataset.i;
+  if (e.pointerType === 'mouse') { US.drag = {start:k, add:e.metaKey || e.ctrlKey, moved:false}; return; }
+  clearTimeout(US.longT); US.longT = setTimeout(() => { US.selMode = true; US.rows[k].sel = true; US.anchor = k; US.dragged = true; usRender(); if (navigator.vibrate) navigator.vibrate(10); }, 450);
+});
+document.addEventListener('pointermove', e => {
+  if (US.longT && e.pointerType !== 'mouse') { clearTimeout(US.longT); US.longT = null; }
+  const d = US.drag; if (!d || !US.open) return;
+  const el = document.elementFromPoint(e.clientX, e.clientY), row = el && el.closest && el.closest('#ups .ur'); if (!row) return;
+  const k = +row.dataset.i; if (k === d.start && !d.moved) return;
+  d.moved = true; US.dragged = true; usRange(d.start, k, d.add); US.anchor = d.start;
+  document.querySelectorAll('#ups .ur').forEach(x => { const r = US.rows[+x.dataset.i]; x.classList.toggle('sel', r.sel); const c = x.querySelector('.u-pick'); if (c) c.checked = r.sel; });
+  if (window.getSelection) window.getSelection().removeAllRanges();
+});
+document.addEventListener('pointerup', () => { clearTimeout(US.longT); US.longT = null; if (US.drag) { const moved = US.drag.moved; US.drag = null; if (moved) usRender(); else US.dragged = false; } });
+
 /* ---------- quick tour ---------- */
 const TOUR = [
   {title:'Welcome to bridgework', text:'A one-minute look around. Skip anytime.'},
@@ -4242,14 +4593,9 @@ async function bulkUpload(files){
   if (S.acting !== 'you') { toast('Switch back to your own view to upload files.'); return; }
   files = files.filter(f => f && f.size > 0 && !/^\./.test(f.name));
   if (!files.length) return;
-  openDrawer('bulk', 'Sorting files', '<p class="hint" id="bulkProg">Reading files…</p>');
-  const items = [];
-  for (let i = 0; i < files.length; i++) { const p = $('#bulkProg'); if (p) p.textContent = `Reading ${i + 1} of ${files.length}: ${files[i].name}`; items.push(await analyzeFile(files[i])); }
-  const songs = [...S.songs.values()].filter(s => !s.deletedAt && s.title.trim() && s.title !== 'Untitled song');
-  items.forEach(it => { it.match = classifyTok(it.tok, it.metaTitle ? tokenize(it.metaTitle) : null, songs); });
-  const plan = await reviewUpload(items);
+  const plan = await uploadScreen(files);
   if (!plan) { toast('Nothing was added.'); return; }
-  openDrawer('bulk', 'Adding files', '<p class="hint" id="bulkProg">Adding files…</p>');
+  const items = plan.map(r => r.it);
   const created = new Map(), results = [];
   for (const r of plan) {
     const it = r.it; it.title = r.name.trim() || it.title; it.tags = r.tags.slice(); if (it.kind === 'audio') it.label = r.label || 'Demo';
@@ -4259,7 +4605,7 @@ async function bulkUpload(files){
     else it.target = null;
   }
   for (let k = items.length - 1; k >= 0; k--) if (items[k].skip) items.splice(k, 1);
-  if (!items.length) { closeLayer(); toast('Nothing was added.'); return; }
+  if (!items.length) { usClose(); toast('Nothing was added.'); return; }
   items.sort((a, b) => a.date - b.date);
   { const fit = await fitWavLimit(items.filter(it => it.target && it.kind === 'audio'), it => it.target); fit.skipped.forEach(it => { it.target = null; }); }
   const bySong = new Map();
@@ -4281,7 +4627,9 @@ async function bulkUpload(files){
     else { if (!(it.sections && it.sections.length)) putBlob(it.id, it.blob); S.home.purgatory.push(purgRecord(it)); results.push({item:it, song:null}); }
   }
   saveHome(); render();
-  openDrawer('bulk', `Sorted ${items.length} file${items.length === 1 ? '' : 's'}`, bulkResultsHtml(results));
+  const placedDemos = []; results.forEach(r => { if (r.song && r.item.kind === 'audio') { const d = r.song.demos.find(x => x.id === r.item.id); if (d) placedDemos.push(d); } });
+  if (US.open) await usFinishWork(results, placedDemos);
+  else openDrawer('bulk', `Sorted ${items.length} file${items.length === 1 ? '' : 's'}`, bulkResultsHtml(results));
 }
 function bulkResultsHtml(results){
   const placed = results.filter(r => r.song).length, gone = results.filter(r => r.dropped).length, purg = results.length - placed - gone;
