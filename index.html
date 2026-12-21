@@ -3057,7 +3057,7 @@ async function filesApi(action, args = {}){
     try { const j = await r.error.context.json(); if (j && j.error) { msg = j.error; code = j.code || ''; } } catch (e) {}
     const err = new Error(msg); err.code = code;
     err.net = /fetch|network|load failed|failed to send/i.test(msg);
-    err.setup = /not set up|secrets are missing|not found|404/i.test(msg) && !err.net;
+    err.setup = /not set up|secrets are missing|function was not found|function not found/i.test(msg) && !err.net;
     throw err;
   }
   return r.data;
@@ -3895,7 +3895,7 @@ function plAudio(){
   const a = document.createElement('audio'); a.id = 'gAudio'; a.preload = 'metadata'; document.body.appendChild(a);
   ['timeupdate', 'play', 'pause', 'ended', 'loadedmetadata', 'durationchange'].forEach(ev => a.addEventListener(ev, plUpdate));
   a.addEventListener('play', () => document.querySelectorAll('audio').forEach(x => { if (x !== a && !x.paused) x.pause(); }));
-  a.addEventListener('error', () => { if (PL.demoId) toast('This demo couldn’t be played.'); });
+  a.addEventListener('error', () => { if (!PL.demoId) return; const c = a.error && a.error.code; toast(c === 4 ? 'This browser can’t play this audio format. Export it to listen.' : 'This demo couldn’t be loaded. Check your connection and try again.'); });
   PL.el = a;
   document.addEventListener('play', e => { if (e.target !== a && e.target.tagName === 'AUDIO' && !a.paused) a.pause(); }, true);
   return a;
@@ -3905,10 +3905,19 @@ async function plPlay(songId, demoId){
   const s = S.songs.get(songId), d = s && s.demos.find(x => x.id === demoId); if (!d) return;
   const a = plAudio();
   if (PL.demoId === demoId && a.src) { if (a.paused) playSafe(a); else a.pause(); return; }
-  let src = ''; const blob = S.blobs.get(d.id);
+  let src = '', why = ''; const blob = S.blobs.get(d.id);
   if (blob) src = objUrl(blob);
-  else if (d.fileId && filesOn()) { try { const u = await signedUrls([d.fileId]); src = u[d.fileId] || ''; } catch (e) {} }
-  if (!src) { toast('This demo’s audio isn’t available here.'); return; }
+  else if (!d.fileId) why = 'This demo’s audio is only on the device it was added on.';
+  else if (S.where !== 'cloud' || !SB) why = 'Sign in to play demos from the cloud.';
+  else {
+    S.filesOff = false;
+    try {
+      signedCache.delete(d.fileId);
+      const u = await signedUrls([d.fileId]); src = u[d.fileId] || '';
+      if (!src) why = 'Cloud storage says this file isn’t there, or you don’t have access to it.';
+    } catch (e) { console.error(e); why = `Couldn’t reach cloud storage: ${String(e.message || e).slice(0, 100)}`; }
+  }
+  if (!src) { toast(why || 'This demo’s audio isn’t available here.'); return; }
   PL.songId = songId; PL.demoId = demoId; a.src = src; a.currentTime = 0;
   playSafe(a);
   plMedia(s, d); plBar(); plUpdate();
@@ -4603,7 +4612,7 @@ const keepsFile = it => it.kind === 'audio' || it.kind === 'midi' || !!(it.secti
 async function placeItem(song, it){
   const blob = it.blob || S.blobs.get(it.id);
   if (it.kind === 'audio') {
-    const d = {id:it.id, name:it.title, file:it.name, type:it.type, size:it.size, at:Date.now(), date:it.date, dateSource:it.dateSource, by:S.acting, duration:0, label:it.label || 'Demo', explicitV:it.explicitV || null, tags:(it.tags || []).slice()};
+    const d = {id:it.id, name:it.title, file:it.name, type:it.type, size:it.size, at:Date.now(), date:it.date, dateSource:it.dateSource, by:authorId(), duration:0, label:it.label || 'Demo', explicitV:it.explicitV || null, tags:(it.tags || []).slice()};
     if (blob) { putBlob(d.id, blob); d.duration = await audioDuration(blob); }
     d.v = nextVersion(song, d.label);
     song.demos.push(d); saveSong(song);
