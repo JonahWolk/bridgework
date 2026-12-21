@@ -687,6 +687,10 @@ body.ups-open{overflow:hidden}
 @media (max-width:820px){ .ups-body.has-log{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto} .u-log{max-height:30vh} .ut th:nth-child(6),.ut td:nth-child(6),.ut th:nth-child(7),.ut td:nth-child(7){display:none} }
 @media (max-width:560px){ .ut th:nth-child(5),.ut td:nth-child(5){display:none} .ut select{max-width:130px} .u-tip{display:none} }
 
+.dupes{list-style:none;margin:0;padding:0}
+.dupes li{padding:10px 0;border-top:1px solid var(--line)}
+.dupes li small{display:block;color:var(--ink-2);margin:2px 0 4px}
+.dupes .row{display:flex;flex-wrap:wrap;gap:6px 14px}
 /* phones */
 @media (max-width:560px){
   .grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:24px 26px;padding-right:12px}
@@ -1994,7 +1998,12 @@ async function addDemoFiles(song, files){
   const ok = files.filter(f => f && fileKind(f) === 'audio');
   if (!ok.length) { toast('Choose an audio file, like MP3 or WAV.'); return; }
   const items = [];
-  for (const f of ok) items.push(await analyzeFile(f));
+  for (const f of ok) { const it = await analyzeFile(f); try { it.duration = await withTimeout(audioDuration(f), 4000); } catch (e) {} items.push(it); }
+  { const dupes = items.filter(it => existingDemoMatch(song, it));
+    if (dupes.length) {
+      const add = await confirmBox(dupes.length === 1 ? `“${dupes[0].name}” is already in this song` : `${dupes.length} of these are already in this song`, 'Add them again anyway, as new versions?', 'Add anyway');
+      if (!add) { dupes.forEach(it => items.splice(items.indexOf(it), 1)); if (!items.length) { toast('Nothing new to add.'); return; } }
+    } }
   items.sort((a, b) => a.date - b.date);
   { const fit = await fitWavLimit(items, () => song); const keep = fit.keep.slice(); items.length = 0; items.push(...keep); if (!items.length) return; }
   const over = demoOverflow(song, items.map(asIncoming)), drop = new Set(over.filter(d => d._incoming).map(d => d.id)), existing = over.filter(d => !d._incoming);
@@ -2798,7 +2807,7 @@ function accountHtml(){
     ${S.recovery ? '' : `<section><h3>Password</h3><div class="add-row"><input type="password" id="newPass" placeholder="New password (8+ characters)" autocomplete="new-password" aria-label="New password"><button class="btn" data-act="acct-password">Change</button></div></section>`}
     ${S.where === 'cloud' ? `<section><h3>Cloud storage</h3><div id="storageUse"><p class="hint" style="margin:0">Checking…</p></div>${isOwnerEmail() ? '<button class="btn" data-act="storage-setup" style="margin-top:10px">Set up storage permissions</button><p class="hint">One-time setup. Only you see this.</p>' : ''}</section>` : ''}
     <section><h3>Syncing</h3><p class="hint" style="margin-top:0">${S.unsynced ? `${S.unsynced} change${S.unsynced > 1 ? 's are' : ' is'} waiting to sync${S.offline ? ' until you’re back online' : ''}.` : 'Everything is synced.'}</p>
-      <div class="export-row"><button class="btn primary" data-act="sync-all">Sync everything</button><button class="btn" data-act="backup">${ICON.export}Back up everything</button><button class="btn" data-act="acct-signout">Sign out</button></div></section>
+      <div class="export-row"><button class="btn primary" data-act="sync-all">Sync everything</button><button class="btn" data-act="dupes">Find duplicates</button><button class="btn" data-act="backup">${ICON.export}Back up everything</button><button class="btn" data-act="acct-signout">Sign out</button></div></section>
     <section><h3>Devices</h3><div id="devList"><p class="hint" style="margin:0">Loading…</p></div></section>
     <section><h3>Delete account</h3><button class="btn danger" data-act="acct-delete">Delete my account</button><p class="hint">Permanently removes your account and songs. Back up first.</p></section>`;
 }
@@ -3536,7 +3545,7 @@ function reviewClick(act, b){
     case 'rv-move': {
       const nt = guessTitle(reviewSelected()[0].it);
       const ch = [{label:'Song purgatory', value:'purg'}, {label:`New song “${nt}”`, value:'new:' + nt}, ...R.songs.map(x => ({label:x.title, value:'song:' + x.id})), {label:'Don’t add', value:'skip'}];
-      reviewPick(b, 'Move selected to', ch, v => { reviewSelected().forEach(r => { r.dest = v; r.check = false; }); refreshReview(); });
+      reviewPick(b, 'Move selected to', ch, v => { reviewSelected().forEach(r => { r.dest = v; r.check = false; r.destTouched = true; if (US.open) usExistsCheck(r); }); refreshReview(); });
       return true;
     }
     case 'rv-rename': renameSelected(b); return true;
@@ -3980,10 +3989,11 @@ const ISSUE = {
   nolyrics:{short:'No lyrics found', long:'No text could be read from this document. Scanned PDFs and locked files can’t be read. Paste the lyrics into the song instead.', block:true},
   big:{short:'Too large', long:'Demos can be up to 250 MB. Export a smaller version, like an MP3, and add that instead.', block:true},
   noplay:{short:'Can’t play in this browser', long:'It can still be saved and exported, but may not play here. Converting it to MP3 or WAV fixes that.', block:false},
-  dup:{short:'Duplicate', long:'Another file in this upload has the same name and size, so this one is probably a copy.', block:false}
+  dup:{short:'Duplicate', long:'Another file in this upload has the same name and size, so this one is probably a copy.', block:false},
+  exists:{short:'Already added', long:'This file is already there. Choose another place for it, or set it to Don’t add.', block:false}
 };
 const ISSUE_ORDER = Object.keys(ISSUE);
-const ISSUE_HUE = {unreadable:0, type:350, nolyrics:12, big:340, noplay:20, dup:5};
+const ISSUE_HUE = {unreadable:0, type:350, nolyrics:12, big:340, noplay:20, dup:5, exists:25};
 const usExt = it => (extOf(it.name) || 'other').toLowerCase();
 async function usCheck(r, seen){
   const it = r.it;
@@ -4027,7 +4037,7 @@ function uploadScreen(files){
       let it; try { it = await analyzeFile(f); } catch (e) { it = {id:newId('f_'), name:f.name, title:f.name, size:f.size, kind:'other', blob:f, date:f.lastModified || Date.now(), readError:true, tok:tokenize(f.name)}; }
       it.match = classifyTok(it.tok, it.metaTitle ? tokenize(it.metaTitle) : null, songsForMatch);
       const r = {it, sel:false, removed:false, issue:null};
-      await usCheck(r, seen); usDefaults(r); US.rows.push(r); US.reading++;
+      await usCheck(r, seen); usDefaults(r); usExistsCheck(r); US.rows.push(r); US.reading++;
       if (US.reading % 3 === 0 || US.reading === US.total) usRender();
     }
     US.phase = 'review'; usRender();
@@ -4053,7 +4063,7 @@ function usDestOptions(r){
 function usIssueHtml(r, i, groups){
   if (!r.issue) return '';
   const g = groups.find(x => x.code === r.issue), info = ISSUE[r.issue];
-  return `<span class="u-issue"><span class="u-badge" style="--eh:${ISSUE_HUE[r.issue]}">${g ? g.n : '!'}</span>${esc(info.short)}<button class="u-info" data-act="u-info" data-i="${i}" aria-expanded="${!!r.infoOpen}" aria-label="Why: ${esc(info.short)}">i</button></span>${r.infoOpen ? `<span class="u-more">${esc(info.long)}</span>` : ''}`;
+  return `<span class="u-issue"><span class="u-badge" style="--eh:${ISSUE_HUE[r.issue]}">${g ? g.n : '!'}</span>${esc(r.issue === 'exists' && r.existsNote ? r.existsNote.replace(/\.$/, '') : info.short)}<button class="u-info" data-act="u-info" data-i="${i}" aria-expanded="${!!r.infoOpen}" aria-label="Why: ${esc(info.short)}">i</button></span>${r.infoOpen ? `<span class="u-more">${esc(info.long)}</span>` : ''}`;
 }
 function usPlayBtn(r, i){ return r.it.kind === 'audio' && r.issue !== 'unreadable' ? `<button class="u-play" data-act="u-play" data-i="${i}" aria-label="${US.playing === i ? 'Stop' : 'Listen to'} ${esc(r.it.name)}">${US.playing === i ? PI.pause : PI.play}</button>` : ''; }
 function usTagsHtml(r, i){ return `<span class="rv-tags">${r.tags.map((t, k) => `<span class="tagchip">${esc(t)}<button class="tagx" data-act="u-tag-x" data-i="${i}" data-k="${k}" aria-label="Remove tag ${esc(t)}">${ICON.close}</button></span>`).join('')}<button class="linkish" data-act="u-tag-one" data-i="${i}">+ Tag</button></span>`; }
@@ -4214,7 +4224,7 @@ document.addEventListener('click', async e => {
 document.addEventListener('change', e => {
   if (!US.open || !e.target.closest('#ups')) return;
   const t = e.target, f = t.dataset.field, r = t.dataset.i != null ? US.rows[+t.dataset.i] : null;
-  if (f === 'u-dest' && r) { r.dest = t.value; r.check = false; usRender(); }
+  if (f === 'u-dest' && r) { r.dest = t.value; r.check = false; r.destTouched = true; usExistsCheck(r); usRender(); }
   else if (f === 'u-label' && r) r.label = normTag(t.value) || 'Demo';
   else if (f === 'u-sort') { US.sort = t.value; usRender(); }
   else if (f === 'u-all') { const vis = new Set(US.order); US.rows.forEach((x, k) => { if (vis.has(k)) x.sel = t.checked; }); usRender(); }
@@ -4246,6 +4256,51 @@ document.addEventListener('pointermove', e => {
   if (window.getSelection) window.getSelection().removeAllRanges();
 });
 document.addEventListener('pointerup', () => { clearTimeout(US.longT); US.longT = null; if (US.drag) { const moved = US.drag.moved; US.drag = null; if (moved) usRender(); else US.dragged = false; } });
+
+/* ---------- duplicates ---------- */
+const sameAudio = (a, b) => !!a.size && a.size === b.size && (String(a.file || a.name || '').toLowerCase() === String(b.file || b.name || '').toLowerCase() || (a.duration && b.duration && Math.abs(a.duration - b.duration) < 0.3));
+function existingDemoMatch(song, it){ return song ? song.demos.find(d => !d.deletedAt && sameAudio(d, {file:it.name, size:it.size, duration:it.duration})) || null : null; }
+function purgatoryMatch(it){ return (S.home.purgatory || []).find(p => p.size && p.size === it.size && String(p.name).toLowerCase() === String(it.name).toLowerCase()) || null; }
+function usExistsCheck(r){
+  if (r.issue && r.issue !== 'exists') return;
+  const it = r.it, was = r.issue;
+  let hit = null;
+  if (it.kind === 'audio' && r.dest.startsWith('song:')) { const d = existingDemoMatch(S.songs.get(r.dest.slice(5)), it); if (d) hit = `Already in this song as ${demoTag(S.songs.get(r.dest.slice(5)), d)}.`; }
+  else if (r.dest === 'purg' && keepsFile(it) && purgatoryMatch(it)) hit = 'Already waiting in song purgatory.';
+  r.issue = hit ? 'exists' : null; r.existsNote = hit;
+  if (hit && was !== 'exists' && !r.destTouched) r.dest = 'skip';
+}
+function findDuplicates(){
+  const groups = [];
+  S.songs.forEach(s => {
+    if (s._shared || s.deletedAt) return;
+    const live = s.demos.filter(d => !d.deletedAt).sort((a, b) => (a.at || 0) - (b.at || 0)), used = new Set();
+    live.forEach((d, i) => { if (used.has(d.id)) return; const same = live.slice(i + 1).filter(x => !used.has(x.id) && sameAudio(d, x)); if (same.length) { same.forEach(x => used.add(x.id)); groups.push({kind:'demo', song:s, keep:d, extra:same}); } });
+  });
+  const pg = S.home.purgatory || [], seenP = new Map();
+  pg.forEach(p => { const k = String(p.name).toLowerCase() + '|' + (p.size || 0); if (!p.size) return; if (seenP.has(k)) seenP.get(k).extra.push(p); else seenP.set(k, {kind:'purg', keep:p, extra:[]}); });
+  seenP.forEach(g => { if (g.extra.length) groups.push(g); });
+  const byTitle = new Map();
+  S.songs.forEach(s => { if (s._shared || s.deletedAt || !s.title.trim() || s.title === 'Untitled song') return; const k = normText(s.title); if (!byTitle.has(k)) byTitle.set(k, []); byTitle.get(k).push(s); });
+  byTitle.forEach(list => { if (list.length > 1) groups.push({kind:'song', songs:list}); });
+  return groups;
+}
+function dupesHtml(){
+  const groups = findDuplicates(); S.dupes = groups;
+  const extra = groups.reduce((a, g) => a + (g.extra ? g.extra.length : 0), 0);
+  if (!groups.length) return '<p class="sync-ok"><b>No duplicates found.</b></p><p class="hint">Checked every demo, song purgatory and song names.</p>';
+  return `${extra ? `<p><b>${extra} extra cop${extra === 1 ? 'y' : 'ies'} found.</b> The oldest copy of each is kept.</p><div class="export-row" style="margin:0 0 14px"><button class="btn primary" data-act="dupes-all">Remove all extra copies</button></div>` : ''}
+    <ul class="dupes">${groups.map((g, i) => g.kind === 'demo'
+      ? `<li><b>${esc(g.song.title)}</b><small>${esc(demoTag(g.song, g.keep))} is the same as ${g.extra.map(x => esc(demoTag(g.song, x))).join(', ')}</small><span class="row"><button class="linkish" data-act="dupes-open" data-id="${esc(g.song.id)}">Open</button><button class="linkish" data-act="dupes-fix" data-i="${i}">Remove ${g.extra.length === 1 ? 'the copy' : 'the copies'}</button></span></li>`
+      : g.kind === 'purg'
+      ? `<li><b>Song purgatory</b><small>“${esc(g.keep.name)}” is there ${g.extra.length + 1} times</small><span class="row"><button class="linkish" data-act="dupes-fix" data-i="${i}">Remove the extra${g.extra.length === 1 ? '' : 's'}</button></span></li>`
+      : `<li><b>${g.songs.length} songs named “${esc(g.songs[0].title)}”</b><small>They might be the same song. Open them to compare, then delete or merge by hand.</small><span class="row">${g.songs.map(x => `<button class="linkish" data-act="dupes-open" data-id="${esc(x.id)}">Open one from ${esc(fmtDate(x.createdAt || Date.now(), true))}</button>`).join('')}</span></li>`).join('')}</ul>`;
+}
+function fixDupeGroup(g){
+  if (g.kind === 'demo') { g.extra.forEach(d => removeDemoForGood(g.song, d)); saveSong(g.song); return g.extra.length; }
+  if (g.kind === 'purg') { const ids = new Set(g.extra.map(p => p.id)); ids.forEach(id => dropBlob(id)); S.home.purgatory = S.home.purgatory.filter(p => !ids.has(p.id)); saveHome(); return ids.size; }
+  return 0;
+}
 
 /* ---------- quick tour ---------- */
 const TOUR = [
@@ -4859,6 +4914,14 @@ document.addEventListener('click', async e => {
     case 'go-home': go({name:'home'}); return;
     case 'new-song': createSong(); return;
     case 'tour': closeLayer(); startTour(); return;
+    case 'dupes': openDrawer('dupes', 'Find duplicates', dupesHtml()); return;
+    case 'dupes-open': { const id = b.dataset.id; closeLayer(); go({name:'song', id, tab:'demos'}); return; }
+    case 'dupes-fix': { const g = (S.dupes || [])[+b.dataset.i]; if (!g) return; const n = fixDupeGroup(g); toast(`Removed ${n} extra cop${n === 1 ? 'y' : 'ies'}`); refreshDrawer(dupesHtml()); render(); return; }
+    case 'dupes-all': {
+      const gs = (S.dupes || []).filter(g => g.kind !== 'song'), n = gs.reduce((a, g) => a + g.extra.length, 0);
+      if (!n || !await confirmBox(`Remove ${n} extra cop${n === 1 ? 'y' : 'ies'}?`, 'The oldest copy of each is kept. Removed demos are deleted for good.', 'Remove', true)) return;
+      gs.forEach(fixDupeGroup); toast(`Removed ${n} extra cop${n === 1 ? 'y' : 'ies'}`); refreshDrawer(dupesHtml()); render(); return;
+    }
     case 'dp-toggle': { const box = b.closest('.dplayer'); await plPlay(box.dataset.song, box.dataset.demo); return; }
     case 'pb-toggle': { const a = PL.el; if (a) { if (a.paused) playSafe(a); else a.pause(); } return; }
     case 'pb-close': plClose(); return;
