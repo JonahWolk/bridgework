@@ -691,6 +691,65 @@ body.ups-open{overflow:hidden}
 .dupes li{padding:10px 0;border-top:1px solid var(--line)}
 .dupes li small{display:block;color:var(--ink-2);margin:2px 0 4px}
 .dupes .row{display:flex;flex-wrap:wrap;gap:6px 14px}
+/* autoscroll */
+.scroll-btn svg{width:15px;height:15px}
+.scroll-btn[aria-pressed="true"]{background:hsl(var(--h) var(--ps) var(--pl));border-color:hsl(var(--h) var(--rs) var(--rl))}
+.ascroll{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:41;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:999px;color:#fff;
+  background:linear-gradient(150deg,hsl(var(--h) var(--gs,30%) 40%),hsl(calc(var(--h) + 22) var(--gs,30%) 25%));box-shadow:0 10px 30px rgba(10,12,16,.28);width:max-content;max-width:calc(100% - 20px)}
+body.has-pbar .ascroll{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+.as-play{width:38px;height:38px;border-radius:50%;border:none;background:#fff;color:hsl(var(--h) var(--gs,30%) 25%);display:grid;place-items:center;cursor:pointer;flex:none}
+.as-play svg{width:18px;height:18px}
+.as-l{font-size:13px;opacity:.85}
+.as-step{width:30px;height:30px;border-radius:50%;border:none;background:rgba(255,255,255,.14);color:#fff;font-size:18px;font-weight:600;cursor:pointer;flex:none}
+.as-speed{-webkit-appearance:none;appearance:none;width:clamp(80px,22vw,180px);height:4px;border-radius:99px;cursor:pointer;background:linear-gradient(to right,rgba(255,255,255,.9) var(--p,0%),rgba(255,255,255,.25) var(--p,0%))}
+.as-speed::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:none}
+.as-speed::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#fff;border:none}
+.as-v{font-size:13px;font-variant-numeric:tabular-nums;min-width:26px;text-align:right}
+.as-x{width:30px;height:30px;border-radius:50%;border:none;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.as-x svg{width:13px;height:13px}
+
+/* metronome */
+.metro{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:42;width:230px;padding:10px 12px 12px;border-radius:20px;color:#fff;
+  background:linear-gradient(150deg,hsl(var(--h) var(--gs,30%) 38%),hsl(calc(var(--h) + 22) var(--gs,30%) 23%));box-shadow:0 12px 32px rgba(10,12,16,.32);touch-action:none;user-select:none;-webkit-user-select:none}
+.metro.placed{right:auto;bottom:auto}
+body.has-pbar .metro:not(.placed){bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+.metro.collapsed{width:auto;padding:6px 8px;border-radius:999px}
+.mt-head{display:flex;align-items:center;gap:6px;cursor:grab;margin-bottom:4px}
+.metro.collapsed .mt-head{margin:0}
+.mt-head b{font-size:14px}
+.mt-grip{opacity:.5;font-size:12px;letter-spacing:-2px;margin-left:auto}
+.mt-ic{width:28px;height:28px;border-radius:50%;border:none;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer;font-size:14px}
+.mt-ic svg{width:12px;height:12px}
+.mt-pill{font-weight:700;font-variant-numeric:tabular-nums;padding:0 4px}
+.mt-dial{position:relative;width:150px;height:150px;margin:2px auto 4px;cursor:pointer;outline-offset:4px;border-radius:50%}
+.mt-dial svg{width:100%;height:100%}
+.mt-track{fill:none;stroke:rgba(255,255,255,.2);stroke-width:8;stroke-linecap:round}
+.mt-fill{fill:none;stroke:#fff;stroke-width:8;stroke-linecap:round}
+.mt-knob{fill:#fff;stroke:hsl(var(--h) 30% 30%);stroke-width:3}
+.mt-bpm{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+.mt-bpm b{font-size:36px;line-height:1;font-variant-numeric:tabular-nums}
+.mt-bpm small{font-size:11px;opacity:.75;letter-spacing:.04em}
+.mt-dial.pulse .mt-bpm b{animation:mtpulse .18s ease-out}
+@keyframes mtpulse{from{transform:scale(1.08)}to{transform:scale(1)}}
+.mt-row{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0}
+.mt-step{width:34px;height:34px;border-radius:50%;border:none;background:rgba(255,255,255,.16);color:#fff;font-size:20px;font-weight:600;cursor:pointer}
+.mt-tap{color:#fff;border-color:rgba(255,255,255,.35)}
+.mt-play{width:44px;height:44px;border-radius:50%;border:none;background:#fff;color:hsl(var(--h) var(--gs,30%) 25%);display:grid;place-items:center;cursor:pointer}
+.mt-play.sm{width:32px;height:32px}
+.mt-play svg{width:20px;height:20px}
+.mt-play.sm svg{width:15px;height:15px}
+.mt-dots{display:flex;justify-content:center;gap:8px;margin:4px 0}
+.mt-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25)}
+.mt-dot.acc{box-shadow:0 0 0 2px rgba(255,255,255,.45)}
+.mt-dot.on{background:#fff}
+.mt-f{display:flex;align-items:center;gap:6px;font-size:12.5px}
+.mt-f select{padding:4px 6px;font-size:13px}
+.mt-acc input{accent-color:#fff}
+.mt-vol{display:flex;align-items:center;gap:8px;font-size:12.5px;margin-top:4px}
+.mt-vol input{flex:1}
+.mt-song{display:block;margin:6px auto 0;color:#fff;font-size:12.5px}
+@media (prefers-reduced-motion: reduce){ .mt-dial.pulse .mt-bpm b{animation:none} }
+
 /* phones */
 @media (max-width:560px){
   .grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:24px 26px;padding-right:12px}
@@ -1510,7 +1569,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 window.addEventListener('pagehide', flushAll);
 
 function saveSong(song, now = false){
-  song.updatedAt = Date.now();
+  song.updatedAt = Date.now(); if (S.where === 'cloud' && S.uid) song.updatedBy = S.uid;
   const go = () => { if (S.mode === 'cloud') queueWrite('song:' + song.id, songCol().doc(song.id), () => song); };
   if (now) go(); else debounce('song:' + song.id, go, 700);
   updateChip();
@@ -1581,6 +1640,7 @@ function updateChip(){
 async function boot(){
   renderTop();
   const c = window.claude;
+  captureDemoLink();
   const invited = captureInvite() || !!pendingInvite();
   if (!c || typeof c.use !== 'function') return (cloudAvailable() && (lsGet('bw-mode') !== 'device' || invited)) ? startAccounts() : startDevice();
   const get = n => withTimeout(c.use(n), 15000).catch(() => null);
@@ -1644,6 +1704,8 @@ function createSong(){
 function go(view){ closeLayer(); S.selecting = false; S.selected = new Set(); S.view = view; render(); window.scrollTo(0, 0); }
 function render(){
   document.body.classList.remove('themed', 'gray-theme');
+  if (AS.on && (S.view.name !== 'song' || S.view.id !== AS.songId || S.view.tab !== 'lyrics')) asStop();
+  if (MT.open && (S.view.name !== 'song' || S.view.id !== MT.songId)) mtClose();
   renderTop(); updateChip();
   if (S.mode === 'loading') return;
   const v = S.view;
@@ -1769,6 +1831,7 @@ function renderSong(s){
       <div class="toolbar">
         <nav class="tabs" role="tablist">${tabs.map(([id, n, c]) => `<button role="tab" data-act="tab" data-tab="${id}" aria-selected="${tab === id}">${n}${c !== '' ? `<span class="count">${c}</span>` : ''}</button>`).join('')}</nav>
         <div class="head-actions">
+          <button class="btn" data-act="metro" aria-pressed="${MT.open && MT.songId === s.id}">♩ Metronome</button>
           ${!P.lyricsOnly ? `<button class="btn" data-act="history">${ICON.history}History</button>` : ''}
           ${P.owner ? `<button class="btn" data-act="share">${ICON.share}Share</button>` : ''}
           ${P.exp ? `<button class="btn" data-act="export">${ICON.export}Export</button>` : ''}
@@ -1799,6 +1862,7 @@ function renderLyrics(s, P){
   const used = [...new Set(s.sections.map(x => x.type))];
   return `<div class="lyrics-tools">
       ${P.edit ? `<button class="btn" data-act="import">${ICON.file}Import lyrics</button>` : ''}
+      <button class="btn scroll-btn" data-act="as-toggle" data-id="${esc(s.id)}" aria-pressed="${AS.on && AS.songId === s.id}">${AS.on && AS.songId === s.id ? `${PI.pause}Stop autoscroll` : `${PI.play}Autoscroll`}</button>
       ${P.edit || s.showChords ? `<label class="check chordtoggle"><input type="checkbox" data-field="show-chords" ${s.showChords ? 'checked' : ''} ${P.edit ? '' : 'disabled'}>Chords</label>` : ''}
       ${s.showChords ? `<span class="chordtools">${P.edit ? `<span class="tp"><button class="icon-btn" data-act="transpose" data-v="-1" aria-label="Transpose down a half step">−</button><span>Transpose</span><button class="icon-btn" data-act="transpose" data-v="1" aria-label="Transpose up a half step">+</button></span><label class="check"><input type="checkbox" data-field="use-capo" ${s.useCapo !== false ? 'checked' : ''}>Keep the sound with a capo</label>` : ''}${capoHtml(s)}</span>` : ''}
       <span class="spacer"></span>
@@ -2606,7 +2670,7 @@ async function startCloud(session){
   subscribeSocial();
   setTimeout(enqueueDemoUploads, 1500); window.addEventListener('online', () => enqueueDemoUploads());
   setTimeout(() => loadDevices().then(publishDevice).catch(() => {}), 4000);
-  loadSocial().then(async () => { if (!S.social.missing && S.social.loaded && S.profile && !S.profile.username) await promptUsername(); if (!pendingInvite()) maybeTour(); await loadSharedSongs(); redeemPendingInvite(); });
+  loadSocial().then(async () => { if (!S.social.missing && S.social.loaded && S.profile && !S.profile.username) await promptUsername(); if (!pendingInvite()) maybeTour(); await loadSharedSongs(); await redeemPendingInvite(); openPendingDemoLink(); });
   window.addEventListener('online', () => flushOutbox());
   setInterval(() => { if (S.unsynced > 0) flushOutbox(); }, 20000);
 }
@@ -2657,7 +2721,19 @@ async function flushOutbox(){
           res = await SB.storage.from('covers').upload(imgPath(it.img), blob, {upsert:true, contentType:'image/jpeg'});
           if (res.error && /fetch|network|load failed/i.test(String(res.error.message))) res.status = 0;
         } else if (it.data === null) res = await SB.from('user_docs').delete().eq('user_id', S.uid).eq('path', it.path);
-        else res = await SB.from('user_docs').upsert({user_id:sharedOwner(it.path) || S.uid, path:it.path, data:it.data, updated_at:new Date().toISOString()});
+        else {
+          let data = it.data; const top = !it.path.includes('/') && data && data.kind === 'song';
+          if (top && S.bases.has(it.path)) {
+            const cur = await SB.from('user_docs').select('data').eq('user_id', sharedOwner(it.path) || S.uid).eq('path', it.path).maybeSingle();
+            if (cur.error && isNetErr(cur)) { S.offline = true; throw new Error('offline'); }
+            const sv = cur.data && cur.data.data, base = S.bases.get(it.path);
+            if (sv && sv.kind === 'song' && (sv.updatedAt || 0) !== (base.updatedAt || 0) && !jeq(sv, data)) {
+              const mg = mergeSongs(base, data, sv); const sent = data; data = mg.merged; applyMerged(it.path, sent, data, mg.notes, sv.updatedBy);
+            }
+          }
+          res = await SB.from('user_docs').upsert({user_id:sharedOwner(it.path) || S.uid, path:it.path, data, updated_at:new Date().toISOString()});
+          if (!res.error && top) setBase(it.path, data);
+        }
         if (res.error) {
           if (isNetErr(res)) { S.offline = true; throw new Error('offline'); }
           console.error(res.error);
@@ -2697,6 +2773,7 @@ async function cloudList(prefix){
       const res = await withTimeout(q.limit(5000), 20000);
       if (res.error) throw res.error;
       rows = res.data.filter(r => isChild(r.path)).map(r => [r.path.slice(pre.length), r.data]);
+      if (!prefix && !sharedOwner(prefix)) rows.forEach(([p, d]) => setBase(p, d));
       S.offline = false;
       if (S.idb && !sharedOwner(prefix)) {
         const old = await idbEach('cache', IDBKeyRange.bound(S.uid + '|' + pre, S.uid + '|' + pre + '\uffff'));
@@ -2980,7 +3057,7 @@ function chatsHtml(){
   if (!so.friends.length) return `<div class="empty" style="padding:24px 16px"><h2 style="font-size:17px">No chats yet</h2><p>Add a friend by their username to start one.</p><div class="row"><button class="btn primary" data-act="soc-tab" data-v="friends">Add a friend</button></div></div>`;
   const list = so.friends.slice().sort((a, b) => (so.last[b] ? Date.parse(so.last[b].created_at) : 0) - (so.last[a] ? Date.parse(so.last[a].created_at) : 0));
   return `<div>${list.map(id => { const m = so.last[id], u = so.unread[id];
-    const prev = m ? (m.sender === S.uid ? 'You: ' : '') + (m.kind === 'lyrics' ? `Shared lyrics: ${m.body}` : m.kind === 'audio' ? `Sent audio: ${m.body}` : m.kind === 'share' ? `Shared a song: ${(m.payload && m.payload.title) || m.body}` : m.body) : 'Say hi';
+    const prev = m ? (m.sender === S.uid ? 'You: ' : '') + (m.kind === 'text' && DEMO_LINK_RE.test(m.body || '') ? `Sent a demo: ${String(m.body).split('\n')[0].replace(/^🎧\s*/, '')}` : m.kind === 'lyrics' ? `Shared lyrics: ${m.body}` : m.kind === 'audio' ? `Sent audio: ${m.body}` : m.kind === 'share' ? `Shared a song: ${(m.payload && m.payload.title) || m.body}` : m.body) : 'Say hi';
     return `<button class="soc-row soc-open" data-act="open-chat" data-id="${esc(id)}">${friendAvatar(id)}<span class="who"><b>${esc(who(id))}</b><small>${esc(prev)}</small></span>${m ? `<small class="when">${esc(timeShort(m.created_at))}</small>` : ''}${u ? `<span class="pill">${u}</span>` : ''}</button>`; }).join('')}</div>`;
 }
 function friendsHtml(){
@@ -3010,6 +3087,7 @@ function chatHtml(id){
       const first = lines.slice(0, 4).join('\n');
       return `<div class="bub card ${mine ? 'mine-card' : ''}"><b>${esc(m.payload.title || 'Lyrics')}</b>${open ? `<div class="lyr-scroll" tabindex="0" aria-label="Lyrics">${esc(all)}</div>` : `<p>${esc(first)}${long ? '…' : ''}</p>`}${long ? `<button class="linkish" data-act="msg-expand" data-k="${esc(key)}">${open ? 'Show less' : 'Tap to read all'}</button>` : ''}${mine ? '' : `<button class="btn" data-act="msg-save-lyrics" data-i="${i}">Save a copy to my songs</button>`}<small>${mine ? 'You shared lyrics' : 'Shared lyrics'}, ${esc(timeShort(m.created_at))}</small></div>`;
     }
+    { const lk = String(m.body || '').match(DEMO_LINK_RE); if (lk) { const title = String(m.body).split('\n')[0].replace(/^🎧\s*/, ''); return `<div class="bub card ${mine ? 'mine-card' : ''}"><b>${esc(title)}</b><p>${mine ? 'You sent a demo link' : 'Sent you a demo from a song you share'}</p><button class="btn" data-act="open-demo-link" data-song="${esc(lk[1])}" data-demo="${esc(lk[2])}">${PI.play}Play demo</button><small>${esc(timeShort(m.created_at))}</small></div>`; } }
     return `<div class="bub ${mine ? 'mine' : ''}">${esc(m.body)}<small>${esc(timeShort(m.created_at))}</small></div>`;
   }).join('');
   return `<div class="chat-head"><button class="icon-btn" data-act="soc-back" aria-label="Back">${ICON.back}</button>${friendAvatar(id)}<span class="who"><b>${esc(who(id))}</b><small>${esc(handleOf(id))}</small></span></div>
@@ -3667,7 +3745,7 @@ async function loadSharedSongs(){
     const cur = S.songs.get(x.song_path);
     if (cur && !cur._shared) continue;
     const song = normalizeSong({...clone(d.data.data), id:x.song_path});
-    song._shared = {owner:x.owner, level:x.level};
+    song._shared = {owner:x.owner, level:x.level}; setBase(x.song_path, d.data.data);
     if (cur && cur._shared && (cur.updatedAt || 0) > (song.updatedAt || 0)) { cur._shared = song._shared; }
     else S.songs.set(song.id, song);
     S.shared.set(song.id, song._shared); keep.add(song.id);
@@ -4318,6 +4396,288 @@ function fixDupeGroup(g){
   return 0;
 }
 
+/* ---------- autoscroll for the lyric sheet ---------- */
+const AS = {on:false, paused:false, raf:0, last:0, songId:null, acc:0};
+function asSpeed(id){ try { return JSON.parse(localStorage.getItem('bw-scroll') || '{}')[id] || 4; } catch (e) { return 4; } }
+function asSetSpeed(id, v){ try { const m = JSON.parse(localStorage.getItem('bw-scroll') || '{}'); m[id] = v; localStorage.setItem('bw-scroll', JSON.stringify(m)); } catch (e) {} }
+const asAtEnd = () => window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+function asStart(s){
+  AS.on = true; AS.paused = false; AS.songId = s.id; AS.last = 0; AS.acc = 0;
+  if (asAtEnd()) window.scrollTo(0, 0);
+  cancelAnimationFrame(AS.raf); AS.raf = requestAnimationFrame(asStep); asPanel(); asButtons();
+}
+function asStep(t){
+  if (!AS.on) return;
+  if (!AS.paused && AS.last) {
+    AS.acc += asSpeed(AS.songId) * 6 * Math.min(0.1, (t - AS.last) / 1000);
+    const px = Math.floor(AS.acc); if (px >= 1) { AS.acc -= px; window.scrollBy(0, px); }
+    if (asAtEnd()) { AS.paused = true; asPanel(); }
+  }
+  AS.last = t; AS.raf = requestAnimationFrame(asStep);
+}
+function asStop(){ AS.on = false; cancelAnimationFrame(AS.raf); const p = $('#ascroll'); if (p) p.remove(); asButtons(); }
+function asButtons(){ document.querySelectorAll('[data-act="as-toggle"]').forEach(b => { const on = AS.on && AS.songId === b.dataset.id; b.setAttribute('aria-pressed', String(on)); b.innerHTML = on ? `${PI.pause}Stop autoscroll` : `${PI.play}Autoscroll`; }); }
+function asPanel(){
+  if (!AS.on) return;
+  const s = S.songs.get(AS.songId); if (!s) return asStop();
+  let p = $('#ascroll');
+  if (!p) { p = document.createElement('div'); p.id = 'ascroll'; p.className = 'ascroll'; p.setAttribute('role', 'region'); p.setAttribute('aria-label', 'Autoscroll'); document.body.appendChild(p); }
+  const t = themeOf(s), v = asSpeed(s.id);
+  p.style.cssText = `--h:${t.h};${t.gray ? '--gs:6%;' : ''}`;
+  p.innerHTML = `<button class="as-play" data-as="toggle" aria-label="${AS.paused ? 'Resume' : 'Pause'} autoscroll">${AS.paused ? PI.play : PI.pause}</button>
+    <span class="as-l">Speed</span>
+    <button class="as-step" data-as="slower" aria-label="Slower">−</button>
+    <input type="range" class="as-speed" min="1" max="20" step="0.5" value="${v}" aria-label="Autoscroll speed">
+    <button class="as-step" data-as="faster" aria-label="Faster">+</button>
+    <span class="as-v">${v}</span>
+    <button class="as-x" data-as="stop" aria-label="Stop autoscroll">${ICON.close}</button>`;
+  p.querySelector('.as-speed').style.setProperty('--p', ((v - 1) / 19 * 100) + '%');
+}
+function asNudge(d){ const v = Math.max(1, Math.min(20, asSpeed(AS.songId) + d)); asSetSpeed(AS.songId, v); asPanel(); }
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#ascroll [data-as]'); if (!b) return;
+  const a = b.dataset.as;
+  if (a === 'toggle') { if (AS.paused && asAtEnd()) window.scrollTo(0, 0); AS.paused = !AS.paused; AS.last = 0; asPanel(); }
+  else if (a === 'slower') asNudge(-0.5);
+  else if (a === 'faster') asNudge(0.5);
+  else if (a === 'stop') asStop();
+});
+document.addEventListener('input', e => {
+  if (!e.target.classList || !e.target.classList.contains('as-speed')) return;
+  const v = +e.target.value; asSetSpeed(AS.songId, v);
+  e.target.style.setProperty('--p', ((v - 1) / 19 * 100) + '%'); const out = $('#ascroll .as-v'); if (out) out.textContent = v;
+});
+document.addEventListener('keydown', e => {
+  if (!AS.on || US.open) return;
+  const t = e.target, typing = t && (t.matches('input, textarea, select') || t.isContentEditable);
+  if (typing) return;
+  if (e.key === ' ') { e.preventDefault(); AS.paused = !AS.paused; AS.last = 0; asPanel(); }
+  else if (e.key === 'ArrowUp' && e.altKey) { e.preventDefault(); asNudge(0.5); }
+  else if (e.key === 'ArrowDown' && e.altKey) { e.preventDefault(); asNudge(-0.5); }
+  else if (e.key === 'Escape') asStop();
+});
+
+/* ---------- keeping two editors from overwriting each other ---------- */
+S.bases = new Map();
+const jeq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const songJSON = s => { const c = {...s}; delete c._shared; return c; };
+function setBase(id, data){ if (data && data.kind === 'song') S.bases.set(id, JSON.parse(JSON.stringify(data))); }
+function mergeSongs(base, mine, theirs){
+  const out = {...theirs}, notes = [];
+  for (const k of new Set([...Object.keys(mine), ...Object.keys(theirs)])) {
+    if (['sections', 'demos', 'updatedAt', 'updatedBy'].includes(k)) continue;
+    if (!jeq(mine[k], base[k])) out[k] = mine[k];
+  }
+  const bS = new Map((base.sections || []).map(x => [x.id, x])), mS = new Map((mine.sections || []).map(x => [x.id, x])), tS = new Map((theirs.sections || []).map(x => [x.id, x]));
+  const list = [];
+  for (const t of theirs.sections || []) {
+    const b = bS.get(t.id), m = mS.get(t.id);
+    if (!m) { if (!b || !jeq(t, b)) list.push(t); continue; }
+    if (!b || jeq(m, b) || jeq(m, t)) list.push(t);
+    else if (jeq(t, b)) list.push(m);
+    else { list.push(t); list.push({...m, id:newId('s_')}); notes.push(m.type || 'section'); }
+  }
+  const mineList = mine.sections || [];
+  mineList.forEach((m, idx) => {
+    if (bS.has(m.id) || tS.has(m.id)) return;
+    const prev = mineList.slice(0, idx).reverse().find(x => list.some(y => y.id === x.id));
+    list.splice(prev ? list.findIndex(y => y.id === prev.id) + 1 : 0, 0, m);
+  });
+  for (const m of mineList) { const b = bS.get(m.id); if (b && !tS.has(m.id) && !jeq(m, b) && !list.some(y => y.id === m.id)) list.push(m); }
+  out.sections = list;
+  const bD = new Map((base.demos || []).map(x => [x.id, x])), mD = new Map((mine.demos || []).map(x => [x.id, x])), demos = [];
+  for (const t of theirs.demos || []) { const b = bD.get(t.id), m = mD.get(t.id); if (!m) { if (!b || !jeq(t, b)) demos.push(t); continue; } demos.push(b && !jeq(m, b) ? {...t, ...m} : t); }
+  for (const m of mine.demos || []) if (!bD.has(m.id) && !demos.some(x => x.id === m.id)) demos.push(m);
+  out.demos = demos;
+  out.updatedAt = Date.now(); out.updatedBy = mine.updatedBy || S.uid;
+  return {merged:out, notes};
+}
+function applyMerged(path, sent, merged, notes, by){
+  const s = S.songs.get(path); if (!s) return;
+  let next = merged;
+  const local = songJSON(s);
+  if ((local.updatedAt || 0) > (sent.updatedAt || 0) && !jeq(local, sent)) next = mergeSongs(sent, local, merged).merged;
+  const fresh = normalizeSong({...clone(next), id:path}); if (s._shared) fresh._shared = s._shared;
+  S.songs.set(path, fresh); S.versionsLoaded && S.versionsLoaded.delete(path);
+  if (next !== merged) saveSong(fresh, true);
+  if (S.idb && !s._shared) idbPut('cache', S.uid + '|' + path, merged).catch(() => {});
+  if (S.view.name === 'song' && S.view.id === path && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('.stanza'))) rerenderKeepScroll();
+  const name = by && by !== S.uid ? `${who(by)}’s` : 'other';
+  toast(`“${fresh.title}” was merged with ${name} changes.${notes.length ? ` You both changed the ${notes[0]}, so both versions are kept.` : ''}`);
+}
+async function refreshOpenSong(){
+  if (S.where !== 'cloud' || !SB || document.hidden || S.view.name !== 'song' || navigator.onLine === false) return;
+  const s = S.songs.get(S.view.id); if (!s) return;
+  if (debouncers.has('song:' + s.id) || (await outboxAll()).some(x => x.path === s.id)) return;
+  const owner = s._shared ? s._shared.owner : S.uid;
+  const r = await sbq(SB.from('user_docs').select('data').eq('user_id', owner).eq('path', s.id).maybeSingle());
+  const sv = r && r.data && r.data.data; if (!sv || sv.kind !== 'song') return;
+  setBase(s.id, sv);
+  const cur = S.songs.get(s.id); if (!cur || jeq(sv, songJSON(cur)) || (sv.updatedAt || 0) <= (cur.updatedAt || 0)) return;
+  if (document.activeElement && document.activeElement.closest && document.activeElement.closest('.stanza, .form-grid')) return;
+  const fresh = normalizeSong({...clone(sv), id:s.id}); if (cur._shared) fresh._shared = cur._shared;
+  S.songs.set(s.id, fresh); S.versionsLoaded && S.versionsLoaded.delete(s.id);
+  if (S.idb && !cur._shared) idbPut('cache', S.uid + '|' + s.id, sv).catch(() => {});
+  rerenderKeepScroll();
+  if (sv.updatedBy && sv.updatedBy !== S.uid) toast(`Updated with ${who(sv.updatedBy)}’s latest changes`);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshOpenSong().catch(() => {}); });
+window.addEventListener('focus', () => refreshOpenSong().catch(() => {}));
+setInterval(() => refreshOpenSong().catch(() => {}), 20000);
+/* ---------- links to a demo, for people who already have the song ---------- */
+const DEMO_LINK_RE = /#demo-([\w-]+)\.([\w-]+)/;
+function demoLink(s, d){ return `${appUrl()}#demo-${s.id}.${d.id}`; }
+async function friendHasSong(s, uid){
+  if (s._shared) return s._shared.owner === uid;
+  const r = await sbq(SB.from('song_shares').select('recipient').eq('owner', S.uid).eq('song_path', s.id).eq('recipient', uid));
+  return !!(r && r.data && r.data.length);
+}
+async function openDemoLink(songId, demoId){
+  if (!S.songs.has(songId) && S.where === 'cloud') await loadSharedSongs();
+  const s = S.songs.get(songId);
+  if (!s) { toast('You don’t have access to that song.'); return; }
+  const d = s.demos.find(x => x.id === demoId && !x.deletedAt);
+  closeLayer(); go({name:'song', id:songId, tab:'demos'});
+  if (!d) { toast('That demo isn’t in the song anymore.'); return; }
+  S.view.demoId = d.id; render(); plPlay(songId, d.id);
+}
+function captureDemoLink(){ const m = String(location.hash || '').match(DEMO_LINK_RE); if (!m) return; lsSet('bw-open-demo', m[1] + '.' + m[2]); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+async function openPendingDemoLink(){ const v = lsGet('bw-open-demo'); if (!v) return; lsSet('bw-open-demo', null); const [a, b] = v.split('.'); await openDemoLink(a, b); }
+
+/* ---------- metronome ---------- */
+const MT = {open:false, on:false, songId:null, bpm:100, sig:4, accent:true, vol:0.7, ctx:null, gain:null, next:0, beat:0, timer:0, taps:[], collapsed:false, drag:null};
+const MT_MIN = 30, MT_MAX = 250;
+function mtPrefs(){ try { return JSON.parse(localStorage.getItem('bw-metro') || '{}'); } catch (e) { return {}; } }
+function mtSavePrefs(extra){ try { const p = mtPrefs(); Object.assign(p, extra); localStorage.setItem('bw-metro', JSON.stringify(p)); } catch (e) {} }
+function mtOpen(s){
+  const p = mtPrefs(), perSong = (p.songs || {})[s.id];
+  MT.songId = s.id; MT.open = true;
+  MT.bpm = perSong || parseInt(s.info && s.info.bpm, 10) || (latestAnalyzed(s) && latestAnalyzed(s).an.bpm) || MT.bpm || 100;
+  MT.bpm = Math.max(MT_MIN, Math.min(MT_MAX, Math.round(MT.bpm)));
+  MT.sig = p.sig || 4; MT.accent = p.accent !== false; MT.vol = p.vol != null ? p.vol : 0.7; MT.collapsed = false;
+  mtRender();
+}
+function mtClose(){ mtStop(); MT.open = false; const el = $('#metro'); if (el) el.remove(); }
+function mtSetBpm(v){
+  MT.bpm = Math.max(MT_MIN, Math.min(MT_MAX, Math.round(v)));
+  const p = mtPrefs(); p.songs = p.songs || {}; p.songs[MT.songId] = MT.bpm; mtSavePrefs({songs:p.songs});
+  mtUpdate();
+}
+function mtCtx(){
+  if (!MT.ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    MT.ctx = new AC(); MT.gain = MT.ctx.createGain(); MT.gain.connect(MT.ctx.destination);
+  }
+  MT.gain.gain.value = MT.vol;
+  if (MT.ctx.state === 'suspended') MT.ctx.resume();
+  return MT.ctx;
+}
+function mtClick(time, strong){
+  const c = MT.ctx, o = c.createOscillator(), g = c.createGain();
+  o.type = 'square'; o.frequency.value = strong ? 1600 : 1000;
+  g.gain.setValueAtTime(0.0001, time); g.gain.exponentialRampToValueAtTime(strong ? 0.9 : 0.55, time + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, time + 0.045);
+  o.connect(g); g.connect(MT.gain); o.start(time); o.stop(time + 0.06);
+}
+function mtSchedule(){
+  const c = MT.ctx; if (!c || !MT.on) return;
+  const ahead = document.hidden ? 1.6 : 0.15;
+  while (MT.next < c.currentTime + ahead) {
+    const b = MT.beat % MT.sig, strong = MT.accent && b === 0;
+    mtClick(MT.next, strong);
+    const delay = Math.max(0, (MT.next - c.currentTime) * 1000);
+    setTimeout(() => mtFlash(b), delay);
+    MT.next += 60 / MT.bpm; MT.beat++;
+  }
+}
+function mtStart(){
+  const c = mtCtx(); if (!c) { toast('This browser can’t play the metronome.'); return; }
+  MT.on = true; MT.beat = 0; MT.next = c.currentTime + 0.06;
+  clearInterval(MT.timer); MT.timer = setInterval(mtSchedule, 25); mtSchedule(); mtUpdate();
+}
+function mtStop(){ MT.on = false; clearInterval(MT.timer); mtUpdate(); }
+function mtFlash(b){ const dots = document.querySelectorAll('#metro .mt-dot'); dots.forEach((d, i) => d.classList.toggle('on', MT.on && i === b)); const k = $('#metro .mt-dial'); if (k) { k.classList.remove('pulse'); void k.offsetWidth; if (MT.on) k.classList.add('pulse'); } }
+const mtAngle = v => -150 + (v - MT_MIN) / (MT_MAX - MT_MIN) * 300;
+function mtDialSvg(){
+  const a = mtAngle(MT.bpm) * Math.PI / 180, r = 46, cx = 60, cy = 60;
+  const x = cx + r * Math.sin(a), y = cy - r * Math.cos(a);
+  const arc = (from, to) => { const f = from * Math.PI / 180, t = to * Math.PI / 180, large = to - from > 180 ? 1 : 0; return `M${cx + r * Math.sin(f)} ${cy - r * Math.cos(f)} A${r} ${r} 0 ${large} 1 ${cx + r * Math.sin(t)} ${cy - r * Math.cos(t)}`; };
+  return `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="${arc(-150, 150)}" class="mt-track"/><path d="${arc(-150, Math.max(-149.9, mtAngle(MT.bpm)))}" class="mt-fill"/><circle cx="${x}" cy="${y}" r="7" class="mt-knob"/></svg>`;
+}
+function mtRender(){
+  if (!MT.open) return;
+  const s = S.songs.get(MT.songId); if (!s) return mtClose();
+  let el = $('#metro');
+  if (!el) { el = document.createElement('div'); el.id = 'metro'; el.className = 'metro'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Metronome'); document.body.appendChild(el); const pos = mtPrefs().pos; if (pos) { el.style.left = pos.x + 'px'; el.style.top = pos.y + 'px'; el.classList.add('placed'); } }
+  const t = themeOf(s); el.style.setProperty('--h', t.h); if (t.gray) el.style.setProperty('--gs', '6%'); else el.style.removeProperty('--gs');
+  el.classList.toggle('collapsed', MT.collapsed);
+  if (MT.collapsed) {
+    el.innerHTML = `<div class="mt-head" data-mt="drag"><button class="mt-play sm" data-mt="toggle" aria-label="${MT.on ? 'Stop' : 'Start'} metronome">${MT.on ? PI.pause : PI.play}</button><span class="mt-pill">♩ ${MT.bpm}</span><button class="mt-ic" data-mt="expand" aria-label="Expand metronome">⌃</button><button class="mt-ic" data-mt="close" aria-label="Close metronome">${ICON.close}</button></div>`;
+  } else {
+    el.innerHTML = `<div class="mt-head" data-mt="drag"><b>Metronome</b><span class="mt-grip" aria-hidden="true">⋮⋮</span><button class="mt-ic" data-mt="collapse" aria-label="Make metronome smaller">⌄</button><button class="mt-ic" data-mt="close" aria-label="Close metronome">${ICON.close}</button></div>
+      <div class="mt-dial" role="slider" tabindex="0" aria-label="Tempo" aria-valuemin="${MT_MIN}" aria-valuemax="${MT_MAX}" aria-valuenow="${MT.bpm}" aria-valuetext="${MT.bpm} beats per minute" data-mt="dial">${mtDialSvg()}<span class="mt-bpm"><b>${MT.bpm}</b><small>BPM</small></span></div>
+      <div class="mt-row"><button class="mt-step" data-mt="minus" aria-label="Slower">−</button><button class="btn ghost mt-tap" data-mt="tap">Tap</button><button class="mt-step" data-mt="plus" aria-label="Faster">+</button></div>
+      <div class="mt-dots" aria-hidden="true">${Array.from({length:MT.sig}, (_, i) => `<span class="mt-dot${i === 0 && MT.accent ? ' acc' : ''}"></span>`).join('')}</div>
+      <div class="mt-row"><button class="mt-play" data-mt="toggle" aria-label="${MT.on ? 'Stop' : 'Start'} metronome">${MT.on ? PI.pause : PI.play}</button>
+        <label class="mt-f">Beats<select data-mt="sig">${[2, 3, 4, 5, 6, 7].map(n => `<option value="${n}" ${n === MT.sig ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+        <label class="mt-f mt-acc"><input type="checkbox" data-mt="accent" ${MT.accent ? 'checked' : ''}>Accent</label></div>
+      <label class="mt-vol">Volume<input type="range" min="0" max="1" step="0.05" value="${MT.vol}" data-mt="vol" aria-label="Metronome volume"></label>
+      ${s.info && parseInt(s.info.bpm, 10) && parseInt(s.info.bpm, 10) !== MT.bpm ? `<button class="linkish mt-song" data-mt="songbpm">Use the song’s ${parseInt(s.info.bpm, 10)} BPM</button>` : ''}`;
+  }
+  mtClamp(el);
+}
+function mtUpdate(){
+  const el = $('#metro'); if (!el) return;
+  if (MT.collapsed) { const p = el.querySelector('.mt-pill'); if (p) p.textContent = '♩ ' + MT.bpm; }
+  else {
+    const d = el.querySelector('.mt-dial'); if (d) { d.querySelector('svg').outerHTML = mtDialSvg(); d.querySelector('.mt-bpm b').textContent = MT.bpm; d.setAttribute('aria-valuenow', MT.bpm); d.setAttribute('aria-valuetext', MT.bpm + ' beats per minute'); }
+  }
+  el.querySelectorAll('[data-mt="toggle"]').forEach(b => { b.innerHTML = MT.on ? PI.pause : PI.play; b.setAttribute('aria-label', (MT.on ? 'Stop' : 'Start') + ' metronome'); });
+  if (!MT.on) el.querySelectorAll('.mt-dot').forEach(x => x.classList.remove('on'));
+}
+function mtClamp(el){ if (!el.classList.contains('placed')) return; const r = el.getBoundingClientRect(); const x = Math.max(6, Math.min(window.innerWidth - r.width - 6, r.left)), y = Math.max(6, Math.min(window.innerHeight - r.height - 6, r.top)); el.style.left = x + 'px'; el.style.top = y + 'px'; }
+function mtDialValue(e, dial){ const r = dial.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); let a = Math.atan2(dx, -dy) * 180 / Math.PI; a = Math.max(-150, Math.min(150, a)); return MT_MIN + (a + 150) / 300 * (MT_MAX - MT_MIN); }
+document.addEventListener('pointerdown', e => {
+  const el = $('#metro'); if (!el || !el.contains(e.target)) return;
+  const dial = e.target.closest('.mt-dial');
+  if (dial) { e.preventDefault(); MT.drag = {kind:'dial', dial}; mtSetBpm(mtDialValue(e, dial)); try { dial.setPointerCapture(e.pointerId); } catch (err) {} return; }
+  const head = e.target.closest('[data-mt="drag"]');
+  if (head && !e.target.closest('button')) { const r = el.getBoundingClientRect(); MT.drag = {kind:'move', dx:e.clientX - r.left, dy:e.clientY - r.top}; el.classList.add('placed'); el.style.left = r.left + 'px'; el.style.top = r.top + 'px'; e.preventDefault(); }
+});
+document.addEventListener('pointermove', e => {
+  const d = MT.drag; if (!d) return; const el = $('#metro'); if (!el) return;
+  if (d.kind === 'dial') mtSetBpm(mtDialValue(e, d.dial));
+  else { el.style.left = (e.clientX - d.dx) + 'px'; el.style.top = (e.clientY - d.dy) + 'px'; mtClamp(el); }
+});
+document.addEventListener('pointerup', () => { const d = MT.drag; MT.drag = null; if (d && d.kind === 'move') { const el = $('#metro'); if (el) { const r = el.getBoundingClientRect(); mtSavePrefs({pos:{x:Math.round(r.left), y:Math.round(r.top)}}); } } });
+document.addEventListener('wheel', e => { const dial = e.target.closest && e.target.closest('#metro .mt-dial'); if (!dial) return; e.preventDefault(); mtSetBpm(MT.bpm + (e.deltaY < 0 ? 1 : -1)); }, {passive:false});
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#metro [data-mt]'); if (!b || b.tagName === 'SELECT' || b.tagName === 'INPUT') return;
+  const a = b.dataset.mt;
+  if (a === 'toggle') { MT.on ? mtStop() : mtStart(); }
+  else if (a === 'minus') mtSetBpm(MT.bpm - 1);
+  else if (a === 'plus') mtSetBpm(MT.bpm + 1);
+  else if (a === 'tap') { const now = performance.now(); MT.taps = MT.taps.filter(t => now - t < 2500); MT.taps.push(now); if (MT.taps.length >= 2) { const gaps = MT.taps.slice(1).map((t, i) => t - MT.taps[i]); mtSetBpm(60000 / (gaps.reduce((x, y) => x + y, 0) / gaps.length)); } }
+  else if (a === 'collapse') { MT.collapsed = true; mtRender(); }
+  else if (a === 'expand') { MT.collapsed = false; mtRender(); }
+  else if (a === 'close') mtClose();
+  else if (a === 'songbpm') { const s = S.songs.get(MT.songId); if (s) mtSetBpm(parseInt(s.info.bpm, 10)); mtRender(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target; if (!t.closest || !t.closest('#metro')) return;
+  if (t.dataset.mt === 'sig') { MT.sig = +t.value; MT.beat = 0; mtSavePrefs({sig:MT.sig}); mtRender(); }
+  if (t.dataset.mt === 'accent') { MT.accent = t.checked; mtSavePrefs({accent:MT.accent}); mtRender(); }
+});
+document.addEventListener('input', e => { const t = e.target; if (t.dataset && t.dataset.mt === 'vol') { MT.vol = +t.value; if (MT.gain) MT.gain.gain.value = MT.vol; mtSavePrefs({vol:MT.vol}); } });
+document.addEventListener('keydown', e => {
+  const dial = e.target.closest && e.target.closest('#metro .mt-dial'); if (!dial) return;
+  const step = {ArrowUp:1, ArrowRight:1, ArrowDown:-1, ArrowLeft:-1, PageUp:10, PageDown:-10}[e.key];
+  if (step) { e.preventDefault(); mtSetBpm(MT.bpm + step); }
+  else if (e.key === ' ') { e.preventDefault(); MT.on ? mtStop() : mtStart(); }
+});
+window.addEventListener('resize', () => { const el = $('#metro'); if (el) mtClamp(el); });
+window.addEventListener('hashchange', () => { const m = String(location.hash || '').match(DEMO_LINK_RE); if (m) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} openDemoLink(m[1], m[2]); } });
+
 /* ---------- quick tour ---------- */
 const TOUR = [
   {title:'Welcome to bridgework', text:'A one-minute look around. Skip anytime.'},
@@ -4930,6 +5290,9 @@ document.addEventListener('click', async e => {
     case 'go-home': go({name:'home'}); return;
     case 'new-song': createSong(); return;
     case 'tour': closeLayer(); startTour(); return;
+    case 'open-demo-link': await openDemoLink(b.dataset.song, b.dataset.demo); return;
+    case 'metro': { if (MT.open && MT.songId === s.id) mtClose(); else mtOpen(s); return; }
+    case 'as-toggle': { const so = S.songs.get(b.dataset.id); if (!so) return; if (AS.on && AS.songId === so.id) asStop(); else asStart(so); return; }
     case 'dupes': openDrawer('dupes', 'Find duplicates', dupesHtml()); return;
     case 'dupes-open': { const id = b.dataset.id; closeLayer(); go({name:'song', id, tab:'demos'}); return; }
     case 'dupes-fix': { const g = (S.dupes || [])[+b.dataset.i]; if (!g) return; const n = fixDupeGroup(g); toast(`Removed ${n} extra cop${n === 1 ? 'y' : 'ies'}`); refreshDrawer(dupesHtml()); render(); return; }
@@ -5014,7 +5377,7 @@ document.addEventListener('click', async e => {
     case 'share-demo': case 'share-clip': {
       const pop = document.querySelector('.share-pop'); if (pop) pop.remove();
       const so2 = S.songs.get(b.dataset.id), d = so2 && so2.demos.find(x => x.id === b.dataset.d); if (!d) return;
-      if (act === 'share-demo') { sendDemoMessage(so2, d); return; }
+      if (act === 'share-demo') { if (await friendHasSong(so2, S.social.chat)) { if (await sendChat('text', `🎧 ${so2.title}: ${demoTag(so2, d)}\n${demoLink(so2, d)}`)) toast('Demo link sent'); return; } sendDemoMessage(so2, d); return; }
       const clip = await openClipEditor(so2, d); if (clip) sendDemoMessage(so2, d, clip); return;
     }
     case 'msg-get-audio': {
